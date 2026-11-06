@@ -29,6 +29,41 @@
   color: var(--sidebar-selected-color);
 }
 
+/* Hovered, a submenu's title brightens like any item's, the open one holding the selected item included
+   (whose colour the rule above, and subMenuItemSelectedColor in light, otherwise keep). */
+.sidebar .ant-menu.ant-menu-inline .ant-menu-submenu > .ant-menu-submenu-title:hover {
+  color: var(--sidebar-item-hover-color);
+}
+
+/* Collapsed submenus' flyouts, spaced like the footer menu (antd's dropdown): 4px around the list,
+   32px rows 4px apart, rather than the inline menu's 40px rows with 8px at the sides and 4px at the
+   ends. And 4px clear of the rail, past its 1px edge, as the footer menu is: the popup's padding is
+   the bridge the pointer crosses, from the item's 8px margin. */
+.sidebar-menu.ant-menu-submenu-popup.ant-menu-submenu-placement-rightTop,
+.sidebar-menu.ant-menu-submenu-popup.ant-menu-submenu-placement-rightBottom {
+  padding-inline-start: 13px;
+}
+
+.sidebar-menu.ant-menu-submenu-popup > .ant-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+}
+
+/* antd's clearfix pseudo-elements would be flex items, each adding a gap at the ends. */
+.sidebar-menu.ant-menu-submenu-popup > .ant-menu::before,
+.sidebar-menu.ant-menu-submenu-popup > .ant-menu::after {
+  display: none;
+}
+
+.sidebar-menu.ant-menu-submenu-popup > .ant-menu > .ant-menu-item {
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  line-height: 32px;
+}
+
 /* antd reserves room for its own absolutely placed arrow; ours sits inline, so end it on the item padding. */
 .sidebar .ant-menu-inline .ant-menu-submenu-title {
   padding-inline-end: var(--sidebar-item-padding);
@@ -116,20 +151,272 @@
   letter-spacing: inherit;
   color: inherit;
   cursor: pointer;
-  transition:
-    padding var(--sidebar-duration) var(--sidebar-ease),
-    background-color var(--sidebar-hover-duration);
+  transition: padding var(--sidebar-duration) var(--sidebar-ease);
 }
 
-/* Collapsed, the row is just the avatar: no fill around it. The fill stays while its menu is open. */
-.sidebar:not([data-collapsed]) .sidebar-account[data-open] {
+/* Two layers: the account button fills the row, the bell sits over its end. The row carries the
+   fill, so it holds while the pointer moves between them. Collapsed, the row is just the avatar: no
+   fill around it. The fill stays while the menu or the panel is open. */
+.sidebar-account-row {
+  position: relative;
+  transition: background-color var(--sidebar-hover-duration);
+}
+
+.sidebar:not([data-collapsed]) .sidebar-account-row[data-open] {
+  background-color: var(--sidebar-account-hover-bg);
+}
+
+/* The ⋮: drawn like the text button beside it, but part of the account button, so it lights up
+   with the row's left side (and its menu), not with the bell. */
+.sidebar-account .sidebar-account-more {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--sidebar-icon);
+  transition:
+    color var(--sidebar-more-duration),
+    background-color var(--sidebar-more-duration),
+    opacity var(--sidebar-duration) var(--sidebar-fade-ease);
+}
+
+.sidebar-account[data-open] .sidebar-account-more,
+.sidebar-account:focus-visible .sidebar-account-more {
+  background-color: var(--sidebar-more-hover-bg);
+  color: var(--sidebar-icon-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sidebar:not([data-collapsed]) .sidebar-account-row:hover {
+    background-color: var(--sidebar-account-hover-bg);
+  }
+
+  .sidebar:not([data-collapsed]) .sidebar-account:hover .sidebar-account-more {
+    background-color: var(--sidebar-more-hover-bg);
+    color: var(--sidebar-icon-hover);
+  }
+}
+
+/* The bell holds its hover state while its panel is open, as the ⋮ does for the menu. Its lift
+   above the avatar moves with the collapsing edge, on the sidebar's own timing. */
+.sidebar-bell.ant-btn {
+  transition:
+    color var(--sidebar-more-duration),
+    background-color var(--sidebar-more-duration),
+    translate var(--sidebar-duration) var(--sidebar-ease);
+}
+
+.sidebar-bell[data-open] {
+  color: var(--sidebar-icon-hover);
+}
+
+.sidebar:not([data-collapsed]) .sidebar-bell[data-open] {
+  background-color: var(--sidebar-more-hover-bg);
+}
+
+/* Collapsed, the bell's hover is a menu item's: the 40px rounded plate the rail's items light up
+   with, in their hover fill, held while its panel is open. Before the glyph in the DOM, so under it. */
+.sidebar-bell-plate {
+  position: absolute;
+  transition: background-color var(--sidebar-hover-duration);
+}
+
+.sidebar[data-collapsed] .sidebar-bell[data-open] .sidebar-bell-plate,
+.sidebar[data-collapsed] .sidebar-bell:focus-visible .sidebar-bell-plate {
   background-color: var(--sidebar-account-hover-bg);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .sidebar:not([data-collapsed]) .sidebar-account:hover {
+  .sidebar[data-collapsed] .sidebar-bell:hover .sidebar-bell-plate {
     background-color: var(--sidebar-account-hover-bg);
   }
+}
+
+.sidebar-footer {
+  transition: padding-top var(--sidebar-duration) var(--sidebar-ease);
+}
+
+/* Unread: a dot over the bell's top-right corner. */
+.sidebar-bell-icon {
+  position: relative;
+  display: inline-flex;
+}
+
+.sidebar-bell-dot {
+  position: absolute;
+  top: -1px;
+  inset-inline-end: -1px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sidebar-dot);
+}
+
+/* The notifications panel (Notifications.jsx): 384px, or the screen less 8px each side. */
+.sidebar-notifications {
+  width: 384px;
+  max-width: calc(100vw - 16px);
+  outline: none;
+}
+
+.sidebar-notifications-header {
+  display: flex;
+  align-items: center;
+}
+
+/* The list scrolls under the tabs. A fixed height, so switching tabs doesn't resize the panel;
+   shorter only on short screens. */
+.sidebar-notifications-scroll {
+  box-sizing: border-box;
+  height: min(400px, calc(100vh - 200px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The playlist panel's slim scrollbar (.playlist-scroll): a rounded thumb, no track or arrows.
+   Firefox, without ::-webkit-scrollbar, gets its thin one in the same colour. */
+.sidebar-notifications-scroll::-webkit-scrollbar {
+  width: 10px;
+}
+
+.sidebar-notifications-scroll::-webkit-scrollbar-track,
+.sidebar-notifications-scroll::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.sidebar-notifications-scroll::-webkit-scrollbar-button {
+  display: none;
+}
+
+.sidebar-notifications-scroll::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 10px;
+  background: var(--sidebar-notification-scroll-thumb) padding-box;
+}
+
+.sidebar-notifications-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: var(--sidebar-notification-scroll-thumb-hover);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .sidebar-notifications-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--sidebar-notification-scroll-thumb) transparent;
+  }
+}
+
+.sidebar-notifications p,
+.sidebar-notification-list {
+  margin: 0;
+}
+
+.sidebar-notification-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+  list-style: none;
+}
+
+.sidebar-notification {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  color: var(--sidebar-notification-secondary);
+  transition: background-color var(--sidebar-notification-duration);
+}
+
+.sidebar-notification[data-unread] {
+  background-color: var(--sidebar-notification-unread-bg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sidebar-notification:hover {
+    background-color: var(--sidebar-notification-hover-bg);
+  }
+}
+
+.sidebar-notification:has(.sidebar-notification-open:focus-visible) {
+  outline: var(--sidebar-notification-focus);
+  outline-offset: -2px;
+}
+
+/* An app notification's mark takes an avatar's place and size, so every message starts on one column. */
+.sidebar-notification-icon {
+  display: grid;
+  flex: 0 0 32px;
+  place-items: center;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--sidebar-notification-icon-bg);
+  color: var(--sidebar-notification-icon);
+}
+
+.sidebar-notification-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* The message is the item's button; stretched over the whole item, so a press anywhere opens it.
+   The action button sits above it. */
+.sidebar-notification-open {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: 20px;
+  text-align: start;
+  color: inherit;
+  cursor: pointer;
+  outline: none;
+  text-wrap: pretty;
+}
+
+.sidebar-notification-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.sidebar-notification-open strong {
+  font-weight: var(--sidebar-notification-strong);
+  color: var(--sidebar-notification-text);
+}
+
+.sidebar-notification-action {
+  position: relative;
+}
+
+/* The unread dot, centred in an 8px column the height of the message's first line. */
+.sidebar-notification-dot {
+  display: grid;
+  flex: 0 0 8px;
+  place-items: center;
+  height: 20px;
+}
+
+.sidebar-notification[data-unread] .sidebar-notification-dot::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sidebar-notification-dot);
+}
+
+.sidebar-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* antd places the submenu chevron 8px from the item's edge, which leaves the glyph 1px past the
@@ -218,12 +505,14 @@
   place-items: center;
 }
 
-.sidebar-logo-icon > img {
+.sidebar-logo-icon > * {
   grid-area: 1 / 1;
   transition: opacity var(--sidebar-duration-fast) var(--sidebar-fade-ease);
 }
 
+/* Shown only on hover or focus, so in the hover colour. */
 .sidebar-logo-expand {
+  color: var(--sidebar-icon-hover);
   opacity: 0;
 }
 
@@ -251,8 +540,15 @@
     transition: none;
   }
 
-  .sidebar-account {
-    transition: background-color var(--sidebar-hover-duration);
+  .sidebar-account,
+  .sidebar-footer {
+    transition: none;
+  }
+
+  .sidebar-bell.ant-btn {
+    transition:
+      color var(--sidebar-more-duration),
+      background-color var(--sidebar-more-duration);
   }
 }
 

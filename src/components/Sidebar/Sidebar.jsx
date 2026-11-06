@@ -1,21 +1,19 @@
 'use client';
 
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { BgColorsOutlined, LeftOutlined, MoonOutlined, RightOutlined, SunOutlined, UpOutlined } from '@ant-design/icons';
-import { Button, ConfigProvider, Dropdown, Flex, Menu, Segmented, theme as antdTheme } from 'antd';
-import { themes, typography } from '../../theme';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { BellOutlined, BgColorsOutlined, LeftOutlined, MoonOutlined, MoreOutlined, RightOutlined, SunOutlined, UpOutlined } from '@ant-design/icons';
+import { Button, ConfigProvider, Dropdown, Flex, Menu, Popover, Segmented, theme as antdTheme } from 'antd';
+import { floatingConfigs, themes, typography } from '../../theme';
+import { useComponentTokens } from '../useComponentTokens';
 import { useMediaQuery } from '../useMediaQuery';
 import lockupDark from './assets/code-product-lockup-dark.svg';
 import lockupLight from './assets/code-product-lockup-light.svg';
 import symbol from './assets/code-product-symbol.svg';
-import toggleDark from './assets/sidebar-toggle-dark.svg';
-import toggleLight from './assets/sidebar-toggle-light.svg';
-import upDownDark from './assets/updown-dark.svg';
-import upDownLight from './assets/updown-light.svg';
+import { NotificationPanel } from './Notifications';
 import './Sidebar.css';
 
 // Prism "Menu" sidebar (Figma node 1213:28650): logo header, inline antd Menu, and a
-// footer row for the signed-in user and current dataset.
+// footer row for the signed-in user and current dataset, with the notifications bell.
 
 const themeKey = 'sidebar-theme';
 const backKey = 'sidebar-back';
@@ -28,6 +26,18 @@ const collapsedUserMenuWidth = 220;
 // Leftward pointer speed (px/ms) past the minimum width that collapses the sidebar: a flick, not a drag.
 const flickVelocity = 0.5;
 
+// Figma's Icon / DockOutlined (the sidebar toggle), in currentColor so it takes its button's colour.
+function DockIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden style={{ display: 'block' }}>
+      <path
+        fill="currentColor"
+        d="M3.33 14q-.55 0-.94-.39T2 12.67V3.33q0-.55.39-.94T3.33 2h9.34q.55 0 .94.39t.39.94v9.34q0 .55-.39.94t-.94.39zm2-1.33V3.33h-2v9.34zm1.34 0h6V3.33h-6z"
+      />
+    </svg>
+  );
+}
+
 function isSubMenu(item) {
   return !!item && 'children' in item && item.type !== 'group';
 }
@@ -38,13 +48,6 @@ function resist(value, min, max) {
   const over = value > max ? value - max : value < min ? value - min : 0;
   if (!over) return value;
   return (over > 0 ? max : min) + Math.sign(over) * 40 * (1 - 1 / (1 + Math.abs(over) / 80));
-}
-
-// Our Figma exports add tokens antd doesn't know (footerTextColor, darkColorSplit, ...),
-// so read the component tokens straight from the theme config.
-function useComponentTokens(name) {
-  const { theme } = useContext(ConfigProvider.ConfigContext);
-  return theme?.components?.[name] ?? {};
 }
 
 // Set by AppShell when the sidebar opens over the page on narrow screens. It then shows expanded
@@ -72,6 +75,9 @@ export const SidebarOverlayContext = createContext(null);
  * @property {string} userName
  * @property {import('antd').DropdownProps['menu']} [userMenu] Menu the footer row opens above itself, e.g. account settings or a dataset switcher.
  * @property {(theme: SidebarTheme) => void} [onThemeChange] Adds a Theme row to the footer menu, above its last divider (or at the end).
+ * @property {import('./Notifications').SidebarNotification[]} [notifications] Adds the bell to the footer row; hovering or pressing it shows them.
+ * @property {(notification: import('./Notifications').SidebarNotification) => void} [onNotificationOpen] One was picked; the panel closes.
+ * @property {() => void} [onMarkAllNotificationsRead]
  * @property {Omit<import('antd').MenuProps, 'items' | 'mode' | 'theme' | 'inlineCollapsed'>} [menuProps]
  */
 
@@ -93,6 +99,9 @@ export function Sidebar({
   userName,
   userMenu,
   onThemeChange,
+  notifications,
+  onNotificationOpen,
+  onMarkAllNotificationsRead,
   menuProps,
 }) {
   const { token } = antdTheme.useToken();
@@ -121,6 +130,32 @@ export function Sidebar({
   const dark = theme === 'dark';
 
   const footerText = dark ? menu.darkFooterTextColor : menu.footerTextColor;
+  // The sidebar's icon buttons (collapse, ⋮, bell): the menu items' colour at rest, their hover
+  // colour on hover, as a menu item's label. Text buttons in the sidebar's mode, not the page's (a
+  // dark sidebar can sit on a light page).
+  const iconColor = dark ? menu.darkItemColor : menu.itemColor;
+  const iconHoverColor = dark ? menu.darkItemHoverColor : menu.itemHoverColor;
+  const iconButtonTheme = useMemo(() => {
+    const base = themes[theme];
+    return {
+      ...base,
+      components: {
+        ...base.components,
+        Button: { ...base.components.Button, textTextColor: iconColor, textTextHoverColor: iconHoverColor, textTextActiveColor: iconHoverColor },
+      },
+    };
+  }, [theme, iconColor, iconHoverColor]);
+  // Collapsed, the bell is a rail item: its hover is the menu items' plate (see .sidebar-bell-plate),
+  // not the round text-button fill.
+  const bellTheme = useMemo(
+    () =>
+      collapsed
+        ? { ...iconButtonTheme, components: { ...iconButtonTheme.components, Button: { ...iconButtonTheme.components.Button, textHoverBg: 'transparent', colorBgTextActive: 'transparent' } } }
+        : iconButtonTheme,
+    [collapsed, iconButtonTheme],
+  );
+  // The unread dot's green, as antd derives it in the sidebar's mode (the same as the panel's dots).
+  const sidebarSuccess = useMemo(() => antdTheme.getDesignToken(themes[theme]).colorSuccess, [theme]);
   const footerSecondaryText = dark ? menu.darkFooterSecondaryTextColor : menu.footerSecondaryTextColor;
   const subItemIndent = Number(menu.itemPaddingInline) + Number(menu.iconSize) + Number(menu.iconMarginInlineEnd);
 
@@ -153,11 +188,24 @@ export function Sidebar({
     setUserMenuOpen(false);
     setDrill(null);
   };
+
+  // The bell's panel opens when the bell is pressed, and closes on pressing it again, a press
+  // outside, Escape, or picking a notification.
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const focusPanelOnOpen = useRef(false);
+  const panelRef = useRef(null);
+  const rowRef = useRef(null);
+  const unread = notifications?.filter((n) => n.unread).length ?? 0;
+  const closeNotifications = () => setNotificationsOpen(false);
+  // antd's Popover takes over its child's ref, so the bell is found through the row.
+  const focusBell = () => rowRef.current?.querySelector('.sidebar-bell')?.focus();
+
   if (collapsed !== prevCollapsed) {
     setPrevCollapsed(collapsed);
     setAnimating(animates);
     setPopupKeys([]);
     closeUserMenu();
+    closeNotifications();
   }
   const menuCollapsed = collapsed && !animating;
   // Inline submenus close (with antd's own height motion) as the sidebar narrows, and reopen on expand.
@@ -173,14 +221,26 @@ export function Sidebar({
   // The logo button centres the symbol on the icon column, expanded and collapsed alike, so the
   // symbol holds still while the sidebar collapses.
   const logoInset = iconCenter - logoButton / 2;
-  const itemPadding = Number(menu.itemPaddingInline);
   // Between controlHeight (32) and controlHeightLG (40); no token sits at 36.
   const avatarSize = 36;
   const collapsedAccountPadding = iconCenter - avatarSize / 2 - token.marginXS;
-  // The avatar's distance from the bottom (footer margin, row padding, centred in the row's two
-  // 20px lines), less the symbol's 8px inset in its button: the symbol ends up that far from the top.
-  const avatarFromBottom = token.marginXS + token.paddingXS + (40 - avatarSize) / 2;
-  const logoTop = avatarFromBottom - (logoButton - 16) / 2;
+  // Figma's 10px above the logo button: a 50px header with the 8px and the 1px divider under it.
+  const logoTop = 10;
+  // The footer row (Figma "Menu / Menu Item / Footer"): 52px tall, 8px around the avatar, its two
+  // 20px lines centred; at the end, the ⋮ and the bell, 32px text buttons 4px apart. Trailing glyphs
+  // end iconInset from the sidebar's edge, as leading ones start iconInset into it (the submenu
+  // chevrons, the collapse button's), which puts the bell 4px in from the row's end.
+  const rowWidth = width - 2 * token.marginXS;
+  const rowPaddingBlock = (52 - 40) / 2;
+  const iconButton = token.controlHeight;
+  const bellInset = iconInset - (iconButton - Number(menu.iconSize)) / 2 - token.marginXS;
+  // The account button runs under the bell, keeping its place clear.
+  const accountPaddingEnd = bellInset + (notifications ? iconButton + token.marginXXS : 0);
+  // Collapsed, the bell is a rail item (Figma: a 40px Navigation Item right on top of the footer
+  // row), centred in it. The footer's top padding becomes that item.
+  const railItem = Number(menu.collapsedWidth) - 2 * token.marginXS;
+  const bellLift = (52 - iconButton) / 2 + (railItem + iconButton) / 2;
+  const footerPaddingTop = collapsed && notifications ? railItem : token.marginXS;
   const secondaryLabel = datasetLabel ?? tenantName;
 
   const rootStyle = {
@@ -201,6 +261,13 @@ export function Sidebar({
     '--sidebar-item-padding': `${menu.itemPaddingInline}px`,
     '--sidebar-dark-submenu-selected': menu.darkItemColor,
     '--sidebar-account-hover-bg': dark ? menu.darkItemHoverBg : menu.itemHoverBg,
+    // The ⋮ lights up like the bell beside it, a text button in the sidebar's own mode.
+    '--sidebar-more-hover-bg': themes[theme].components.Button?.textHoverBg,
+    '--sidebar-icon': iconColor,
+    '--sidebar-icon-hover': iconHoverColor,
+    '--sidebar-item-hover-color': iconHoverColor,
+    '--sidebar-more-duration': token.motionDurationMid,
+    '--sidebar-dot': sidebarSuccess,
     '--sidebar-selected-bg': dark ? menu.darkItemSelectedBg : menu.itemSelectedBg,
     '--sidebar-selected-color': dark ? menu.darkItemSelectedColor : menu.itemSelectedColor,
     '--sidebar-hover-duration': token.motionDurationSlow,
@@ -217,12 +284,16 @@ export function Sidebar({
   const mark = (
     <span className="sidebar-logo-icon">
       <img className="sidebar-logo-mark" src={symbol.src} width={logoSize} height={logoSize} alt="" />
-      <img className="sidebar-logo-expand" src={dark ? toggleDark.src : toggleLight.src} width={16} height={16} alt="" />
+      <span className="sidebar-logo-expand">
+        <DockIcon />
+      </span>
     </span>
   );
 
   // One pressable row, styled like a menu item. Its padding eases between states: to 0 at the
   // sides so the avatar centres on the icon column, and down to Figma's collapsed spacing.
+  // The ⋮ belongs to it: it lights up while the row is hovered, and pressing anywhere on the row
+  // (the ⋮ included) opens the menu. The bell is a button of its own, laid over the row's end.
   const account = (
     <button
       ref={accountRef}
@@ -238,13 +309,15 @@ export function Sidebar({
       data-open={userMenuOpen || undefined}
       style={{
         width: '100%',
-        // With the footer's own marginXS: 8px around the row expanded, 12px above the avatar collapsed.
-        paddingBlock: collapsed ? token.paddingXXS : token.paddingXS,
-        paddingInline: collapsed ? collapsedAccountPadding : itemPadding,
+        // Expanded, 52px: 8px around the avatar. Collapsed, Figma's 48px rail row (with the footer's
+        // own marginXS, 12px under the avatar).
+        paddingBlock: collapsed ? token.paddingXXS : rowPaddingBlock,
+        paddingInlineStart: collapsed ? collapsedAccountPadding : token.paddingXS,
+        paddingInlineEnd: collapsed ? collapsedAccountPadding : accountPaddingEnd,
         borderRadius: Number(menu.itemBorderRadius),
       }}
     >
-      <Flex align="center" gap={token.paddingSM} style={{ width: innerWidth - 2 * iconInset, flexShrink: 0 }}>
+      <Flex align="center" gap={token.marginXS} style={{ width: rowWidth - token.paddingXS - accountPaddingEnd, flexShrink: 0 }}>
         <Flex align="center" gap={token.marginXS} style={{ flex: 1, minWidth: 0 }}>
           {/* Not antd Avatar: it stretches images to fill, and the tenant mark keeps its own size. */}
           <Flex
@@ -265,9 +338,88 @@ export function Sidebar({
             </span>
           </Flex>
         </Flex>
-        <img className="sidebar-fade" src={dark ? upDownDark.src : upDownLight.src} width={20} height={20} alt="" />
+        <span className="sidebar-fade sidebar-account-more" aria-hidden style={{ width: iconButton, height: iconButton, fontSize: Number(menu.iconSize) }}>
+          <MoreOutlined />
+        </span>
       </Flex>
     </button>
+  );
+
+  // Collapsed, it rises onto the rail item above the avatar, riding the closing edge across to the
+  // icon column as it goes. The panel is in the sidebar's mode too.
+  const bell = notifications && (
+    <ConfigProvider theme={bellTheme} {...floatingConfigs[theme]}>
+      <Popover
+        content={
+          <NotificationPanel
+            notifications={notifications}
+            panelRef={panelRef}
+            onMarkAllRead={onMarkAllNotificationsRead}
+            onOpen={(notification) => {
+              closeNotifications();
+              onNotificationOpen?.(notification);
+              overlay?.onClose();
+            }}
+            onKeyDown={(e) => {
+              if (e.key !== 'Escape') return;
+              // Not the overlay's Escape too: this closes the panel, and focus goes back to the bell.
+              e.stopPropagation();
+              closeNotifications();
+              focusBell();
+            }}
+          />
+        }
+        arrow={false}
+        // Expanded, above the bell and centred on it, so it grows out of it; clear of the row, the
+        // usual 4px above it. Collapsed, beside the rail like the footer menu, level with the bell.
+        placement={collapsed ? 'rightBottom' : 'top'}
+        align={{
+          offset: collapsed ? [token.marginXS + bellInset + borderWidth + token.marginXXS, 0] : [0, -((52 - iconButton) / 2 + token.marginXXS)],
+        }}
+        trigger="click"
+        open={notificationsOpen}
+        onOpenChange={(open) => {
+          // One floating surface at a time: it takes over from the footer menu.
+          if (open && userMenuOpen) closeUserMenu();
+          setNotificationsOpen(open);
+        }}
+        afterOpenChange={(open) => {
+          if (open && focusPanelOnOpen.current) panelRef.current?.focus();
+        }}
+        getPopupContainer={overlay ? (node) => node.closest('[role="dialog"]') ?? document.body : undefined}
+        styles={{ container: { padding: 0 } }}
+      >
+        <Button
+          type="text"
+          shape="circle"
+          className="sidebar-bell"
+          aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
+          aria-haspopup="dialog"
+          aria-expanded={notificationsOpen}
+          data-open={notificationsOpen || undefined}
+          icon={
+            <>
+              {/* A rail item's size, measured from inside the button's 1px border. */}
+              <span className="sidebar-bell-plate" style={{ inset: -((railItem - iconButton) / 2 + token.lineWidth), borderRadius: Number(menu.itemBorderRadius) }} />
+              <span className="sidebar-bell-icon">
+                <BellOutlined />
+                {unread > 0 && <span className="sidebar-bell-dot" />}
+              </span>
+            </>
+          }
+          // As with the footer menu: opened from the keyboard, focus moves into the panel.
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') focusPanelOnOpen.current = true;
+            if (e.key === 'Escape' && notificationsOpen) closeNotifications();
+          }}
+          onPointerDown={() => {
+            focusPanelOnOpen.current = false;
+          }}
+          // Anchored to the row's end, it lands on the icon column as the row narrows to the rail.
+          style={{ position: 'absolute', insetInlineEnd: bellInset, top: (52 - iconButton) / 2, translate: collapsed ? `0 ${-bellLift}px` : undefined }}
+        />
+      </Popover>
+    </ConfigProvider>
   );
 
   // keepUserMenuOpen is only set in the menu's onClick handlers below, which antd calls on click.
@@ -382,7 +534,9 @@ export function Sidebar({
           // Figma's "Divider Horizontal" under the logo: no colour, but it takes up 1px.
           borderBottom: `${token.lineWidth}px solid transparent`,
           paddingInlineStart: logoInset,
-          paddingInlineEnd: token.paddingSM,
+          // The collapse glyph ends iconInset from the sidebar's edge, on the trailing column. The
+          // header stops short of the edge line, so that's taken off.
+          paddingInlineEnd: iconInset - (logoButton - Number(menu.iconSize)) / 2 - borderWidth,
         }}
       >
         <Button
@@ -404,17 +558,19 @@ export function Sidebar({
           alt="Code"
           style={{ marginInlineStart: -(logoButton + logoSize) / 2 }}
         />
-        <Button
-          type="text"
-          className="sidebar-fade"
-          aria-label={overlay ? 'Close sidebar' : 'Collapse sidebar'}
-          aria-expanded={collapsed ? undefined : true}
-          aria-hidden={collapsed || undefined}
-          tabIndex={collapsed ? -1 : 0}
-          icon={<img src={dark ? toggleDark.src : toggleLight.src} width={16} height={16} alt="" />}
-          onClick={overlay ? overlay.onClose : () => onCollapsedChange?.(true)}
-          style={{ marginInlineStart: 'auto' }}
-        />
+        <ConfigProvider theme={iconButtonTheme}>
+          <Button
+            type="text"
+            className="sidebar-fade"
+            aria-label={overlay ? 'Close sidebar' : 'Collapse sidebar'}
+            aria-expanded={collapsed ? undefined : true}
+            aria-hidden={collapsed || undefined}
+            tabIndex={collapsed ? -1 : 0}
+            icon={<DockIcon />}
+            onClick={overlay ? overlay.onClose : () => onCollapsedChange?.(true)}
+            style={{ marginInlineStart: 'auto' }}
+          />
+        </ConfigProvider>
       </Flex>
 
       <ConfigProvider
@@ -441,6 +597,8 @@ export function Sidebar({
           expandIcon={menuCollapsed ? () => null : ({ isOpen }) => <UpOutlined className="sidebar-chevron" rotate={isOpen ? 0 : 180} style={{ fontSize: token.fontSizeIcon }} />}
           items={items}
           {...menuProps}
+          // antd puts it on the collapsed submenus' flyouts too, which Sidebar.css spaces like the footer menu.
+          rootClassName={['sidebar-menu', menuProps?.rootClassName].filter(Boolean).join(' ')}
           openKeys={mergedOpenKeys}
           onOpenChange={(keys) => {
             (menuCollapsed ? setPopupKeys : setOpenKeys)(keys);
@@ -456,45 +614,57 @@ export function Sidebar({
         />
       </ConfigProvider>
 
-      <div className="sidebar-footer" style={{ flexShrink: 0, padding: token.marginXS }}>
-        {/* eslint-disable-next-line react-hooks/refs -- the same click handlers (see above). */}
-        {accountMenu ? (
-          // Opens above the row, ending at the up/down icon.
-          <Dropdown
-            menu={accountMenu}
-            // The drill class slides a drilled-in (or backed-out) list in from the side it came from.
-            rootClassName={`sidebar-account-menu${drill ? ` sidebar-drill-${drill.direction}` : ''}`}
-            trigger={['click']}
-            autoFocus={focusMenuOnOpen}
-            // Over the page, the overlay traps focus; the menu renders inside it so focus can move through it.
-            getPopupContainer={overlay ? (node) => node.closest('[role="dialog"]') ?? document.body : undefined}
-            // Collapsed, beside the rail, its bottom level with the avatar row: past the footer's
-            // margin and the rail's border, then antd's usual 4px gap from what opened it.
-            placement={collapsed ? 'rightBottom' : 'topRight'}
-            align={collapsed ? { offset: [token.marginXS + borderWidth + token.marginXXS, 0] } : undefined}
-            open={userMenuOpen}
-            onOpenChange={(open, { source }) => {
-              if (!open && source === 'menu' && keepUserMenuOpen.current) {
-                keepUserMenuOpen.current = false;
-                return;
-              }
-              if (open) return setUserMenuOpen(true);
-              // Focus was in the menu (Escape, or picking an item): hand it back to the row, not the page.
-              const active = document.activeElement;
-              const focusInMenu = active === document.body || !!active?.closest('.sidebar-account-menu');
-              closeUserMenu();
-              // Next frame: focused now, the Enter that picked an item would go on to click the row and reopen the menu.
-              if (focusInMenu) requestAnimationFrame(() => accountRef.current?.focus());
-            }}
-            // As wide as the footer row, following it as the sidebar resizes. Collapsed, a little
-            // roomier than its content (which crowds the Theme switch against its label).
-            styles={{ root: { minWidth: collapsed ? collapsedUserMenuWidth : width - 2 * token.marginXS } }}
-          >
-            {account}
-          </Dropdown>
-        ) : (
-          account
-        )}
+      <div className="sidebar-footer" style={{ flexShrink: 0, paddingInline: token.marginXS, paddingBottom: token.marginXS, paddingTop: footerPaddingTop }}>
+        {/* The row's fill is here, under both buttons: it stays while the pointer moves on to the bell. */}
+        <div
+          ref={rowRef}
+          className="sidebar-account-row"
+          data-open={userMenuOpen || notificationsOpen || undefined}
+          style={{ borderRadius: Number(menu.itemBorderRadius) }}
+        >
+          {/* eslint-disable-next-line react-hooks/refs -- the same click handlers (see above). */}
+          {accountMenu ? (
+            // Opens above the row, ending at its right edge.
+            <Dropdown
+              menu={accountMenu}
+              // The drill class slides a drilled-in (or backed-out) list in from the side it came from.
+              rootClassName={`sidebar-account-menu${drill ? ` sidebar-drill-${drill.direction}` : ''}`}
+              trigger={['click']}
+              autoFocus={focusMenuOnOpen}
+              // Over the page, the overlay traps focus; the menu renders inside it so focus can move through it.
+              getPopupContainer={overlay ? (node) => node.closest('[role="dialog"]') ?? document.body : undefined}
+              // Collapsed, beside the rail, its bottom level with the avatar row: past the footer's
+              // margin and the rail's border, then antd's usual 4px gap from what opened it.
+              placement={collapsed ? 'rightBottom' : 'topRight'}
+              align={collapsed ? { offset: [token.marginXS + borderWidth + token.marginXXS, 0] } : undefined}
+              open={userMenuOpen}
+              onOpenChange={(open, { source }) => {
+                if (!open && source === 'menu' && keepUserMenuOpen.current) {
+                  keepUserMenuOpen.current = false;
+                  return;
+                }
+                if (open) {
+                  closeNotifications();
+                  return setUserMenuOpen(true);
+                }
+                // Focus was in the menu (Escape, or picking an item): hand it back to the row, not the page.
+                const active = document.activeElement;
+                const focusInMenu = active === document.body || !!active?.closest('.sidebar-account-menu');
+                closeUserMenu();
+                // Next frame: focused now, the Enter that picked an item would go on to click the row and reopen the menu.
+                if (focusInMenu) requestAnimationFrame(() => accountRef.current?.focus());
+              }}
+              // As wide as the footer row, following it as the sidebar resizes. Collapsed, a little
+              // roomier than its content (which crowds the Theme switch against its label).
+              styles={{ root: { minWidth: collapsed ? collapsedUserMenuWidth : width - 2 * token.marginXS } }}
+            >
+              {account}
+            </Dropdown>
+          ) : (
+            account
+          )}
+          {bell}
+        </div>
       </div>
 
       <div className="sidebar-edge" aria-hidden />

@@ -72,8 +72,27 @@ function applyFixes(token, components) {
   // Solid danger buttons use dangerColor, which Figma sets to the on-primary colour: dark text in
   // dark mode, where the primary is light. On red it needs light text in both modes.
   components.Button = { ...components.Button, dangerColor: token.colorWhite };
+  // Figma measures button and input padding from the outer edge (the stroke sits inside); antd adds
+  // it inside the 1px border. Subtract the border so 12 in Figma is 12px from the edge here too.
+  for (const key of ['paddingInline', 'paddingInlineSM', 'paddingInlineLG']) {
+    if (typeof components.Button[key] === 'number') components.Button[key] -= token.lineWidth ?? 1;
+  }
+  // Input's small size is still antd's 7, already measured inside the border, so only these two.
+  components.Input = { ...components.Input };
+  for (const key of ['paddingInline', 'paddingInlineLG']) {
+    if (typeof components.Input[key] === 'number') components.Input[key] -= token.lineWidth ?? 1;
+  }
   // Badge counts and ribbons sit on status colours (red, green, ...), so the same applies.
   components.Badge = { ...components.Badge, colorTextLightSolid: token.colorWhite };
+
+  // antd pads the popover body with innerPadding, fixed at 12 on every side. Figma pads it with
+  // paddingSM top and bottom and padding left and right.
+  const popover = components.Popover;
+  components.Popover = { ...popover, innerPadding: `${popover.paddingSM}px ${popover.padding}px` };
+
+  // The Select's optionFontSize exported as the font name ("Inter"; fixed in Figma, not yet re-exported).
+  // Its selected option keeps the other options' weight: the tick and fill already mark it.
+  components.Select = { ...components.Select, optionFontSize: token.fontSize, optionSelectedFontWeight: 'normal' };
 
   // antd's default blue, left in Figma for hover and range states. Use the neutral equivalents.
   const selectedBg = token.controlItemBgActive;
@@ -153,8 +172,8 @@ function applyAdjustments(token, components, mode) {
     itemActiveBg: 'transparent',
     // Light: white on the grey track. Dark: the selected-option fill dropdowns and selects use.
     itemSelectedBg: mode === 'light' ? token.colorBgContainer : token.controlItemBgActive,
-    // Dark's neutral scale jumps from #dddddd to #656565 (fails AA); this sits between at 7.5:1 on the track.
-    itemColor: mode === 'light' ? token.colorTextTertiary : '#a3a3a3',
+    // Dark: secondary (#a3a3a3, 7.5:1 on the track) rather than tertiary (#848484), which is too faint there.
+    itemColor: mode === 'light' ? token.colorTextTertiary : token.colorTextSecondary,
     // The selected thumb's shadow: the floating surfaces' outline, inset so it stays clear of the
     // track's 2px padding, over a faint contact shadow.
     boxShadowTertiary: `inset 0 0 0 1px ${floating[mode].outline}, 0 1px 2px ${floating[mode].contact}`,
@@ -165,14 +184,33 @@ function applyAdjustments(token, components, mode) {
   components.Layout = { ...components.Layout, bodyBg: mode === 'light' ? token.neutral2 : token.neutral3 };
 }
 
+// Prism's own components (Figma's Components/Playlist group) aren't in the export yet. Like antd's,
+// each derives its tokens from the global ones; these are the Figma values that don't alias a global
+// token antd has. Exported values, once they're there, win.
+function applyCustomComponents(token, components, mode) {
+  components.Playlist = {
+    // Figma's colorTextSegmentedItem: the Segmented label colour, which passes AA in both modes.
+    itemIndexColor: components.Segmented.itemColor,
+    // The thumbnail edge is the floating surfaces' translucent outline.
+    thumbnailOutline: floating[mode].outline,
+    ...components.Playlist,
+  };
+}
+
 function buildTheme(file, algorithm, mode) {
   const token = normalize(file.token, file);
   const components = Object.fromEntries(
     Object.entries(file.components).map(([name, tokens]) => [name, normalize(tokens, file)]),
   );
   applyFixes(token, components);
+  // antd's dark algorithm treats colorSuccess as a seed and derives the dark green from it, so the
+  // exported dark value (#20ab53) would be darkened again (to #1e944a). Seed it with the light value,
+  // the brand green Figma's dark Green scale is generated from: antd then lands on it (#1faa52).
+  // The other success tokens are exported as they are and pass through untouched.
+  if (mode === 'dark') token.colorSuccess = lightTokens.token.colorSuccess;
   applyFloatingSurfaces(token, components, mode);
   applyAdjustments(token, components, mode);
+  applyCustomComponents(token, components, mode);
   return { algorithm, token, components };
 }
 

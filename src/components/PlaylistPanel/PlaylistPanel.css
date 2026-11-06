@@ -1,0 +1,1089 @@
+/* Colours, radii and spacing come from tokens, set as --pl-* custom properties on the panel. This
+   file only holds what inline styles can't: states, pseudo-elements and container queries. */
+
+.playlist-panel {
+  --pl-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* The selection bar's height, which the popover above it and the list's end are measured from. */
+  --pl-bar-height: 48px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--pl-bg);
+  border-inline-end: var(--pl-line) solid var(--pl-border);
+  /* Rows and the toolbar adapt to the panel's own width, wherever it's placed. */
+  container: playlist / inline-size;
+}
+
+.playlist-panel-header {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: var(--pl-gutter) var(--pl-gutter) 0;
+}
+
+.playlist-panel-title {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.playlist-panel-title h2 {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.playlist-panel-actions {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.playlist-panel-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.playlist-panel-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  padding-inline: var(--pl-gutter);
+}
+
+.playlist-panel-search {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+/* Figma's 200px sort; on a narrow panel it takes its own row instead of squeezing the search. */
+.playlist-panel-sort {
+  flex: 0 1 200px;
+  min-width: 160px;
+}
+
+@container playlist (max-width: 400px) {
+  .playlist-panel-sort {
+    flex-basis: 100%;
+  }
+}
+
+/* The list scrolls on its own, edge to edge, so the scrollbar sits at the panel's edge. Its room
+   is always kept (no shift when the list starts to scroll), and the end padding gives it back
+   (--pl-scrollbar, measured), so rows end where the toolbar does. The last rows stay clear of the
+   export toast (--pl-dock) and, while it's up, the selection bar. */
+.playlist-clips {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--pl-gutter) calc(var(--pl-gutter) + var(--pl-dock, 0px));
+  padding-inline-end: max(0px, calc(var(--pl-gutter) - var(--pl-scrollbar, 0px)));
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  list-style: none;
+  outline: none;
+}
+
+/* A slim pill: no track, no arrow buttons, for every list in the panel that scrolls (the clips, and
+   the popovers' and export toast's lists, each with .playlist-scroll). Chromium and Safari draw it from these; Firefox, which has
+   no ::-webkit-scrollbar, gets its own thin scrollbar in the same colour. */
+.playlist-scroll::-webkit-scrollbar {
+  width: 10px;
+}
+
+.playlist-scroll::-webkit-scrollbar-track,
+.playlist-scroll::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.playlist-scroll::-webkit-scrollbar-button {
+  display: none;
+}
+
+.playlist-scroll::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 10px;
+  background: var(--pl-scroll-thumb) padding-box;
+}
+
+.playlist-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: var(--pl-scroll-thumb-hover);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .playlist-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--pl-scroll-thumb) transparent;
+  }
+}
+
+.playlist-clips[data-selecting] {
+  padding-bottom: calc(var(--pl-gutter) * 2 + var(--pl-bar-height) + var(--pl-dock, 0px));
+}
+
+.playlist-clip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  border-radius: var(--pl-item-radius);
+}
+
+/* Touch screens fire hover on tap, so only pointers get the hover fill. No transition: rows are
+   passed over constantly, and a fade would just lag behind the pointer. */
+@media (hover: hover) and (pointer: fine) {
+  .playlist-clip:hover {
+    background: var(--pl-item-hover-bg);
+  }
+}
+
+.playlist-clip[aria-current] {
+  background: var(--pl-item-active-bg);
+}
+
+/* Checkbox, then the number (or the playing mark) at the end of a fixed 34px lead. */
+.playlist-clip-lead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  flex: 0 0 34px;
+  /* A two-digit number stays inside the lead rather than widening it. */
+  min-width: 0;
+}
+
+.playlist-clip-index {
+  color: var(--pl-index-color);
+  font-variant-numeric: tabular-nums;
+}
+
+.playlist-clip-playing {
+  color: var(--pl-title-color);
+}
+
+.playlist-clip-thumbnail {
+  position: relative;
+  flex: 0 0 112px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--pl-thumbnail-radius);
+  background: var(--pl-thumbnail-bg);
+}
+
+.playlist-clip-thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A hairline over the image's edge, so light frames don't bleed into the panel. */
+.playlist-clip-thumbnail::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 var(--pl-line) var(--pl-thumbnail-outline);
+  pointer-events: none;
+}
+
+.playlist-clip-duration {
+  position: absolute;
+  inset-inline-end: var(--pl-badge-inset);
+  inset-block-end: var(--pl-badge-inset);
+  z-index: 1;
+  border-radius: var(--pl-badge-radius);
+  background: var(--pl-badge-bg);
+  color: var(--pl-badge-color);
+  font-variant-numeric: tabular-nums;
+}
+
+.playlist-clip-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.playlist-clip-play {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pl-title-color);
+  font-family: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Stretches the title's button over the whole row: the row's hit area, and its focus ring. */
+.playlist-clip-play::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--pl-item-radius);
+}
+
+.playlist-clip-play:focus-visible {
+  outline: none;
+}
+
+.playlist-clip-play:focus-visible::after {
+  outline: 2px solid var(--pl-focus);
+  outline-offset: -2px;
+}
+
+.playlist-clip-details {
+  display: flex;
+  flex-direction: column;
+  color: var(--pl-description-color);
+}
+
+/* One line, cut with an ellipsis. */
+.playlist-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Above the row's stretched button, so they keep their own clicks. */
+.playlist-clip-raised {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+/* Rows that can move show a drag handle in place of their number (or playing mark) on hover. The
+   mark keeps its space, so nothing shifts. Pointer only: touch and keyboard use the More menu. */
+.playlist-clip-grip {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 50%;
+  display: none;
+  color: var(--pl-index-color);
+  cursor: grab;
+  transform: translateY(-50%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .playlist-clip:hover .playlist-clip-grip {
+    display: block;
+  }
+
+  .playlist-clip:hover:has(.playlist-clip-grip) .playlist-clip-mark {
+    visibility: hidden;
+  }
+}
+
+/* The row being dragged stays in place, faded, until it lands. The line between rows (in their
+   2px gap) shows where it would. No animation: the list just re-orders on drop. */
+.playlist-clip[data-dragging] {
+  opacity: 0.5;
+}
+
+/* A row leaving the playlist folds away; what's inside is clipped as it goes. */
+.playlist-clip[data-leaving] {
+  overflow: hidden;
+}
+
+.playlist-clip[data-drop]::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  z-index: 2;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--pl-focus);
+  pointer-events: none;
+}
+
+.playlist-clip[data-drop='before']::before {
+  top: -2px;
+}
+
+.playlist-clip[data-drop='after']::before {
+  bottom: -2px;
+}
+
+/* The 16px box is a small target. An invisible area around it (out to the row's start edge, and
+   12px above and below) takes the click too, short of the clip's number. Nothing moves. */
+.playlist-clip-check::before {
+  content: '';
+  position: absolute;
+  inset: -12px -9px -12px -12px;
+}
+
+/* Narrow panels: a smaller thumbnail, and the commenters give their room to the title. */
+@container playlist (max-width: 420px) {
+  .playlist-clip-thumbnail {
+    flex-basis: 80px;
+  }
+
+  .playlist-clip-avatars {
+    display: none;
+  }
+}
+
+@container playlist (max-width: 320px) {
+  .playlist-clip-thumbnail {
+    flex-basis: 64px;
+  }
+}
+
+.playlist-empty {
+  margin-block: auto;
+  padding: var(--pl-gutter);
+}
+
+/* The selection bar rises from the bottom edge: an occasional surface, so a short ease-out in,
+   and out faster than it came. Hidden, it keeps its place but can't be seen or reached. It sits on
+   the export toast when there is one (--pl-dock), and travels there rather than jumping. Its width
+   cap includes its padding, so it keeps the gutter on a narrow panel. */
+.playlist-selection {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-end: var(--pl-gutter);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--pl-bar-height);
+  max-width: calc(100% - var(--pl-gutter) * 2);
+  border-radius: var(--pl-bar-radius);
+  background: var(--pl-bar-bg);
+  box-shadow: var(--pl-bar-shadow);
+  transform: translateX(-50%) translateY(calc(-1 * var(--pl-dock, 0px)));
+  transform-origin: bottom center;
+  transition:
+    opacity 200ms var(--pl-ease-out),
+    transform 200ms var(--pl-ease-out),
+    visibility 0s;
+}
+
+.playlist-selection[data-open='false'] {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(-50%) translateY(calc(8px - var(--pl-dock, 0px))) scale(0.97);
+  transition:
+    opacity 120ms var(--pl-ease-out),
+    transform 120ms var(--pl-ease-out),
+    visibility 0s 120ms;
+}
+
+/* Default, Delete and Done swap at once, the new one fading in from a slight blur, so the change
+   reads as one bar changing rather than two overlapping. */
+.playlist-selection-content {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  transition:
+    opacity 150ms var(--pl-ease-out),
+    filter 150ms var(--pl-ease-out);
+}
+
+@starting-style {
+  .playlist-selection-content {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+.playlist-selection-divider {
+  flex-shrink: 0;
+  width: var(--pl-line);
+  height: 20px;
+  background: var(--pl-split);
+}
+
+/* The action whose popover is open stays lit, as if hovered. */
+.playlist-selection .playlist-selection-active.ant-btn {
+  background: var(--pl-bar-active);
+}
+
+/* Move and Export open above the bar: 8px over it, centred on the panel, 448px wide at most
+   and never wider than the panel. It grows upward from the bar, so it scales from its bottom edge:
+   in with a short ease-out, out faster and by fading only (the scale resets once it's gone).
+   Switching actions while it's open swaps the content with no animation. */
+.playlist-popover {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-end: calc(var(--pl-gutter) + var(--pl-bar-height) + 8px);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 448px;
+  max-width: calc(100% - var(--pl-gutter) * 2);
+  max-height: calc(100% - var(--pl-gutter) * 2 - var(--pl-bar-height) - 8px - var(--pl-dock, 0px));
+  overflow-y: auto;
+  outline: none;
+  transform: translateX(-50%) translateY(calc(-1 * var(--pl-dock, 0px)));
+  transform-origin: bottom center;
+  transition:
+    opacity 200ms var(--pl-ease-out),
+    transform 200ms var(--pl-ease-out),
+    visibility 0s;
+}
+
+.playlist-popover[data-open='false'] {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(-50%) translateY(calc(-1 * var(--pl-dock, 0px))) scale(0.97);
+  transition:
+    opacity 120ms var(--pl-ease-out),
+    transform 0s 120ms,
+    visibility 0s 120ms;
+}
+
+.playlist-popover-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.playlist-popover-divider {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: var(--pl-line) solid;
+}
+
+/* Labels beside controls: the labels keep their length, the controls take the rest. */
+.playlist-popover-fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+}
+
+.playlist-popover-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Move: Prism's Playlist item rows. */
+.playlist-targets {
+  display: flex;
+  flex-direction: column;
+  max-height: 200px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.playlist-targets-empty {
+  margin: 0;
+  line-height: 40px;
+}
+
+.playlist-target {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 40px;
+  border: 0;
+  background: none;
+  color: var(--pl-title-color);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .playlist-target:hover:not(:disabled) {
+    background: var(--pl-item-active-bg);
+  }
+}
+
+.playlist-target:focus-visible {
+  outline: 2px solid var(--pl-focus);
+  outline-offset: -2px;
+}
+
+.playlist-target:disabled {
+  color: var(--pl-disabled);
+  cursor: not-allowed;
+}
+
+.playlist-target-tile {
+  display: grid;
+  flex: 0 0 24px;
+  place-items: center;
+  height: 24px;
+}
+
+.playlist-target-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.playlist-target-meta {
+  flex-shrink: 0;
+  color: var(--pl-description-color);
+}
+
+.playlist-target:disabled .playlist-target-meta {
+  color: inherit;
+}
+
+/* Export, Per Clip: the list opens out of the settings rather than appearing. Its row grows from
+   nothing (the popover, anchored at the bottom, grows upward with it, so what was clicked travels
+   rather than jumps), then the clips fade in and rise a few pixels, one after another. Back to All
+   angles it closes faster, all at once. Figma's 10px between the settings rows sits on the rows
+   (the closed list has no height, but a grid gap would still go round it).
+   It animates height, not just transform and opacity: nothing else can make the popover taller
+   without stretching what's in it, and it's one small popover, opened now and then. */
+.playlist-export-reveal {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 120ms var(--pl-ease-out);
+}
+
+.playlist-export-reveal[data-open='true'] {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 200ms var(--pl-ease-out);
+}
+
+.playlist-export-reveal ~ * {
+  margin-block-start: 10px;
+}
+
+.playlist-export-reveal > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Inside the clipped box, so the closed row has no height at all (its own padding would keep 10px). */
+.playlist-export-reveal .playlist-export-clips {
+  margin-block-start: 10px;
+}
+
+.playlist-export-reveal .playlist-export-clip {
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 120ms var(--pl-ease-out),
+    transform 0s 120ms;
+}
+
+.playlist-export-reveal[data-open='true'] .playlist-export-clip {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 200ms var(--pl-ease-out),
+    transform 200ms var(--pl-ease-out);
+  /* 30ms apart, the first after the row has started to open; capped so a long list doesn't wait. */
+  transition-delay: calc(40ms + min(var(--i, 0), 6) * 30ms);
+}
+
+/* Export: Prism's Clips Item rows (no checkbox), three before the list scrolls. */
+.playlist-export-clips {
+  display: flex;
+  flex-direction: column;
+  max-height: 172px;
+  margin: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.playlist-export-clip {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  min-height: 52px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .playlist-export-clip:hover {
+    background: var(--pl-item-active-bg);
+  }
+}
+
+.playlist-export-thumbnail {
+  position: relative;
+  flex: 0 0 64px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+.playlist-export-thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.playlist-export-thumbnail::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 var(--pl-line) var(--pl-thumbnail-outline);
+}
+
+/* Two labels in one cell: the box is as wide as the longer, and only the first shows. */
+.playlist-sizer {
+  display: inline-grid;
+  justify-items: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.playlist-sizer > * {
+  grid-area: 1 / 1;
+}
+
+.playlist-sizer > [aria-hidden] {
+  visibility: hidden;
+}
+
+.playlist-export-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The export toast: docked 16px from the panel's bottom and sides, its file list opening above it.
+   It rises in like the selection bar, and fades out faster; the list opens from the card. */
+.playlist-export {
+  position: absolute;
+  inset-inline: var(--pl-gutter);
+  inset-block-end: var(--pl-gutter);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100% - var(--pl-gutter) * 2);
+  transition:
+    opacity 200ms var(--pl-ease-out),
+    transform 200ms var(--pl-ease-out),
+    visibility 0s;
+}
+
+.playlist-export[data-open='false'] {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 120ms var(--pl-ease-out),
+    transform 0s 120ms,
+    visibility 0s 120ms;
+}
+
+.playlist-export-card {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+/* Exporting, Ready, Downloading and Downloaded take over the card in turn: each fades in from a
+   slight blur, so the change is felt rather than a swap. */
+.playlist-export-card-content {
+  display: flex;
+  flex-direction: column;
+  transition:
+    opacity 150ms var(--pl-ease-out),
+    filter 150ms var(--pl-ease-out);
+}
+
+@starting-style {
+  .playlist-export-card-content {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+.playlist-export-details {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  transform-origin: bottom center;
+  transition:
+    opacity 200ms var(--pl-ease-out),
+    transform 200ms var(--pl-ease-out);
+}
+
+@starting-style {
+  .playlist-export-details {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+/* Closing, it fades out faster than it came, then unmounts (see ExportToast). */
+.playlist-export-details[data-open='false'] {
+  opacity: 0;
+  transition: opacity 120ms var(--pl-ease-out);
+}
+
+/* A file that's done: its tick pops in, from small, faded and blurred, to say so. */
+.playlist-export-tick {
+  transition:
+    opacity 200ms var(--pl-ease-out),
+    transform 200ms var(--pl-ease-out),
+    filter 200ms var(--pl-ease-out);
+}
+
+@starting-style {
+  .playlist-export-tick {
+    opacity: 0;
+    transform: scale(0.25);
+    filter: blur(4px);
+  }
+}
+
+.playlist-export-header,
+.playlist-export-actions,
+.playlist-export-download {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.playlist-export-summary,
+.playlist-export-groups {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.playlist-export-files {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Processing: icon, clip, angle and status in columns that line up from row to row. */
+.playlist-export-file {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) 56px 52px;
+  align-items: center;
+}
+
+.playlist-export-status {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.playlist-export-download {
+  height: 32px;
+}
+
+/* The list, or a clip opened from it: each fills the panel, and they swap at once. */
+.playlist-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.playlist-view[hidden] {
+  display: none;
+}
+
+/* An open clip: what it is and its comments scroll together, the composer stays at the bottom, clear
+   of the export toast. The scrollbar sits at the panel's edge, as the list's does. */
+.playlist-detail {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: var(--pl-gutter);
+  min-height: 0;
+  padding-bottom: calc(var(--pl-gutter) + var(--pl-dock, 0px));
+}
+
+.playlist-detail-scroll {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--pl-gutter);
+  padding-inline-end: max(0px, calc(var(--pl-gutter) - var(--pl-scrollbar, 0px)));
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.playlist-detail-info,
+.playlist-detail-text,
+.playlist-detail-comments {
+  display: flex;
+  flex-direction: column;
+}
+
+.playlist-detail-text p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Comments: Prism's Playlist / Comment. */
+.playlist-comments {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.playlist-comment {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+}
+
+.playlist-comment-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Room on the right for More, which sits over the line rather than in it (it's 2px taller). */
+.playlist-comment-byline {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding-inline-end: 28px;
+}
+
+.playlist-comment-text {
+  margin: 0;
+  color: var(--pl-comment-color);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.playlist-comment-actions {
+  display: flex;
+  align-items: center;
+}
+
+/* More shows with the comment under a pointer or focus; on touch, there's no hover, so it's always
+   there. Open, it stays. */
+.playlist-comment-more.ant-btn {
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline-end: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .playlist-comment-more.ant-btn:not([aria-expanded='true']) {
+    opacity: 0;
+  }
+
+  .playlist-comment:hover .playlist-comment-more.ant-btn,
+  .playlist-comment:focus-within .playlist-comment-more.ant-btn {
+    opacity: 1;
+  }
+}
+
+/* The green moment in the clip: a comment's time (plays from there), and the composer's Pin at. */
+.playlist-time-chip,
+.playlist-pin-chip {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  margin: 0;
+  border: var(--pl-line) solid transparent;
+  background: var(--pl-time-bg);
+  color: var(--pl-time-color);
+  font-family: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.playlist-time-chip {
+  height: 20px;
+  border: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.playlist-pin-chip {
+  height: 24px;
+  border-color: var(--pl-time-color);
+  border-radius: 100px;
+}
+
+.playlist-pin-chip[aria-pressed='false'] {
+  border-color: var(--pl-chip-border);
+  background: none;
+  color: var(--pl-comment-meta-color);
+}
+
+.playlist-time-chip:focus-visible,
+.playlist-pin-chip:focus-visible {
+  outline: 2px solid var(--pl-focus);
+  outline-offset: 1px;
+}
+
+/* Composer: Prism's Playlist / Composer. Filled grey at rest; focused, the field lifts to the panel's
+   surface with a primary border (always 1px, transparent at rest, so nothing shifts). */
+.playlist-composer {
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-start;
+  padding-inline: var(--pl-gutter);
+}
+
+.playlist-composer-field {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  border: var(--pl-line) solid transparent;
+  background: var(--pl-composer-bg);
+}
+
+.playlist-composer-field:focus-within,
+.playlist-composer-field[data-active] {
+  border-color: var(--pl-composer-active-border);
+  background: var(--pl-composer-active-bg);
+}
+
+/* The field shows focus (its border), so the text box inside doesn't draw its own outline too. */
+.playlist-composer-field textarea {
+  color: var(--pl-comment-color);
+  resize: none;
+  /* antd transitions every property on inputs, height included: each clip's composer would start at
+     antd's 32px and ease down to its one-line height, sliding the composer up and down. Its focus
+     shows on the field, so the text box has nothing to animate. */
+  transition: none;
+}
+
+/* antd's borderless input outlines itself on :focus-visible, which a text box always matches. */
+.playlist-composer-field .ant-input:focus-visible {
+  outline: none;
+}
+
+.playlist-composer-field textarea::placeholder {
+  color: var(--pl-composer-placeholder);
+}
+
+.playlist-composer-toolbar {
+  display: flex;
+  align-items: center;
+}
+
+/* A voice note, recording or recorded: one 24px row in place of the text, as in Figma. */
+.playlist-voice {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 24px;
+}
+
+/* While it records, the dot breathes: the one thing that says the microphone is on. */
+.playlist-voice-dot {
+  flex: 0 0 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pl-voice-recording);
+  animation: playlist-recording 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes playlist-recording {
+  to {
+    opacity: 0.35;
+  }
+}
+
+.playlist-voice-time {
+  flex-shrink: 0;
+  color: var(--pl-description-color);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 2px bars, 2px apart, centred on the row. Live, the newest sit at the right once it's full; played
+   bars (and every live one) are darker than the rest. */
+.playlist-waveform {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  height: 18px;
+  overflow: hidden;
+}
+
+.playlist-waveform > span {
+  flex: 0 0 2px;
+  border-radius: 1px;
+  background: var(--pl-voice-rest);
+}
+
+.playlist-waveform > span[data-played] {
+  background: var(--pl-voice-wave);
+}
+
+.playlist-comment .playlist-voice {
+  margin-block-start: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playlist-export-reveal,
+  .playlist-export-reveal[data-open='true'] {
+    transition: none;
+  }
+
+  .playlist-export-reveal .playlist-export-clip,
+  .playlist-export-reveal[data-open='true'] .playlist-export-clip {
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  .playlist-export,
+  .playlist-export[data-open='false'],
+  .playlist-export-details {
+    transform: none;
+  }
+
+  /* These start from a transform or blur (@starting-style), so only their fade runs. */
+  .playlist-export-tick,
+  .playlist-export-details {
+    transition-property: opacity;
+  }
+
+  /* Still red, without the breathing. */
+  .playlist-voice-dot {
+    animation: none;
+  }
+
+  /* Still above the export toast, but no rise or travel. */
+  .playlist-selection,
+  .playlist-selection[data-open='false'],
+  .playlist-popover,
+  .playlist-popover[data-open='false'] {
+    transform: translateX(-50%) translateY(calc(-1 * var(--pl-dock, 0px)));
+    transition-property: opacity, visibility;
+  }
+}
+
+.playlist-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

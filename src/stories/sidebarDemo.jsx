@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useGlobals } from 'storybook/preview-api';
-import { CheckOutlined, LogoutOutlined, SwapOutlined, UserOutlined } from '@ant-design/icons';
+import { CheckOutlined, DownloadOutlined, LogoutOutlined, SwapOutlined, UserOutlined } from '@ant-design/icons';
 import { Flex } from 'antd';
 import { Sidebar } from '../components/Sidebar';
 import tenantAtp from '../components/Sidebar/assets/tenant-atp.svg';
@@ -20,6 +20,72 @@ const initial = (letter) => <span style={{ color: '#fff', fontSize: 16, fontWeig
 const otherDatasets = [
   { key: 'demo', name: 'Demo', color: '#6d28d9', logo: initial('D') },
   { key: 'sandbox', name: 'Sandbox', color: '#0f766e', logo: initial('S') },
+];
+
+// Prism's "Notifications / Panel" example content.
+/** @type {import('../components/Sidebar/Notifications').SidebarNotification[]} */
+export const sampleNotifications = [
+  {
+    id: 'n1',
+    group: 'Today',
+    unread: true,
+    mention: true,
+    from: { name: 'Jordan M' },
+    message: (
+      <>
+        <strong>Jordan M.</strong> mentioned you on <strong>Kolisi carry, short-side press</strong>
+      </>
+    ),
+    meta: '2m · New Playlist',
+  },
+  {
+    id: 'n2',
+    group: 'Today',
+    unread: true,
+    icon: <DownloadOutlined />,
+    message: (
+      <>
+        <strong>6 files</strong> from <strong>New Playlist</strong> are ready to download
+      </>
+    ),
+    meta: '5m · New Playlist',
+    action: { label: 'Download all', icon: <DownloadOutlined />, onClick: () => {} },
+  },
+  {
+    id: 'n3',
+    group: 'Today',
+    unread: true,
+    from: { name: 'Amy Clarke' },
+    message: (
+      <>
+        <strong>Amy Clarke</strong> shared <strong>Defence review</strong> with you
+      </>
+    ),
+    meta: '1h · 12 clips · Can edit',
+  },
+  {
+    id: 'n4',
+    group: 'Earlier',
+    mention: true,
+    from: { name: 'Aiden K' },
+    message: (
+      <>
+        <strong>Aiden K.</strong> replied to your comment on <strong>Scrum penalty</strong>
+      </>
+    ),
+    meta: 'Yesterday · Tuesday team meeting',
+  },
+  {
+    id: 'n5',
+    group: 'Earlier',
+    from: { name: 'Siya Kolisi' },
+    message: (
+      <>
+        <strong>Siya Kolisi</strong> added 4 clips to <strong>Lineout analysis</strong>
+      </>
+    ),
+    meta: 'Mon · Lineout analysis',
+  },
 ];
 
 // The footer's tenant avatar, scaled down to sit in a menu row. Takes className so antd's menu
@@ -47,6 +113,9 @@ export function StatefulSidebar(props) {
   ];
   const [current, setCurrent] = useState(datasets[0].key);
   const dataset = datasets.find((d) => d.key === current) ?? datasets[0];
+  // Opening one, or Mark all as read, reads them.
+  const [notifications, setNotifications] = useState(sampleNotifications);
+  const markRead = (id) => setNotifications((list) => list.map((n) => (id === undefined || n.id === id ? { ...n, unread: false } : n)));
 
   const userMenu = {
     items: [
@@ -79,6 +148,9 @@ export function StatefulSidebar(props) {
       tenantColor={dataset.color}
       tenantLogo={dataset.logo}
       userMenu={userMenu}
+      notifications={notifications}
+      onNotificationOpen={(n) => markRead(n.id)}
+      onMarkAllNotificationsRead={() => markRead()}
     />
   );
 }
