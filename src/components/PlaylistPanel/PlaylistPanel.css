@@ -18,11 +18,13 @@
   container: playlist / inline-size;
 }
 
+/* Its top padding is the gutter, unless the page sets --pl-header-top: beside the sidebar, enough to
+   centre the header's buttons on the sidebar's logo row (10px), so the two read as one line. */
 .playlist-panel-header {
   display: flex;
   align-items: center;
   flex-shrink: 0;
-  padding: var(--pl-gutter) var(--pl-gutter) 0;
+  padding: var(--pl-header-top, var(--pl-gutter)) var(--pl-gutter) 0;
 }
 
 .playlist-panel-title {
@@ -30,6 +32,23 @@
   align-items: center;
   flex: 1;
   min-width: 0;
+}
+
+/* Renaming in place: the title's own type, as wide as what's typed, on a faint fill that runs 4px past
+   the text either side (the negative margin takes that back, so the text doesn't move). */
+.playlist-panel-title-input {
+  box-sizing: content-box;
+  min-width: 4ch;
+  max-width: 100%;
+  margin: 0 -4px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 4px;
+  outline: none;
+  background: var(--pl-title-edit-bg);
+  font-family: inherit;
+  letter-spacing: inherit;
+  field-sizing: content;
 }
 
 .playlist-panel-title h2 {
@@ -57,8 +76,10 @@
   padding-inline: var(--pl-gutter);
 }
 
+/* Asks for 180px, so with the 200px sort they share a row down to the panel's 400px breakpoint (below
+   it the sort takes its own row) rather than wrapping a few px early. */
 .playlist-panel-search {
-  flex: 1 1 200px;
+  flex: 1 1 180px;
   min-width: 0;
 }
 
@@ -129,164 +150,11 @@
   padding-bottom: calc(var(--pl-gutter) * 2 + var(--pl-bar-height) + var(--pl-dock, 0px));
 }
 
-.playlist-clip {
-  position: relative;
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-  border-radius: var(--pl-item-radius);
-}
-
-/* Touch screens fire hover on tap, so only pointers get the hover fill. No transition: rows are
-   passed over constantly, and a fade would just lag behind the pointer. */
-@media (hover: hover) and (pointer: fine) {
-  .playlist-clip:hover {
-    background: var(--pl-item-hover-bg);
-  }
-}
-
-.playlist-clip[aria-current] {
-  background: var(--pl-item-active-bg);
-}
-
-/* Checkbox, then the number (or the playing mark) at the end of a fixed 34px lead. */
-.playlist-clip-lead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  position: relative;
-  flex: 0 0 34px;
-  /* A two-digit number stays inside the lead rather than widening it. */
-  min-width: 0;
-}
-
-.playlist-clip-index {
-  color: var(--pl-index-color);
-  font-variant-numeric: tabular-nums;
-}
-
-.playlist-clip-playing {
-  color: var(--pl-title-color);
-}
-
-.playlist-clip-thumbnail {
-  position: relative;
-  flex: 0 0 112px;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: var(--pl-thumbnail-radius);
-  background: var(--pl-thumbnail-bg);
-}
-
-.playlist-clip-thumbnail img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* A hairline over the image's edge, so light frames don't bleed into the panel. */
-.playlist-clip-thumbnail::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 var(--pl-line) var(--pl-thumbnail-outline);
-  pointer-events: none;
-}
-
-.playlist-clip-duration {
-  position: absolute;
-  inset-inline-end: var(--pl-badge-inset);
-  inset-block-end: var(--pl-badge-inset);
-  z-index: 1;
-  border-radius: var(--pl-badge-radius);
-  background: var(--pl-badge-bg);
-  color: var(--pl-badge-color);
-  font-variant-numeric: tabular-nums;
-}
-
-.playlist-clip-info {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-}
-
-.playlist-clip-play {
-  display: block;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--pl-title-color);
-  font-family: inherit;
-  letter-spacing: inherit;
-  text-align: start;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-/* Stretches the title's button over the whole row: the row's hit area, and its focus ring. */
-.playlist-clip-play::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: var(--pl-item-radius);
-}
-
-.playlist-clip-play:focus-visible {
-  outline: none;
-}
-
-.playlist-clip-play:focus-visible::after {
-  outline: 2px solid var(--pl-focus);
-  outline-offset: -2px;
-}
-
-.playlist-clip-details {
-  display: flex;
-  flex-direction: column;
-  color: var(--pl-description-color);
-}
-
 /* One line, cut with an ellipsis. */
 .playlist-ellipsis {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-/* Above the row's stretched button, so they keep their own clicks. */
-.playlist-clip-raised {
-  position: relative;
-  z-index: 1;
-  flex-shrink: 0;
-}
-
-/* Rows that can move show a drag handle in place of their number (or playing mark) on hover. The
-   mark keeps its space, so nothing shifts. Pointer only: touch and keyboard use the More menu. */
-.playlist-clip-grip {
-  position: absolute;
-  inset-inline-end: 0;
-  top: 50%;
-  display: none;
-  color: var(--pl-index-color);
-  cursor: grab;
-  transform: translateY(-50%);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .playlist-clip:hover .playlist-clip-grip {
-    display: block;
-  }
-
-  .playlist-clip:hover:has(.playlist-clip-grip) .playlist-clip-mark {
-    visibility: hidden;
-  }
 }
 
 /* The row being dragged stays in place, faded, until it lands. The line between rows (in their
@@ -319,27 +187,19 @@
   bottom: -2px;
 }
 
-/* The 16px box is a small target. An invisible area around it (out to the row's start edge, and
-   12px above and below) takes the click too, short of the clip's number. Nothing moves. */
-.playlist-clip-check::before {
-  content: '';
-  position: absolute;
-  inset: -12px -9px -12px -12px;
-}
-
 /* Narrow panels: a smaller thumbnail, and the commenters give their room to the title. */
 @container playlist (max-width: 420px) {
-  .playlist-clip-thumbnail {
+  .playlist-clip .video-card-thumbnail {
     flex-basis: 80px;
   }
 
-  .playlist-clip-avatars {
+  .playlist-clip .video-card-people {
     display: none;
   }
 }
 
 @container playlist (max-width: 320px) {
-  .playlist-clip-thumbnail {
+  .playlist-clip .video-card-thumbnail {
     flex-basis: 64px;
   }
 }
@@ -563,7 +423,9 @@
   transition: grid-template-rows 200ms var(--pl-ease-out);
 }
 
-.playlist-export-reveal ~ * {
+/* Scoped to the fields too, to outrank antd's margin: 0 on its Segmented and Select: in the app (Next)
+   antd's styles load after this file, and at equal specificity the labels would drop 10px below them. */
+.playlist-popover-fields > .playlist-export-reveal ~ * {
   margin-block-start: 10px;
 }
 
@@ -834,6 +696,63 @@
   overflow-wrap: anywhere;
 }
 
+/* The description, written in place. Its text, its edit box and its hover all sit 4px out from the
+   column (the playlist title's edit does the same), so the words stay put as it opens and closes. */
+.playlist-detail-caption,
+.playlist-detail-caption-input {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% + 8px);
+  margin: 0 -4px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 4px;
+  font-family: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.playlist-detail-caption {
+  background: none;
+  white-space: pre-wrap;
+  cursor: text;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .playlist-detail-caption:hover {
+    background: var(--pl-title-edit-bg);
+  }
+}
+
+.playlist-detail-caption:focus-visible {
+  outline: 2px solid var(--pl-focus);
+  outline-offset: 0;
+}
+
+.playlist-detail-caption-input {
+  min-height: 22px;
+  outline: none;
+  background: var(--pl-title-edit-bg);
+  resize: none;
+  field-sizing: content;
+}
+
+.playlist-detail-caption-input::placeholder {
+  color: var(--pl-composer-placeholder);
+}
+
+.playlist-detail-caption-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* What can be done to the clip's details: Add description, Edit details. */
+.playlist-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+}
+
 /* Comments: Prism's Playlist / Comment. */
 .playlist-comments {
   display: flex;
@@ -958,8 +877,10 @@
   background: var(--pl-composer-active-bg);
 }
 
-/* The field shows focus (its border), so the text box inside doesn't draw its own outline too. */
-.playlist-composer-field textarea {
+/* The field shows focus (its border), so the text box inside doesn't draw its own outline too. Scoped
+   to .ant-input as well, to outrank antd's own textarea.ant-input (which ties with a plain textarea
+   selector and, loading later in the app, would bring the height transition back). */
+.playlist-composer-field textarea.ant-input {
   color: var(--pl-comment-color);
   resize: none;
   /* antd transitions every property on inputs, height included: each clip's composer would start at
@@ -982,57 +903,7 @@
   align-items: center;
 }
 
-/* A voice note, recording or recorded: one 24px row in place of the text, as in Figma. */
-.playlist-voice {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  height: 24px;
-}
-
-/* While it records, the dot breathes: the one thing that says the microphone is on. */
-.playlist-voice-dot {
-  flex: 0 0 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--pl-voice-recording);
-  animation: playlist-recording 1.2s ease-in-out infinite alternate;
-}
-
-@keyframes playlist-recording {
-  to {
-    opacity: 0.35;
-  }
-}
-
-.playlist-voice-time {
-  flex-shrink: 0;
-  color: var(--pl-description-color);
-  font-variant-numeric: tabular-nums;
-}
-
-/* 2px bars, 2px apart, centred on the row. Live, the newest sit at the right once it's full; played
-   bars (and every live one) are darker than the rest. */
-.playlist-waveform {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 2px;
-  min-width: 0;
-  height: 18px;
-  overflow: hidden;
-}
-
-.playlist-waveform > span {
-  flex: 0 0 2px;
-  border-radius: 1px;
-  background: var(--pl-voice-rest);
-}
-
-.playlist-waveform > span[data-played] {
-  background: var(--pl-voice-wave);
-}
-
+/* The voice note row itself is VoiceNote.css (the annotation card uses it too). */
 .playlist-comment .playlist-voice {
   margin-block-start: 2px;
 }
@@ -1059,11 +930,6 @@
   .playlist-export-tick,
   .playlist-export-details {
     transition-property: opacity;
-  }
-
-  /* Still red, without the breathing. */
-  .playlist-voice-dot {
-    animation: none;
   }
 
   /* Still above the export toast, but no rise or travel. */

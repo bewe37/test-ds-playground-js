@@ -1,0 +1,59 @@
+/* A voice note, recording or recorded: one 24px row in place of the text, as in Figma. Its colours
+   come from whoever shows it (the playlist panel, the player's annotation card): --pl-voice-recording,
+   --pl-voice-wave, --pl-voice-rest and --pl-description-color. */
+.playlist-voice {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 24px;
+}
+
+/* While it records, the dot breathes: the one thing that says the microphone is on. */
+.playlist-voice-dot {
+  flex: 0 0 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pl-voice-recording);
+  animation: playlist-recording 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes playlist-recording {
+  to {
+    opacity: 0.35;
+  }
+}
+
+.playlist-voice-time {
+  flex-shrink: 0;
+  color: var(--pl-description-color);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 2px bars, 2px apart, centred on the row. Live, the newest sit at the right once it's full; played
+   bars (and every live one) are darker than the rest. */
+.playlist-waveform {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  height: 18px;
+  overflow: hidden;
+}
+
+.playlist-waveform > span {
+  flex: 0 0 2px;
+  border-radius: 1px;
+  background: var(--pl-voice-rest);
+}
+
+.playlist-waveform > span[data-played] {
+  background: var(--pl-voice-wave);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Still red, without the breathing. */
+  .playlist-voice-dot {
+    animation: none;
+  }
+}

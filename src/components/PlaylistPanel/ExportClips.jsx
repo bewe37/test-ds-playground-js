@@ -1,8 +1,9 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { CheckOutlined, DownloadOutlined, DownOutlined } from '@ant-design/icons';
+import { CheckOutlined, DownloadOutlined } from '@ant-design/icons';
 import { Button, Dropdown, Segmented, Select, theme as antdTheme } from 'antd';
+import { Chevron } from '../icons/Chevron';
 import { countLabel } from './labels';
 
 // Prism "Playlist / Selection bar", State=Export All Angles and Export Select Angles (Figma
@@ -78,7 +79,7 @@ function AngleRow({ clip, index, picked, onChange }) {
             type="text"
             size="small"
             iconPlacement="end"
-            icon={<DownOutlined aria-hidden />}
+            icon={<Chevron />}
             aria-label={`Angles for ${clip.title}: ${picked.join(', ')}`}
             style={{ flexShrink: 0 }}
           >

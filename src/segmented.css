@@ -1,0 +1,7 @@
+/* Segmented labels at Prism's normal weight (fontWeightNormal, 500), the weight buttons and dropdown
+   triggers already use. antd's Segmented has no font-weight token, so it inherits the body's 400 and reads
+   lighter than the controls beside it. Every option, not just the selected one, so switching never
+   changes a label's width. */
+.ant-segmented .ant-segmented-item-label {
+  font-weight: 500;
+}

@@ -1,0 +1,800 @@
+/* The timeline (Prism "Player / Timeline"): the ruler, the clip track (with lanes and stacks), annotation
+   markers, the playhead, trim handles and the overview strip. Its colours are the Player tokens, as CSS
+   variables the Timeline sets on itself (see playerTokens.js). */
+
+/* The zoomed timeline: the ruler (20px), 4px, then the clip track (44px). Pressing anywhere on it
+   scrubs, so it shows the two arrows; clips, markers and handles have their own cursors. */
+.player-timeline {
+  position: relative;
+  height: 68px;
+  outline: none;
+  touch-action: none;
+  cursor: ew-resize;
+  user-select: none;
+}
+
+/* Focused from the keyboard, the playhead's time is ringed rather than the whole timeline boxed. */
+.player-timeline:focus-visible .player-playhead-time {
+  outline: var(--player-focus-ring);
+  outline-offset: 1px;
+}
+
+/* The ruler's ends fade, so tick times slide in and out as the timeline moves rather than being cut.
+   Zoomed in, its foot carries a 1px tick at every frame (sized and placed by Timeline). */
+.player-ruler {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 20px;
+  overflow: hidden;
+  background-image: linear-gradient(to right, var(--player-tick) 1px, transparent 1px);
+  background-position-y: bottom;
+  background-repeat: repeat-x;
+  mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+}
+
+/* A tick every 10 seconds: its time centred over a 6px line on the ruler's bottom edge. */
+.player-tick {
+  position: absolute;
+  top: 0;
+  height: 20px;
+  translate: -50% 0;
+  color: var(--player-tick-label);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Under the playhead's time (or a new clip's), a tick's time fades out of the way. */
+.player-tick {
+  transition: opacity 150ms ease;
+}
+
+.player-tick[data-covered] {
+  opacity: 0;
+}
+
+.player-tick::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  height: 6px;
+  background: var(--player-tick);
+}
+
+/* An annotation: its author's initials on a 20px dot in their colour, sitting on the ruler's bottom
+   edge, centred on its time, ringed in the bar's colour so it reads over the ticks. (Figma's was a
+   12px dot with 7px initials: too small to read or hit.) */
+.player-marker {
+  position: absolute;
+  z-index: 1;
+  top: -4px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  margin-inline-start: -12px;
+  padding: 0;
+  border: 2px solid var(--player-marker-border);
+  border-radius: 50%;
+  color: var(--player-marker-color);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 12px;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+
+/* Hovered or focused, a 1.5px ring 2px out from it (Figma's Hover ring), the gap in the bar's colour. */
+.player-marker:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--player-bar-bg),
+    0 0 0 3.5px var(--player-marker-hover-border);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .player-marker:hover {
+    box-shadow:
+      0 0 0 2px var(--player-bar-bg),
+      0 0 0 3.5px var(--player-marker-hover-border);
+  }
+}
+
+/* With a drawing: a pencil badge over its top-right. */
+.player-marker-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 13px;
+  height: 13px;
+  border: 1.5px solid var(--player-marker-badge-border);
+  border-radius: 50%;
+  background: var(--player-marker-badge-bg);
+  color: var(--player-marker-badge-border);
+  font-size: 7px;
+}
+
+.player-track {
+  position: absolute;
+  inset: 24px 0 0;
+  overflow: hidden;
+  border-radius: var(--player-radius);
+  background: var(--player-track-bg);
+}
+
+/* An end of a new clip: Figma's 3 × 16px trim handle, on the edge it moves, with 16px to grab.
+   Hovered, focused or the end being adjusted, it stands a little taller. */
+.player-trim {
+  position: absolute;
+  /* Over the playhead, which sits on the end being adjusted. */
+  z-index: 3;
+  top: 0;
+  bottom: 0;
+  width: 16px;
+  margin-inline-start: -8px;
+  outline: none;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.player-trim::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 16px;
+  translate: -50% -50%;
+  border-radius: var(--player-radius-xs);
+  background: var(--player-clip-draft-handle);
+  transition: height var(--player-duration) ease;
+}
+
+.player-trim[data-active]::after,
+.player-trim:focus-visible::after {
+  height: 24px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .player-trim:hover::after {
+    height: 24px;
+  }
+}
+
+.player-trim:focus-visible::after {
+  box-shadow: 0 0 0 2px var(--player-bar-bg), 0 0 0 4px var(--player-clip-draft-handle);
+}
+
+/* A picked clip's ends, live: the same handles, in the picked clip's colour rather than the new
+   clip's green. */
+.player-trim[data-owner='clip']::after {
+  background: var(--player-clip-handle);
+}
+
+.player-trim[data-owner='clip']:focus-visible::after {
+  box-shadow: 0 0 0 2px var(--player-bar-bg), 0 0 0 4px var(--player-clip-handle);
+}
+
+.player-edit-time {
+  background: var(--player-clip-handle);
+  color: var(--player-bar-bg);
+}
+
+/* Where the time of the end being adjusted sits: over it, on the ruler. */
+.player-trim-at {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-trim::after {
+    transition: none;
+  }
+}
+
+/* A clip: 36px tall, 4px in from the track's top and bottom, its label ellipsised. */
+.player-clip {
+  position: absolute;
+  top: 4px;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 4px;
+  height: 36px;
+  margin: 0;
+  padding: 0 12px;
+  overflow: hidden;
+  border: 1.5px solid transparent;
+  border-radius: var(--player-clip-radius);
+  background: var(--player-clip-bg);
+  color: var(--player-clip-color);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.player-clip:focus-visible {
+  outline: var(--player-focus-ring);
+  outline-offset: 1px;
+}
+
+.player-clip-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A sliver: no padding, so it's as wide as it is long, with the square-ish corners of a mark. */
+.player-clip[data-compact] {
+  min-width: 2px;
+  padding: 0;
+  border-radius: 2px;
+}
+
+/* Too narrow to read even a few letters of it (a short new clip, or a clip zoomed out to a sliver),
+   the label goes rather than shrinking to "N…". */
+.player-clip {
+  container-type: inline-size;
+}
+
+@container (max-width: 72px) {
+  .player-clip-label {
+    visibility: hidden;
+  }
+}
+
+/* The playhead's inside it. */
+.player-clip[data-state='active'] {
+  background: var(--player-clip-active-bg);
+  color: var(--player-clip-active-color);
+}
+
+/* Picked: outlined, with its trim handles. */
+.player-clip[data-state='selected'] {
+  border-color: var(--player-clip-selected-border);
+  background: var(--player-clip-selected-bg);
+  color: var(--player-clip-selected-color);
+}
+
+/* More overlap than the lanes hold: one stack on the last lane, spanning its clips. Its count, their
+   names and a chevron, as it opens a list of them; a second edge peeks out under it, as a deck does. */
+.player-clip-stack {
+  gap: 8px;
+  padding-inline: 5px 8px;
+}
+
+.player-clip.player-clip-stack:not([data-compact]) {
+  box-shadow:
+    var(--player-clip-contact),
+    0 3px 0 -1px var(--player-clip-bg);
+}
+
+.player-clip-stack .player-clip-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.player-stack-count {
+  flex-shrink: 0;
+  height: 18px;
+  padding-inline: 6px;
+  border-radius: var(--player-radius-xs);
+  background: var(--player-clip-bg);
+  color: var(--player-clip-selected-color);
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.player-stack-chevron {
+  flex-shrink: 0;
+  font-size: 12px;
+}
+
+/* Open: lit as the dropdown triggers are, its chevron turned up. */
+.player-clip-stack.ant-dropdown-open {
+  background: var(--player-clip-selected-bg);
+  color: var(--player-clip-selected-color);
+}
+
+.player-clip-stack.ant-dropdown-open .player-stack-chevron {
+  rotate: 180deg;
+}
+
+/* A clip picked out of it is in front: its "+N" keeps to whichever side still shows. */
+.player-clip-stack[data-count-at='end'] {
+  justify-content: flex-end;
+}
+
+/* A sliver: nothing in it, as other clips that narrow. */
+.player-clip-stack[data-compact] > * {
+  display: none;
+}
+
+@container (max-width: 72px) {
+  .player-stack-chevron {
+    display: none;
+  }
+}
+
+/* The clip picked out of a stack, in front of it: solid, so the stack doesn't show through. */
+.player-clip[data-front] {
+  background:
+    linear-gradient(var(--player-clip-selected-bg), var(--player-clip-selected-bg)), linear-gradient(var(--player-track-bg), var(--player-track-bg)),
+    var(--player-bar-bg);
+}
+
+/* The stack's list: "2 clips", then each clip's name with its times after it. antd sets a group's
+   items 8px in from its title; here they share one left edge, the title's, as the account menu's do. */
+.player-stack-menu.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item-group-list {
+  margin: 0;
+}
+
+.player-stack-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  min-width: 208px;
+}
+
+.player-stack-item-time {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The clip pointed at in the list, outlined on the stack where it runs: as a picked clip is, so it
+   reads as "this one". Over the stack, not catching the pointer. */
+.player-stack-preview {
+  position: absolute;
+  z-index: 1;
+  top: 4px;
+  height: 36px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--player-clip-selected-border);
+  /* Stacks only happen on lanes, where clips are 4px round. */
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+/* Picked from a stack, the clip comes to the front softly rather than snapping over it. */
+.player-clip[data-front] {
+  transition: opacity 150ms cubic-bezier(0.23, 1, 0.32, 1);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+/* Every clip gets the Segmented thumb's edge (a 1px line in the floating surfaces' colour, and a faint
+   contact shadow), so two clips side by side read as two. The line is an outline pulled 1px in, so it
+   runs along the clip's very edge: an inset shadow would sit inside the 1.5px border kept for the picked
+   state, with the clip's fill showing either side of it, a doubled edge. Not a sliver (it'd be all
+   edge), not the picked, new or marking clip (they have borders of their own), and not while focused
+   (the focus ring is the outline then). */
+.player-clip:not([data-compact], [data-state='selected'], [data-state='draft-set'], [data-state='marking'], :focus-visible) {
+  outline: 1px solid var(--player-clip-edge-color);
+  outline-offset: -1px;
+}
+
+.player-clip:not([data-compact], [data-state='draft-set'], [data-state='marking']) {
+  box-shadow: var(--player-clip-contact);
+}
+
+/* While a new clip is being set, the others step back: still there to line up against, but quiet
+   and not to be picked. */
+.player-clip[data-dimmed] {
+  opacity: 0.4;
+  pointer-events: none;
+  transition: opacity var(--player-duration) ease;
+}
+
+/* The new clip moves by its body. */
+.player-clip-new {
+  cursor: grab;
+  touch-action: none;
+}
+
+.player-clip-new[data-dragging] {
+  cursor: grabbing;
+}
+
+/* A clip being marked as it plays: growing behind the playhead, in the new clip's green but dashed,
+   as it's not made yet. Not to be picked. */
+.player-clip[data-state='marking'] {
+  border-style: dashed;
+  border-color: var(--player-clip-draft-border);
+  background: color-mix(in srgb, var(--player-clip-draft-bg) 70%, transparent);
+  color: var(--player-clip-draft-color);
+  pointer-events: none;
+}
+
+/* Just made (O or Q, while it plays): lit in green for a moment where it landed, then settling into
+   an ordinary clip. A one-off, so a keyframe. */
+.player-clip[data-made] {
+  animation: player-made 1200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes player-made {
+  from {
+    border-color: var(--player-clip-draft-border);
+    background: var(--player-clip-draft-bg);
+  }
+}
+
+/* Between two lanes: a 1px rule across the track, in the gap, so the lanes read as tracks. */
+.player-lane-line {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--player-split);
+  pointer-events: none;
+}
+
+/* On a lane (the match has overlapping clips): 28px, its label as on any clip. */
+.player-clip[data-lanes] {
+  border-radius: 4px;
+}
+
+/* The timeline grows or shrinks by a lane only when a clip comes to overlap another (or stops):
+   eased, so the video above gives way rather than jumping. */
+.player-timeline {
+  transition: height 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-timeline {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-clip[data-made] {
+    animation-duration: 600ms;
+  }
+}
+
+/* A new clip, in green while it's being set. */
+.player-clip[data-state='draft-set'] {
+  border-color: var(--player-clip-draft-border);
+  background: var(--player-clip-draft-bg);
+  color: var(--player-clip-draft-color);
+}
+
+/* A trim handle: 3 × 16px, 1px inside each end. */
+.player-clip-handle {
+  position: absolute;
+  top: 50%;
+  width: 3px;
+  height: 16px;
+  translate: 0 -50%;
+  border-radius: var(--player-radius-xs);
+  background: var(--player-clip-handle);
+}
+
+.player-clip-handle-start {
+  left: 1px;
+}
+
+.player-clip-handle-end {
+  right: 1px;
+}
+
+/* The playhead: its time on the ruler, a 2px line down through the track. Doesn't take the pointer,
+   so scrubbing goes on under it. */
+.player-playhead {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.player-playhead::after {
+  content: '';
+  position: absolute;
+  top: 14px;
+  bottom: 0;
+  left: calc(-1px + var(--line-shift, 0px));
+  width: 2px;
+  border-radius: 1px;
+  background: var(--player-playhead);
+}
+
+/* Centred on the time, but kept inside the timeline at its ends (Timeline nudges it). */
+.player-playhead-time,
+.player-trim-time {
+  position: absolute;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  translate: calc(-50% + var(--nudge, 0px)) 0;
+  padding: 0 6px;
+  border-radius: var(--player-playhead-radius);
+  background: var(--player-playhead);
+  color: var(--player-playhead-time);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Paused on an annotation: its marker joins the playhead's time, as its author's dot before the
+   time, so the two read as one ("you're on JM's note") instead of the time covering the marker. */
+.player-playhead-time[data-author] {
+  padding-inline-start: 2px;
+}
+
+/* The morph, when an annotation is picked: the pill widens by the bubble's 16px (its slot opens, and
+   the 4px gap with it) while the bubble grows in from 0.6 and fades up, and the marker it came from
+   shrinks away above it, so the marker reads as moving into the playhead. Ease-out, 200ms in and
+   150ms out (leaving is the system responding, so it's quicker). Transitions, not keyframes: picking
+   another, or playing on, retargets it mid-way. */
+.player-playhead-time {
+  --player-morph-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  transition: padding-inline-start 150ms var(--player-morph-ease);
+}
+
+.player-playhead-time[data-author] {
+  transition-duration: 200ms;
+
+  @starting-style {
+    padding-inline-start: 6px;
+  }
+}
+
+/* Its slot: no width (and the gap taken back) until it's on. The bubble overflows it from its middle. */
+.player-playhead-author-slot {
+  display: grid;
+  flex-shrink: 0;
+  justify-items: center;
+  width: 0;
+  margin-inline-end: -4px;
+  transition:
+    width 150ms var(--player-morph-ease),
+    margin-inline-end 150ms var(--player-morph-ease);
+}
+
+.player-playhead-time[data-author] > .player-playhead-author-slot {
+  width: 16px;
+  margin-inline-end: 0;
+  transition-duration: 200ms;
+
+  /* The first time, the bubble's only just added: it starts from closed all the same. */
+  @starting-style {
+    width: 0;
+    margin-inline-end: -4px;
+  }
+}
+
+.player-playhead-author {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  color: var(--player-marker-color);
+  font-size: 8px;
+  font-weight: 600;
+  line-height: 1;
+  opacity: 0;
+  scale: 0.6;
+  transition:
+    opacity 150ms var(--player-morph-ease),
+    scale 150ms var(--player-morph-ease);
+}
+
+.player-playhead-time[data-author] .player-playhead-author {
+  opacity: 1;
+  scale: 1;
+  transition-duration: 200ms;
+
+  @starting-style {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+/* Its own marker steps aside while it's there: shrinking into the playhead, and back out after. */
+.player-marker {
+  transition:
+    opacity 200ms cubic-bezier(0.23, 1, 0.32, 1),
+    scale 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.player-marker[data-selected] {
+  opacity: 0;
+  scale: 0.6;
+  pointer-events: none;
+  transition-duration: 150ms;
+}
+
+/* Not for what's done hundreds of times: scrubbing or dragging, and the keys (frame steps, Space). There
+   it just changes, as anything else would be lag. */
+html[data-player-drag] :is(.player-playhead-time, .player-playhead-author-slot, .player-playhead-author, .player-marker),
+html[data-player-input='keys'] :is(.player-playhead-time, .player-playhead-author-slot, .player-playhead-author, .player-marker) {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-playhead-author,
+  .player-marker[data-selected] {
+    scale: 1;
+  }
+}
+
+/* The adjusted end's time: the same label, in the new clip's green. */
+.player-trim-time {
+  background: var(--player-clip-draft-handle);
+}
+
+/* The playhead's time is its handle: it takes the pointer (its line doesn't) and drags along the
+   timeline to scrub, so it shows the two arrows of something that moves side to side. */
+.player-playhead .player-playhead-time {
+  pointer-events: auto;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+/* While a drag is on, its cursor holds everywhere: over the video, the card, or past the window's
+   edge as the timeline scrolls. Scrubbing and trimming move side to side; moving a clip carries it. */
+html[data-player-drag='scrub'],
+html[data-player-drag='scrub'] *,
+html[data-player-drag='trim'],
+html[data-player-drag='trim'] * {
+  cursor: ew-resize !important;
+}
+
+html[data-player-drag='move'],
+html[data-player-drag='move'] * {
+  cursor: grabbing !important;
+}
+
+/* Hovering the timeline: a 1px line and its time where a press would land. Quieter than the
+   playhead (thinner, and its time on the bar's edge colour rather than the playhead's), and no
+   animation: it follows the pointer exactly. */
+.player-hover {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.player-hover::after {
+  content: '';
+  position: absolute;
+  top: 20px;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: var(--player-hover-line);
+}
+
+.player-hover-time {
+  position: absolute;
+  top: 0;
+  translate: calc(-50% + var(--nudge, 0px)) 0;
+  padding: 0 6px;
+  border-radius: var(--player-playhead-radius);
+  background: var(--player-hover-bg);
+  color: var(--player-hover-color);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Snapped: a guide in the new clip's green, the height of the timeline, at the time it snapped to. */
+.player-snap {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  translate: -0.5px 0;
+  background: var(--player-clip-draft-border);
+  pointer-events: none;
+}
+
+/* The overview: the whole match in a 4px strip, 6px under the track, in the bar's bottom padding
+   (so nothing moves as it comes and goes). 14px tall to press. Only while zoomed in. */
+.player-overview {
+  position: absolute;
+  top: calc(100% + 1px);
+  right: 0;
+  left: 0;
+  height: 14px;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 150ms ease,
+    visibility 0s 150ms;
+}
+
+.player-overview[data-shown] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 150ms ease;
+}
+
+.player-overview::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: 0;
+  left: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--player-overview-bg);
+}
+
+.player-overview-clip,
+.player-overview-window,
+.player-overview-playhead {
+  position: absolute;
+  pointer-events: none;
+}
+
+.player-overview-clip {
+  top: 5px;
+  min-width: 2px;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--player-overview-clip);
+}
+
+.player-overview-clip[data-draft] {
+  background: var(--player-clip-draft-border);
+}
+
+/* The part in view: a lighter box round its stretch of the strip, which drags. */
+.player-overview-window {
+  top: 3px;
+  min-width: 6px;
+  height: 8px;
+  box-sizing: border-box;
+  border-radius: 3px;
+  background: var(--player-overview-window);
+  box-shadow: inset 0 0 0 1px var(--player-overview-window-edge);
+}
+
+.player-overview-playhead {
+  top: 2px;
+  width: 2px;
+  height: 10px;
+  translate: -1px 0;
+  border-radius: 1px;
+  background: var(--player-playhead);
+}
+
+html[data-player-drag='pan'],
+html[data-player-drag='pan'] * {
+  cursor: grabbing !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .player-overview:hover .player-overview-window {
+    box-shadow: inset 0 0 0 1px var(--player-text-secondary);
+  }
+}

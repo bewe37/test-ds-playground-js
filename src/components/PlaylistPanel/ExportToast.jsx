@@ -7,12 +7,12 @@ import {
   CloseCircleFilled,
   CloseOutlined,
   DownloadOutlined,
-  DownOutlined,
   LoadingOutlined,
-  UpOutlined,
   VideoCameraOutlined,
 } from '@ant-design/icons';
 import { Button, Progress, theme as antdTheme } from 'antd';
+import { Chevron } from '../icons/Chevron';
+import { Tip } from '../Tip';
 import { countLabel } from './labels';
 
 // Prism "Export / Toast" (Figma 518:73491; Code V1 flow 4): the files an export makes, docked at the
@@ -255,7 +255,7 @@ export function ExportToast({ job, selecting, onCancel, onDismiss, onDownload, o
   const toggle = (
     <Button
       iconPlacement="end"
-      icon={expanded ? <DownOutlined aria-hidden /> : <UpOutlined aria-hidden />}
+      icon={<Chevron direction={expanded ? 'down' : 'up'} />}
       aria-expanded={expanded}
       aria-controls={detailsId}
       disabled={selecting}
@@ -336,7 +336,9 @@ export function ExportToast({ job, selecting, onCancel, onDismiss, onDownload, o
                   <span id={titleId} className="playlist-ellipsis" style={{ ...medium, flex: 1 }}>
                     {title}
                   </span>
-                  <Button type="text" size="small" icon={<CloseOutlined />} aria-label="Dismiss" onClick={onDismiss} />
+                  <Tip title="Dismiss">
+                    <Button type="text" size="small" icon={<CloseOutlined />} aria-label="Dismiss" onClick={onDismiss} />
+                  </Tip>
                 </div>
                 {/* Lines up with the title, past the 20px icon and its gap. */}
                 {meta && (

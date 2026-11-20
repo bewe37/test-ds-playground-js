@@ -1,4 +1,6 @@
 /* The bar above the video: the view switch and the match, 64px with a line along its bottom. */
+/* Its contents centre on the bar's 64px, line included (a 1px top padding balances the line), so they
+   sit on whole pixels, level with anything else centred in 64px beside it. */
 .player-header {
   display: flex;
   flex-shrink: 0;
@@ -7,6 +9,7 @@
   gap: 16px;
   height: 64px;
   box-sizing: border-box;
+  padding-top: 1px;
   border-bottom: 1px solid;
 }
 
@@ -53,16 +56,16 @@
   gap: 2px;
 }
 
+/* Its buttons keep their size: past the room there is, the bar drops some (see PlayerControls) rather
+   than squeezing them. */
+.player-row-end > * {
+  flex-shrink: 0;
+}
+
 .player-tools {
   display: flex;
   flex-shrink: 0;
   gap: 6px;
-}
-
-.player-transport {
-  display: flex;
-  align-items: center;
-  gap: 4px;
 }
 
 .player-divider {
@@ -94,139 +97,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* While a clip is being marked, the Clip button is held, outlined in the text colour. */
+/* While a clip is being marked, or the frame annotated, its button is held, outlined in the text
+   colour. */
 .player-clip-button[aria-pressed='true'],
-.player-clip-button[aria-pressed='true']:hover {
+.player-clip-button[aria-pressed='true']:hover,
+.player-annotate-button[aria-pressed='true'],
+.player-annotate-button[aria-pressed='true']:hover {
   border-color: var(--player-active-border) !important;
-}
-
-/* The zoomed timeline: the ruler (20px), 4px, then the clip track (44px). */
-.player-timeline {
-  position: relative;
-  height: 68px;
-  outline: none;
-  touch-action: none;
-  cursor: pointer;
-  user-select: none;
-}
-
-/* Focused from the keyboard, the playhead's time is ringed rather than the whole timeline boxed. */
-.player-timeline:focus-visible .player-playhead-time {
-  outline: var(--player-focus-ring);
-  outline-offset: 1px;
-}
-
-/* The ruler's ends fade, so tick times slide in and out as the timeline moves rather than being cut.
-   Zoomed in, its foot carries a 1px tick at every frame (sized and placed by Timeline). */
-.player-ruler {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 20px;
-  overflow: hidden;
-  background-image: linear-gradient(to right, var(--player-tick) 1px, transparent 1px);
-  background-position-y: bottom;
-  background-repeat: repeat-x;
-  mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
-}
-
-/* A tick every 10 seconds: its time centred over a 6px line on the ruler's bottom edge. */
-.player-tick {
-  position: absolute;
-  top: 0;
-  height: 20px;
-  translate: -50% 0;
-  color: var(--player-tick-label);
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 20px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-/* Under the playhead's time (or a new clip's), a tick's time fades out of the way. */
-.player-tick {
-  transition: opacity 150ms ease;
-}
-
-.player-tick[data-covered] {
-  opacity: 0;
-}
-
-.player-tick::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 1px;
-  height: 6px;
-  background: var(--player-tick);
-}
-
-/* An annotation: its author's initials on a 20px dot in their colour, sitting on the ruler's bottom
-   edge, centred on its time, ringed in the bar's colour so it reads over the ticks. (Figma's was a
-   12px dot with 7px initials: too small to read or hit.) */
-.player-marker {
-  position: absolute;
-  z-index: 1;
-  top: -4px;
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: 24px;
-  height: 24px;
-  margin: 0;
-  margin-inline-start: -12px;
-  padding: 0;
-  border: 2px solid var(--player-marker-border);
-  border-radius: 50%;
-  color: var(--player-marker-color);
-  font: inherit;
-  font-size: 10px;
-  font-weight: 500;
-  line-height: 12px;
-  letter-spacing: 0;
-  cursor: pointer;
-}
-
-/* Hovered or focused, a 1.5px ring 2px out from it (Figma's Hover ring), the gap in the bar's colour. */
-.player-marker:focus-visible {
-  outline: none;
-  box-shadow:
-    0 0 0 2px var(--player-bar-bg),
-    0 0 0 3.5px var(--player-marker-hover-border);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .player-marker:hover {
-    box-shadow:
-      0 0 0 2px var(--player-bar-bg),
-      0 0 0 3.5px var(--player-marker-hover-border);
-  }
-}
-
-/* With a drawing: a pencil badge over its top-right. */
-.player-marker-badge {
-  position: absolute;
-  top: -6px;
-  right: -6px;
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: 13px;
-  height: 13px;
-  border: 1.5px solid var(--player-marker-badge-border);
-  border-radius: 50%;
-  background: var(--player-marker-badge-bg);
-  color: var(--player-marker-badge-border);
-  font-size: 7px;
-}
-
-.player-track {
-  position: absolute;
-  inset: 24px 0 0;
-  overflow: hidden;
-  border-radius: var(--player-radius);
-  background: var(--player-track-bg);
 }
 
 /* The zoom buttons, set off from the player's options by a divider with 6px either side. */
@@ -234,216 +111,17 @@
   margin-inline: 6px;
 }
 
-/* An end of a new clip: Figma's 3 × 16px trim handle, on the edge it moves, with 16px to grab.
-   Hovered, focused or the end being adjusted, it stands a little taller. */
-.player-trim {
-  position: absolute;
-  /* Over the playhead, which sits on the end being adjusted. */
-  z-index: 3;
-  top: 0;
-  bottom: 0;
-  width: 16px;
-  margin-inline-start: -8px;
-  outline: none;
-  cursor: ew-resize;
-  touch-action: none;
-}
-
-.player-trim::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 3px;
-  height: 16px;
-  translate: -50% -50%;
-  border-radius: var(--player-radius-xs);
-  background: var(--player-clip-draft-handle);
-  transition: height var(--player-duration) ease;
-}
-
-.player-trim[data-active]::after,
-.player-trim:focus-visible::after {
-  height: 24px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .player-trim:hover::after {
-    height: 24px;
-  }
-}
-
-.player-trim:focus-visible::after {
-  box-shadow: 0 0 0 2px var(--player-bar-bg), 0 0 0 4px var(--player-clip-draft-handle);
-}
-
-/* Where the time of the end being adjusted sits: over it, on the ruler. */
-.player-trim-at {
-  position: absolute;
-  z-index: 3;
-  top: 0;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .player-trim::after {
-    transition: none;
-  }
-}
-
-/* A clip: 36px tall, 4px in from the track's top and bottom, its label ellipsised. */
-.player-clip {
-  position: absolute;
-  top: 4px;
-  display: flex;
-  align-items: center;
-  box-sizing: border-box;
-  min-width: 4px;
-  height: 36px;
-  margin: 0;
-  padding: 0 12px;
-  overflow: hidden;
-  border: 1.5px solid transparent;
-  border-radius: var(--player-clip-radius);
-  background: var(--player-clip-bg);
-  color: var(--player-clip-color);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 20px;
-  text-align: start;
-  cursor: pointer;
-}
-
-.player-clip:focus-visible {
-  outline: var(--player-focus-ring);
-  outline-offset: 1px;
-}
-
-.player-clip-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* The playhead's inside it. */
-.player-clip[data-state='active'] {
-  background: var(--player-clip-active-bg);
-  color: var(--player-clip-active-color);
-}
-
-/* Picked: outlined, with its trim handles. */
-.player-clip[data-state='selected'] {
-  border-color: var(--player-clip-selected-border);
-  background: var(--player-clip-selected-bg);
-  color: var(--player-clip-selected-color);
-}
-
-/* While a new clip is being set, the others step back: still there to line up against, but quiet
-   and not to be picked. */
-.player-clip[data-dimmed] {
-  opacity: 0.4;
-  pointer-events: none;
-  transition: opacity var(--player-duration) ease;
-}
-
-/* The new clip moves by its body. */
-.player-clip-new {
-  cursor: grab;
-  touch-action: none;
-}
-
-.player-clip-new[data-dragging] {
-  cursor: grabbing;
-}
-
-/* A new clip, in green while it's being set. */
-.player-clip[data-state='draft-set'] {
-  border-color: var(--player-clip-draft-border);
-  background: var(--player-clip-draft-bg);
-  color: var(--player-clip-draft-color);
-}
-
-/* A trim handle: 3 × 16px, 1px inside each end. */
-.player-clip-handle {
-  position: absolute;
-  top: 50%;
-  width: 3px;
-  height: 16px;
-  translate: 0 -50%;
-  border-radius: var(--player-radius-xs);
-  background: var(--player-clip-handle);
-}
-
-.player-clip-handle-start {
-  left: 1px;
-}
-
-.player-clip-handle-end {
-  right: 1px;
-}
-
-/* The playhead: its time on the ruler, a 2px line down through the track. Doesn't take the pointer,
-   so scrubbing goes on under it. */
-.player-playhead {
-  position: absolute;
-  z-index: 2;
-  top: 0;
-  bottom: 0;
-  pointer-events: none;
-}
-
-.player-playhead::after {
-  content: '';
-  position: absolute;
-  top: 14px;
-  bottom: 0;
-  left: calc(-1px + var(--line-shift, 0px));
-  width: 2px;
-  border-radius: 1px;
-  background: var(--player-playhead);
-}
-
-/* Centred on the time, but kept inside the timeline at its ends (Timeline nudges it). */
-.player-playhead-time,
-.player-trim-time {
-  position: absolute;
-  top: 0;
-  translate: calc(-50% + var(--nudge, 0px)) 0;
-  padding: 0 6px;
-  border-radius: var(--player-playhead-radius);
-  background: var(--player-playhead);
-  color: var(--player-playhead-time);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 20px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-/* The adjusted end's time: the same label, in the new clip's green. */
-.player-trim-time {
-  background: var(--player-clip-draft-handle);
-}
-
-/* The playhead's time is its handle: it takes the pointer (its line doesn't) and drags to scrub. */
-.player-playhead .player-playhead-time {
-  pointer-events: auto;
-  cursor: grab;
-  touch-action: none;
-}
-
-.player-playhead .player-playhead-time:active {
-  cursor: grabbing;
-}
 
 /* The Save clip card: 16px above the bar, in its middle, wherever the new clip is. */
+/* Centred by its margins, not translate(-50%): a transform can land it on half a pixel, which blurs
+   its text and icons. */
 .player-save-card-anchor {
   position: absolute;
   z-index: 3;
   bottom: calc(100% + 16px);
-  left: 50%;
-  translate: -50% 0;
+  inset-inline: 0;
+  width: max-content;
+  margin-inline: auto;
 }
 
 .player-save-card {
@@ -463,8 +141,6 @@
   width: 260px;
 }
 
-
-
 /* It rises into place from just under where it rests, as it comes from the timeline below. */
 @keyframes player-card-in {
   from {
@@ -473,8 +149,348 @@
   }
 }
 
+/* Annotation mode, over the video. The stage is a size container, so the frame (the picture,
+   letterboxed or not) and the card can size themselves to it. */
+.player-annotator,
+.player-annotation-stage {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+
+.player-annotator {
+  z-index: 2;
+  color: var(--player-text);
+}
+
+.player-annotation-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* The picture itself, as object-fit: contain places it. --frame-h is its height, for sizing text. */
+.player-annotation-frame {
+  --frame-h: min(100cqh, calc(100cqw / var(--aspect)));
+  position: relative;
+  flex-shrink: 0;
+  width: min(100cqw, calc(100cqh * var(--aspect)));
+  height: var(--frame-h);
+}
+
+/* While drawing, the picture takes the pointer, over any drawing left on the frame. */
+.player-annotation-drawing {
+  z-index: 1;
+}
+
+.player-annotation-drawing .player-annotation-frame {
+  pointer-events: auto;
+}
+
+/* A posted drawing of yours: each shape takes a click to open it selected, and lights on hover. Only
+   the hit area takes the pointer, so a shape lights only while the pointer's on its line. */
+.player-annotation-view-shape {
+  cursor: pointer;
+}
+
+.player-annotation-view-halo {
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.player-annotation-view-shape:hover .player-annotation-view-halo {
+  opacity: 1;
+}
+
+.player-annotation-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  /* A soft shadow keeps strokes readable on grass and on white shirts. */
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.45));
+}
+
+.player-annotation-surface {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.player-annotation-surface[data-tool='text'] {
+  cursor: text;
+}
+
+/* A shape already drawn takes hold to move, along its line (or the text itself); while one's being
+   drawn, the others are left alone. */
+.player-annotation-hit {
+  cursor: move;
+}
+
+.player-annotation-surface[data-drawing] .player-annotation-hit {
+  pointer-events: none;
+}
+
+/* While one's moved or resized, its cursor (set on the surface) holds everywhere over it. */
+.player-annotation-surface[data-editing] * {
+  cursor: inherit !important;
+}
+
+.player-annotation-text {
+  paint-order: stroke;
+  stroke: rgb(0 0 0 / 0.55);
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
+
+/* Typing text onto the frame: in place, at the size and weight it'll be drawn. */
+.player-annotation-text-field {
+  position: absolute;
+  min-width: 2ch;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: 600 calc(var(--frame-h) * 0.036) / 1 inherit;
+  field-sizing: content;
+  caret-color: currentcolor;
+  text-shadow: 0 0 3px rgb(0 0 0 / 0.6);
+}
+
+/* The card, in the middle. In the player it floats 16px above the bar, as the Save clip card does;
+   on its own, 24px above the bottom of what it's over. Anchored by its bottom, so a longer note
+   grows it upwards and the toolbar stays where it is. */
+.player-annotation-card-anchor {
+  position: absolute;
+  z-index: 3;
+  /* Its own width, centred by its margins (not translate(-50%), which can land it on half a pixel and
+     blur it), up to 16px short of each side. */
+  inset-inline: 0;
+  width: max-content;
+  margin-inline: auto;
+}
+
+.player-controls > .player-annotation-card-anchor {
+  bottom: calc(100% + 16px);
+  max-width: calc(100% - 32px);
+}
+
+.player-annotator > .player-annotation-card-anchor {
+  bottom: 24px;
+  max-width: calc(100cqw - 32px);
+}
+
+.player-annotation-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border-radius: var(--player-card-radius);
+  background: var(--player-card-bg);
+  box-shadow: var(--player-card-shadow);
+  animation: player-card-in 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* The note's row: what's on its first line (avatar, time, mic) stays there as the note wraps. Its
+   first line is 32px, the height of the buttons in it and of the tools below, so the mic, Stop and
+   Delete match the tools; 4px in on the left, none on the right, where the button's own box sits. */
+.player-annotation-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 0 0 0 4px;
+  /* It takes the card's width and gives it nothing: the toolbar alone sets it, so typing, recording
+     and a voice note's waveform never make the card wider. */
+  contain: inline-size;
+}
+
+/* The 24px avatar, centred on the 32px first line. */
+.player-annotation-note > .ant-avatar {
+  flex-shrink: 0;
+  margin-block: 4px;
+}
+
+/* The time and the row's button (mic, Stop or Delete), together on the first line. */
+.player-annotation-note-end {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+}
+
+/* The note, the recording or the voice note takes what's left, and never widens the card: its width
+   is the toolbar's. 1px above and below the 22px line makes the row 24px, the voice row's height. */
+.player-annotation-input.ant-input,
+.player-annotation-voice {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* The voice row, centred on the first line. */
+.player-annotation-voice {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+}
+
+/* No focus outline: the card around it is the field, and the caret says where you're typing. */
+.player-annotation-input.ant-input,
+.player-annotation-input.ant-input:focus,
+.player-annotation-input.ant-input:focus-visible {
+  /* 5px above and below its 22px line: the 32px first line. */
+  padding: 5px 0;
+  outline: none;
+  box-shadow: none;
+  overflow-wrap: anywhere;
+  transition: none;
+}
+
+.player-annotation-voice > .playlist-voice {
+  width: 100%;
+}
+
+/* Recording: the dot, the time and the live waveform, spaced and sized as the composer has them. */
+.player-annotation-voice.playlist-voice {
+  gap: 8px;
+}
+
+/* The recording dot: a clear red that breathes gently, not the dark theme's muted error red. */
+.player-annotation-voice .playlist-voice-dot {
+  background: var(--player-recording);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .player-annotation-voice .playlist-voice-dot {
+    animation-name: player-recording;
+  }
+}
+
+@keyframes player-recording {
+  to {
+    opacity: 0.55;
+  }
+}
+
+/* Stop's square, in the recording red (the button itself keeps antd's text colours for its hover). */
+.player-annotation-stop .anticon {
+  color: var(--player-recording);
+}
+
+.player-annotation-elapsed {
+  color: var(--player-text);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.player-annotation-time {
+  color: var(--player-time);
+  font-size: 12px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.player-annotation-error {
+  padding-inline: 36px 4px;
+  color: var(--pl-voice-recording);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+/* Tools, colours and the hold, then Discard and Post, 8px on. On a narrow video the actions wrap
+   below. */
+.player-annotation-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+
+.player-annotation-tools,
+.player-annotation-actions {
+  display: flex;
+  align-items: center;
+}
+
+.player-annotation-tools {
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.player-annotation-actions {
+  gap: 4px;
+  margin-inline-start: auto;
+}
+
+.player-annotation-divider {
+  margin-inline: 6px;
+}
+
+.player-draw-tool[aria-pressed='true'] {
+  background: var(--player-tool-active-bg);
+}
+
+/* The hold: a plain dropdown (no fill until it's open), its value in a slot wide enough for
+   "No hold", so changing it doesn't move what's beside it. */
+/* A select: its value from the left, snug to the divider like the colour before it, and its chevron
+   at the right end, in a fixed width (as wide as "No hold" makes it), so picking a length never
+   moves Discard and Post. */
+.player-hold.ant-btn {
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 92px;
+  padding-inline: 8px;
+}
+
+.player-hold[data-open] {
+  background: var(--player-tool-active-bg);
+}
+
+.player-hold-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.player-hold-chevron {
+  color: var(--player-text-secondary);
+  font-size: 12px;
+}
+
+/* The size: drawn (a stroke's weight, or Aa for text) in a fixed slot, then the chevron, as the colour's
+   dot and chevron are. */
+.player-size.ant-btn {
+  gap: 6px;
+  padding-inline: 8px 6px;
+}
+
+.player-size[data-open] {
+  background: var(--player-tool-active-bg);
+}
+
+.player-size-value,
+.player-size-item-glyph {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 16px;
+}
+
+.player-size-glyph-text {
+  font-weight: 600;
+  line-height: 1;
+}
+
+.player-size-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .player-save-card {
+  .player-save-card,
+  .player-annotation-card {
     animation: none;
   }
 }

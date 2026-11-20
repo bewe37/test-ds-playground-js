@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { CaretRightFilled, PauseOutlined } from '@ant-design/icons';
 import { Button, theme as antdTheme } from 'antd';
+import { Tip } from '../Tip';
 import { formatTime } from './labels';
+import './VoiceNote.css';
 
 // Voice notes for clip comments, as Prism's "Playlist / Composer" State=Recording and Voice note show
 // them: a recorder (the microphone's level drawn as a waveform while it records), and a player (Play,
@@ -171,8 +173,10 @@ export function Waveform({ levels, live, progress = 0 }) {
  * Play, the waveform, and the length (or how far it's played).
  * @param {object} props
  * @param {VoiceClip} props.voice
+ * @param {'small' | 'middle'} [props.size] Its Play button: small (24px) in a comment or the composer, middle (32px) beside
+ *   other 32px buttons, as in the player's annotation card.
  */
-export function VoicePlayer({ voice }) {
+export function VoicePlayer({ voice, size = 'small' }) {
   const { token } = antdTheme.useToken();
   const audioRef = useRef(null);
   const [playing, setPlaying] = useState(false);
@@ -210,13 +214,15 @@ export function VoicePlayer({ voice }) {
           setPosition(0);
         }}
       />
-      <Button
-        type="text"
-        size="small"
-        icon={playing ? <PauseOutlined /> : <CaretRightFilled />}
-        aria-label={playing ? 'Pause voice note' : `Play voice note, ${formatTime(voice.duration)}`}
-        onClick={toggle}
-      />
+      <Tip title={playing ? 'Pause' : 'Play'}>
+        <Button
+          type="text"
+          size={size}
+          icon={playing ? <PauseOutlined /> : <CaretRightFilled />}
+          aria-label={playing ? 'Pause voice note' : `Play voice note, ${formatTime(voice.duration)}`}
+          onClick={toggle}
+        />
+      </Tip>
       <Waveform levels={voice.levels} progress={progress} />
       <span className="playlist-voice-time" style={{ fontSize: token.fontSizeSM, lineHeight: token.lineHeightSM, fontWeight: token.fontWeightNormal }}>
         {formatTime(playing || position ? position : voice.duration)}

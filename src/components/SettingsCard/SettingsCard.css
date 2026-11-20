@@ -1,0 +1,62 @@
+/* The head's two lines: the title, and what the section is for, both wrapping rather than cut (antd
+   cuts a card title to one line). */
+.settings-card .ant-card-head-title {
+  white-space: normal;
+  overflow: visible;
+}
+
+.settings-card-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  text-align: start;
+}
+
+.settings-card-title {
+  letter-spacing: -0.02em;
+}
+
+.settings-card-description {
+  font-size: 14px;
+}
+
+/* A collapsible card's whole head is its toggle, with the chevron at the end. */
+.settings-card-toggle {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.settings-card-toggle .settings-card-heading {
+  flex: 1;
+}
+
+.settings-card-toggle:focus-visible {
+  outline: 2px solid var(--ant-color-primary-border);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.settings-card-chevron {
+  flex-shrink: 0;
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.settings-card-toggle[aria-expanded='true'] .settings-card-chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-card-chevron {
+    transition: none;
+  }
+}

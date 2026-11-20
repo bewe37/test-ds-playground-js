@@ -1,11 +1,10 @@
 'use client';
 
-import { memo, useId } from 'react';
-import { ArrowDownOutlined, ArrowUpOutlined, ExpandAltOutlined, HolderOutlined, MoreOutlined, VerticalAlignTopOutlined } from '@ant-design/icons';
-import { Avatar, Button, Checkbox, Dropdown, theme as antdTheme } from 'antd';
+import { memo } from 'react';
+import { ArrowDownOutlined, ArrowUpOutlined, ExpandAltOutlined, VerticalAlignTopOutlined } from '@ant-design/icons';
+import { submenuArrow } from '../icons/Chevron';
 import { isApplePlatform, ShortcutLabel } from '../ShortcutLabel';
-import { PlayingIcon } from './icons';
-import { avatarColor } from './labels';
+import { VideoCard } from '../VideoCard';
 
 // Prism "Playlist / Clip row" (Figma 26211:67692): Default, Hovered and Playing. The whole row plays
 // the clip; the checkbox, commenters and More menu sit above that and keep their own actions.
@@ -79,13 +78,7 @@ export const ClipRow = memo(function ClipRow({
   dropSide,
   leaving,
 }) {
-  const { token } = antdTheme.useToken();
-  const detailsId = useId();
   const commenters = clip.commenters ?? [];
-  const meta = { fontSize: token.fontSizeSM, lineHeight: token.lineHeightSM, fontWeight: token.fontWeightLight };
-  // Text SM's 12/20 pair. With 12px alone, avatars keep the body ratio (18.86px), and the fractional
-  // line box lifts the initials about 1px off centre.
-  const initials = { fontSize: token.fontSizeSM, lineHeight: token.lineHeightSM };
   const draggable = reorderable && canMove && !leaving;
 
   const onMenuClick = ({ key }) => {
@@ -104,108 +97,44 @@ export const ClipRow = memo(function ClipRow({
   };
 
   return (
-    <li
+    <VideoCard
+      as="li"
       className="playlist-clip"
+      title={clip.title}
+      thumbnail={clip.thumbnail}
+      duration={clip.duration}
+      details={[clip.match, clip.time]}
+      index={position}
+      playing={playing}
+      selected={selected}
+      onSelectedChange={(checked, shiftKey) => onToggle(clip, checked, shiftKey)}
+      draggable={draggable}
+      people={commenters}
+      peopleLabel={`Comments from ${commenters.map((c) => c.name).join(', ')}`}
+      // Our chevron on any submenu the app adds, not antd's.
+      menu={{ expandIcon: submenuArrow, items: [openItem, ...(reorderable ? moveItems(canMove, first, last) : []), ...menuItems], onClick: onMenuClick }}
+      // The title plays the clip, and a click anywhere on the row lands on it. A double-click opens it:
+      // its second click isn't another play from the start.
+      onClick={(e) => {
+        if (e.detail < 2) onPlay(clip);
+      }}
       data-clip-id={clip.id}
       data-dragging={dragging || undefined}
       data-drop={dropSide}
       data-leaving={leaving || undefined}
       inert={leaving || undefined}
       aria-hidden={leaving || undefined}
-      aria-current={playing || undefined}
       onKeyDown={onKeyDown}
       // Not from the checkbox, commenters or More: they have their own clicks.
       onDoubleClick={(e) => {
-        if (!e.target.closest('.playlist-clip-raised')) onOpen(clip);
+        if (!e.target.closest('.video-card-raised')) onOpen(clip);
       }}
       {...(draggable && {
-        draggable: true,
         onDragStart: (e) => drag.start(e, clip),
         onDragOver: (e) => drag.over(e, clip),
         onDrop: (e) => drag.drop(e, index),
         onDragEnd: drag.end,
       })}
-      style={{
-        gap: token.marginSM,
-        // The end padding puts the small More button's centre under the Sort select's arrow: the
-        // select's padding plus half its arrow, less half the button (12 + 6 - 12 = 6).
-        padding: `${token.paddingXS}px ${token.controlPaddingHorizontal + token.fontSizeIcon / 2 - token.controlHeightSM / 2}px ${token.paddingXS}px ${token.marginSM}px`,
-      }}
-    >
-      <div className="playlist-clip-lead">
-        <Checkbox
-          className="playlist-clip-raised playlist-clip-check"
-          aria-label={`Select ${clip.title}`}
-          checked={selected}
-          onChange={(e) => onToggle(clip, e.target.checked, e.nativeEvent.shiftKey)}
-        />
-        {playing ? (
-          <PlayingIcon className="playlist-clip-mark playlist-clip-playing" />
-        ) : (
-          <span className="playlist-clip-mark playlist-clip-index" aria-hidden style={meta}>
-            {position}
-          </span>
-        )}
-        {/* Only for the pointer: keyboard and touch move clips from the More menu. */}
-        {draggable && <HolderOutlined className="playlist-clip-grip playlist-clip-raised" aria-hidden />}
-      </div>
-
-      <div className="playlist-clip-thumbnail">
-        {/* draggable={false}: dragging the row carries the row, not a copy of its image. */}
-        {clip.thumbnail && <img src={clip.thumbnail} alt="" loading="lazy" decoding="async" draggable={false} />}
-        {clip.duration && (
-          <span className="playlist-clip-duration" aria-hidden style={{ ...meta, paddingInline: token.paddingXXS }}>
-            {clip.duration}
-          </span>
-        )}
-      </div>
-
-      <div className="playlist-clip-info">
-        {/* The row's main action. Its ::after covers the row, so a click anywhere plays the clip. */}
-        <button
-          type="button"
-          className="playlist-clip-play"
-          aria-describedby={detailsId}
-          onClick={() => onPlay(clip)}
-          style={{ fontSize: token.fontSize, lineHeight: token.lineHeight, fontWeight: token.fontWeightNormal }}
-        >
-          {clip.title}
-        </button>
-        <span id={detailsId} className="playlist-clip-details" style={meta}>
-          {clip.match && <span className="playlist-ellipsis">{clip.match}</span>}
-          {clip.time && <span className="playlist-ellipsis">{clip.time}</span>}
-          {clip.duration && <span className="playlist-sr-only">Duration {clip.duration}</span>}
-          {playing && <span className="playlist-sr-only">Now playing</span>}
-        </span>
-      </div>
-
-      {commenters.length > 0 && (
-        <div className="playlist-clip-avatars playlist-clip-raised" role="img" aria-label={`Comments from ${commenters.map((c) => c.name).join(', ')}`}>
-          {/* The "+N" avatar is solid (overlapping avatars don't show through) with body text, so it reads in both modes. */}
-          <Avatar.Group size="small" max={{ count: 3, style: { ...initials, backgroundColor: token.colorBorder, color: token.colorText } }}>
-            {commenters.map((person) => (
-              <Avatar
-                key={person.name}
-                src={person.avatar}
-                style={{
-                  ...initials,
-                  ...(person.avatar ? null : { backgroundColor: avatarColor(token, person.name), color: token.colorWhite }),
-                }}
-              >
-                {person.name[0]}
-              </Avatar>
-            ))}
-          </Avatar.Group>
-        </div>
-      )}
-
-      <Dropdown
-        trigger={['click']}
-        placement="bottomRight"
-        menu={{ items: [openItem, ...(reorderable ? moveItems(canMove, first, last) : []), ...menuItems], onClick: onMenuClick }}
-      >
-        <Button type="text" size="small" icon={<MoreOutlined />} aria-label={`More actions for ${clip.title}`} className="playlist-clip-raised" />
-      </Dropdown>
-    </li>
+    />
   );
 });

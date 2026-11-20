@@ -1,0 +1,72 @@
+.color-picker {
+  display: inline-flex;
+}
+
+/* The trigger: the picked colour as a 16px dot, then the chevron. Filled while its grid is open. */
+.color-picker-trigger.ant-btn {
+  gap: 6px;
+  padding-inline: 8px 6px;
+}
+
+.color-picker-trigger[data-open] {
+  background: var(--color-picker-open-bg);
+}
+
+.color-picker-current {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--swatch);
+  /* Black and white need an edge on a dark or light card. */
+  box-shadow: inset 0 0 0 1px var(--color-picker-edge);
+}
+
+/* Secondary, by colour rather than opacity, so it renders crisp. */
+.color-picker-chevron {
+  color: var(--color-picker-chevron);
+  font-size: 12px;
+}
+
+/* The grid: 28px targets around 20px dots, 4px apart. */
+.color-picker-grid {
+  display: grid;
+  gap: 4px;
+}
+
+.color-picker-swatch {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: box-shadow 150ms ease;
+}
+
+.color-picker-swatch::after {
+  content: '';
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px var(--color-picker-edge);
+}
+
+/* The picked one: ringed in the text colour, a 2px gap from its dot. */
+.color-picker-swatch[aria-checked='true'] {
+  box-shadow: inset 0 0 0 2px var(--color-picker-ring);
+}
+
+.color-picker-swatch:focus-visible {
+  outline: 2px solid var(--color-picker-ring);
+  outline-offset: 1px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .color-picker-swatch[aria-checked='false']:hover {
+    box-shadow: inset 0 0 0 2px var(--color-picker-hover);
+  }
+}

@@ -1519,7 +1519,7 @@
       "borderRadiusLG": 8,
       "borderRadius": 6,
       "colorTextPlaceholder": "#656565",
-      "colorTextLightSolid": "#101012",
+      "colorTextLightSolid": "#eeeeee",
       "colorText": "#eeeeee",
       "colorBorderBg": "#181819",
       "containerSizeSM": 24,

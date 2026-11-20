@@ -1,7 +1,11 @@
 import { theme as antdTheme } from 'antd';
+import enUS from 'antd/locale/en_US';
 import darkTokens from '../tokens/dark.json';
 import lightTokens from '../tokens/light.json';
 import './floating.css';
+import './segmented.css';
+import './selection.css';
+import './table.css';
 
 // Builds antd themes from the Figma variable exports in tokens/.
 // Re-exporting from Figma only means replacing those JSON files.
@@ -100,7 +104,8 @@ function applyFixes(token, components) {
   for (const name of ['Dropdown', 'Table', 'Transfer', 'Splitter']) {
     components[name] = { ...components[name], controlItemBgActiveHover: selectedBg };
   }
-  components.Table = { ...components.Table, rowSelectedHoverBg: selectedBg };
+  // Figma's table header text is the normal weight (500), not antd's fontWeightStrong (600).
+  components.Table = { ...components.Table, rowSelectedHoverBg: selectedBg, fontWeightStrong: token.fontWeightNormal ?? components.Table.fontWeightNormal };
   for (const name of ['DatePicker', 'TimePicker']) {
     components[name] = { ...components[name], cellHoverWithRangeBg: token.controlItemBgHover, cellRangeBorderColor: token.colorBorder };
   }
@@ -111,8 +116,11 @@ function applyFixes(token, components) {
 // Floating surfaces (tooltips, popovers, dropdowns, menus, pickers, modals, notifications) get a
 // 1px outline and a faint shadow instead of antd's heavy three-layer shadow. The outline is
 // translucent rather than colorBorder, so it tints whatever is behind it and reads as an edge.
+// The same outline frames the Segmented thumb, timeline clips and video thumbnails. Light's is set to
+// match dark's for contrast, not alpha: 10% white on dark's surfaces steps about 10.6 L*; on white
+// that's 12% black (8% stepped only about 7, so light read as unframed where dark was outlined).
 const floating = {
-  light: { outline: 'rgba(0, 0, 0, 0.08)', contact: 'rgba(0, 0, 0, 0.04)', shadow: 'rgba(0, 0, 0, 0.06)' },
+  light: { outline: 'rgba(0, 0, 0, 0.12)', contact: 'rgba(0, 0, 0, 0.04)', shadow: 'rgba(0, 0, 0, 0.06)' },
   dark: { outline: 'rgba(255, 255, 255, 0.1)', contact: 'rgba(0, 0, 0, 0.24)', shadow: 'rgba(0, 0, 0, 0.32)' },
 };
 
@@ -142,7 +150,19 @@ function applyFloatingSurfaces(token, components, mode) {
   if (mode === 'light') {
     const surface = token.colorBgContainer;
     token.colorBgElevated = surface;
-    for (const name of ['Dropdown', 'Select', 'AutoComplete', 'TreeSelect', 'Cascader', 'DatePicker', 'TimePicker', 'Popover', 'Menu', 'Notification', 'Tour']) {
+    for (const name of [
+      'Dropdown',
+      'Select',
+      'AutoComplete',
+      'TreeSelect',
+      'Cascader',
+      'DatePicker',
+      'TimePicker',
+      'Popover',
+      'Menu',
+      'Notification',
+      'Tour',
+    ]) {
       components[name] = { ...components[name], colorBgElevated: surface };
     }
     for (const name of ['Modal', 'Message']) components[name] = { ...components[name], contentBg: surface };
@@ -161,6 +181,9 @@ function applyAdjustments(token, components, mode) {
     // the lightest grey that still passes WCAG AA for text on white (4.7:1).
     const itemColor = '#737373';
     components.Menu = { ...components.Menu, itemColor, subMenuItemSelectedColor: itemColor };
+    // Default buttons' 2px lip, as dark's: antd gives dark 4% white, a visible edge under the button,
+    // and light 2% black, which vanishes on white. 3% black steps about as far (~3 L*).
+    components.Button = { ...components.Button, defaultShadow: '0 2px 0 rgba(0, 0, 0, 0.03)' };
   }
 
   // Segmented: hovering only brightens the label; only the selected option gets a surface, and it's
@@ -182,6 +205,16 @@ function applyAdjustments(token, components, mode) {
   // The app shell's base colour behind pages (Code-V1 Application Shell, where it's colorBgElevated):
   // #fafafa light, #181819 dark. Figma's Layout bodyBg is colorBgLayout, #f4f4f4 / #101012.
   components.Layout = { ...components.Layout, bodyBg: mode === 'light' ? token.neutral2 : token.neutral3 };
+
+  // Tables in light mode, to read as dark's do. Dark's table is the page's colour (#181819), its header
+  // a 4% step up, its lines #27272a, clear of both. Light's header was 2% black on white, #fafafa: the
+  // very colour of the page behind it, so it vanished into it; and its lines, #f4f4f4, barely showed.
+  // Now the header takes dark's 4% step (fillTertiary, #f5f5f5: under the page's #fafafa, over the white
+  // rows), and the lines #ebebeb: there, short of the inputs' #d9d9d9, which would grid the table.
+  if (mode === 'light') {
+    const line = '#ebebeb';
+    components.Table = { ...components.Table, headerBg: token.colorFillTertiary, borderColor: line, headerSplitColor: line };
+  }
 }
 
 // Prism's own components (Figma's Components/Playlist group) aren't in the export yet. Like antd's,
@@ -193,15 +226,49 @@ function applyCustomComponents(token, components, mode) {
     itemIndexColor: components.Segmented.itemColor,
     // The thumbnail edge is the floating surfaces' translucent outline.
     thumbnailOutline: floating[mode].outline,
+    // Its edge, as the sidebar's (Sidebar's --sidebar-edge): translucent, so the shell's dividing lines
+    // are one weight either side of the panel, rather than a solid grey beside a soft one.
+    panelBorderColor: mode === 'dark' ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.08)',
     ...components.Playlist,
   };
+  components.Player = {
+    // A timeline clip's edge, as the Segmented thumb's: the floating surfaces' 1px outline and their
+    // faint contact shadow, so clips side by side read as two.
+    clipEdgeColor: floating[mode].outline,
+    clipContactShadow: `0 1px 2px ${floating[mode].contact}`,
+    // Light: the bars on the sidebar's and the playlist's white rather than the layout grey (a dull slab
+    // between two white columns), lined with the sidebar's soft edge rather than a solid grey; and on
+    // white, the track and clips a step firmer so they read (track 4%, clips 6%, playing or picked 10%).
+    // Dark's bars already sit on the sidebar's own colour.
+    ...(mode === 'light' && {
+      barBg: token.colorBgContainer,
+      barBorderColor: 'rgba(0, 0, 0, 0.08)',
+      trackBg: token.colorFillTertiary,
+      clipBg: token.colorFillSecondary,
+      clipActiveBg: 'rgba(0, 0, 0, 0.1)',
+      clipSelectedBg: 'rgba(0, 0, 0, 0.1)',
+    }),
+    ...components.Player,
+  };
+}
+
+// Dark's selected fill (a picked option, the Segmented thumb, a selected row or menu item): Prism's
+// #303036 read too light, near a hover. A step darker, close to the sidebar's own selected #262626.
+// Only the selection tokens: #303036 is also dark's border colour (colorBorder), which stays.
+const DARK_SELECTED = '#29292e';
+const selectedKeys = ['controlItemBgActive', 'optionSelectedBg', 'itemSelectedBg', 'itemActiveBg', 'rowSelectedBg', 'nodeSelectedBg', 'cellActiveWithRangeBg'];
+function toneDownSelected(token, components) {
+  for (const set of [token, ...Object.values(components)]) {
+    for (const key of selectedKeys) if (typeof set[key] === 'string' && set[key].toLowerCase() === '#303036') set[key] = DARK_SELECTED;
+  }
+  // The Segmented track a step fainter too (8% white to 5%), so the darker thumb still stands off it.
+  components.Segmented = { ...components.Segmented, trackBg: 'rgba(255, 255, 255, 0.05)', segmentedGroupBg: 'rgba(255, 255, 255, 0.05)' };
 }
 
 function buildTheme(file, algorithm, mode) {
   const token = normalize(file.token, file);
-  const components = Object.fromEntries(
-    Object.entries(file.components).map(([name, tokens]) => [name, normalize(tokens, file)]),
-  );
+  const components = Object.fromEntries(Object.entries(file.components).map(([name, tokens]) => [name, normalize(tokens, file)]));
+  if (mode === 'dark') toneDownSelected(token, components);
   applyFixes(token, components);
   // antd's dark algorithm treats colorSuccess as a seed and derives the dark green from it, so the
   // exported dark value (#20ab53) would be darkened again (to #1e944a). Seed it with the light value,
@@ -222,6 +289,15 @@ export const themes = {
 // Styles antd has no token for, passed to ConfigProvider's typography prop.
 // -1% letter spacing is -0.01em, so it scales with each text size.
 export const typography = { style: { letterSpacing: '-0.01em' } };
+
+// antd's English text, but with no button labelled in capitals ("OK"): each says what it does
+// instead, in sentence case. Passed to ConfigProvider's locale prop.
+export const locale = {
+  ...enUS,
+  Table: { ...enUS.Table, filterConfirm: 'Apply' },
+  Modal: { ...enUS.Modal, okText: 'Confirm', justOkText: 'Done' },
+  Popconfirm: { ...enUS.Popconfirm, okText: 'Confirm' },
+};
 
 // Tooltip, Popover and Popconfirm outlines, also passed to ConfigProvider. A real 1px border on the
 // body. Tooltips and popovers drop the arrow; Popconfirm keeps it, outlined by floating.css, since

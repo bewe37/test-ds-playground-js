@@ -1,0 +1,6 @@
+/* The playback buttons in a row, 4px apart, centred on Play. */
+.player-transport {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}

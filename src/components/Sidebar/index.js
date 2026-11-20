@@ -1,1 +1,1 @@
-export { Sidebar, SidebarOverlayContext } from './Sidebar';
+export { Sidebar, SidebarOverlayContext, sidebarTopLine } from './Sidebar';

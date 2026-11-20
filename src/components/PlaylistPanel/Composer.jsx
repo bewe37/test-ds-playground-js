@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpOutlined, AudioOutlined, BorderOutlined, DeleteOutlined, PushpinOutlined, SmileOutlined } from '@ant-design/icons';
-import { Avatar, Button, Input, Tooltip, theme as antdTheme } from 'antd';
+import { Avatar, Button, Input, theme as antdTheme } from 'antd';
+import { ShortcutLabel } from '../ShortcutLabel';
+import { Tip } from '../Tip';
 import { avatarColor, formatTime, initials } from './labels';
 import { useCanRecord, useRecorder, VoicePlayer, Waveform } from './VoiceNote';
 
@@ -83,7 +85,12 @@ export function Composer({ user, currentTime, value, onChange, onSend, inputRef 
       <Avatar
         src={user.avatar}
         aria-hidden
-        style={{ flexShrink: 0, fontSize: token.fontSizeSM, lineHeight: token.lineHeightSM, ...(user.avatar ? null : { backgroundColor: avatarColor(token, user.name), color: token.colorWhite }) }}
+        style={{
+          flexShrink: 0,
+          fontSize: token.fontSizeSM,
+          lineHeight: token.lineHeightSM,
+          ...(user.avatar ? null : { backgroundColor: avatarColor(token, user.name), color: token.colorWhite }),
+        }}
       >
         {initials(user.name)}
       </Avatar>
@@ -98,7 +105,11 @@ export function Composer({ user, currentTime, value, onChange, onSend, inputRef 
           e.preventDefault();
           discard();
         }}
-        style={{ gap: token.marginXS, padding: `${token.paddingXS}px ${token.paddingXS}px ${token.paddingXS}px ${token.marginSM}px`, borderRadius: token.borderRadius }}
+        style={{
+          gap: token.marginXS,
+          padding: `${token.paddingXS}px ${token.paddingXS}px ${token.paddingXS}px ${token.marginSM}px`,
+          borderRadius: token.borderRadius,
+        }}
       >
         {mode === 'text' && (
           <Input.TextArea
@@ -151,26 +162,31 @@ export function Composer({ user, currentTime, value, onChange, onSend, inputRef 
           <span style={{ flex: 1 }} />
           {mode === 'text' ? (
             <>
-              <Tooltip title="Add emoji">
+              <Tip title="Add emoji">
                 <Button type="text" size="small" icon={<SmileOutlined />} aria-label="Add emoji" onClick={() => onChange(`${value}😃`)} />
-              </Tooltip>
+              </Tip>
               {canRecord && (
-                <Tooltip title="Record a voice note">
+                <Tip title="Record a voice note">
                   <Button type="text" size="small" icon={<AudioOutlined />} aria-label="Record a voice note" onClick={record} />
-                </Tooltip>
+                </Tip>
               )}
-              <Button type="primary" size="small" icon={<ArrowUpOutlined />} aria-label="Send comment" disabled={!text} onClick={send} />
+              <Tip title={<ShortcutLabel keys="Enter">Send</ShortcutLabel>}>
+                <Button type="primary" size="small" icon={<ArrowUpOutlined />} aria-label="Send comment" disabled={!text} onClick={send} />
+              </Tip>
             </>
           ) : (
             <>
-              <Tooltip title="Discard">
+              <Tip title="Discard">
                 <Button type="text" size="small" icon={<DeleteOutlined />} aria-label="Discard voice note" onClick={discard} />
-              </Tooltip>
+              </Tip>
               {mode === 'recording' ? (
-                // No tooltip: antd's Tooltip takes over the button's ref, and focus moves here by it.
-                <Button ref={stopRef} type="primary" size="small" icon={<BorderOutlined />} aria-label="Stop recording" onClick={stop} />
+                <Tip title="Stop recording">
+                  <Button ref={stopRef} type="primary" size="small" icon={<BorderOutlined />} aria-label="Stop recording" onClick={stop} />
+                </Tip>
               ) : (
-                <Button ref={sendRef} type="primary" size="small" icon={<ArrowUpOutlined />} aria-label="Send voice note" onClick={send} />
+                <Tip title="Send">
+                  <Button ref={sendRef} type="primary" size="small" icon={<ArrowUpOutlined />} aria-label="Send voice note" onClick={send} />
+                </Tip>
               )}
             </>
           )}

@@ -115,6 +115,8 @@ export function usePlayer(videoRef, { fullscreenRef, frameRate = 25 } = {}) {
   }, [videoRef, fullscreenRef]);
 
   return {
+    // The video itself, for the controls to draw annotations over.
+    videoRef,
     currentTime,
     duration,
     playing,

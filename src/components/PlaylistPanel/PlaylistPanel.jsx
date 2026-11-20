@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeftOutlined, DeleteOutlined, DownloadOutlined, EditOutlined, SearchOutlined, ShareAltOutlined } from '@ant-design/icons';
-import { Button, Empty, Input, Select, Tooltip, theme as antdTheme } from 'antd';
+import { Button, Empty, Input, Select, theme as antdTheme } from 'antd';
+import { Tip } from '../Tip';
 import { typography } from '../../theme';
-import { useComponentTokens } from '../useComponentTokens';
+import { usePlaylistTokens } from '../playlistTokens';
 import { useMediaQuery } from '../useMediaQuery';
 import { ClipDetail } from './ClipDetail';
 import { ClipRow } from './ClipRow';
@@ -77,7 +78,9 @@ import './PlaylistPanel.css';
  * @property {import('antd').MenuProps['items']} [clipMenuItems] The clip's More menu, after the move items.
  * @property {(key: string, clip: Clip) => void} [onClipAction]
  * @property {() => void} [onBack]
- * @property {() => void} [onRename]
+ * @property {() => void} [onRename] Rename the playlist the app's own way (the pencil calls it).
+ * @property {(title: string) => void} [onTitleChange] Renames it in place instead: the pencil, or double-clicking the title,
+ *   turns the title into a field in the same type and place; Enter or clicking away keeps it, Esc puts it back.
  * @property {boolean} [autoplay]
  * @property {(autoplay: boolean) => void} [onAutoplayChange]
  * @property {() => void} [onExport] Export the whole playlist.
@@ -87,53 +90,22 @@ import './PlaylistPanel.css';
  * @property {(id: string | null) => void} [onOpenClipChange]
  * @property {import('react').RefObject<HTMLTextAreaElement>} [composerRef] An open clip's comment box: focus it to start a comment
  *   (e.g. from the player's Comment button).
+ * @property {{ id: string, key: number } | null} [highlightedComment] A comment in the open clip to point out: it scrolls into view
+ *   and lights for a moment (again with each new `key`), e.g. when its annotation is picked on the timeline.
  * @property {{ name: string, avatar?: string }} [user] Who's commenting.
  * @property {string} [currentTime] Where the video is, e.g. "0:24": a new comment can be pinned there.
- * @property {(clip: Clip, time: string) => void} [onSeek] A comment's time was clicked.
+ * @property {(clip: Clip, time: string, comment?: import('./Comment').ClipComment) => void} [onSeek] A comment's time was clicked (with the comment).
  * @property {(clip: Clip, comment: { text?: string, voice?: import('./VoiceNote').VoiceClip, time?: string }) => void} [onComment]
  *   A written comment, or a voice note recorded in the composer (its blob to upload, and a blob: URL
  *   that plays it until the app has its own).
  * @property {(clip: Clip, comment: import('./Comment').ClipComment, emoji: string) => void} [onReact]
  * @property {(key: string, comment: import('./Comment').ClipComment, clip: Clip) => void} [onCommentAction]
+ * @property {(clip: Clip, caption: string) => void} [onCaptionChange] Lets an open clip's description be added and changed in place.
  * @property {(clip: Clip) => void} [onEditClip] Shows Edit details on an open clip.
  * @property {(clip: Clip) => void} [onRenameClip]
  * @property {string} [className]
  * @property {import('react').CSSProperties} [style]
  */
-
-// Figma's Components/Playlist tokens and the global tokens they alias, as antd derives its own
-// component tokens. The theme overrides any of them (see applyCustomComponents in theme.js).
-function preparePlaylistTokens(token) {
-  return {
-    panelBg: token.colorBgContainer,
-    panelBorderColor: token.colorSplit,
-    itemHoverBg: token.colorFillQuaternary,
-    itemActiveBg: token.colorFillTertiary,
-    itemBorderRadius: token.borderRadius,
-    itemIndexColor: token.colorTextTertiary,
-    itemTitleColor: token.colorText,
-    itemDescriptionColor: token.colorTextSecondary,
-    thumbnailBg: token.colorFillTertiary,
-    thumbnailBorderRadius: token.borderRadiusSM,
-    thumbnailOutline: token.colorBorderSecondary,
-    // Raw in Figma: the duration badge stays dark over any frame.
-    thumbnailBadgeBg: 'rgba(0, 0, 0, 0.72)',
-    thumbnailBadgeColor: token.colorWhite,
-    thumbnailBadgeBorderRadius: token.borderRadiusXS,
-    commentColor: token.colorText,
-    commentMetaColor: token.colorTextSecondary,
-    composerBg: token.colorFillTertiary,
-    composerActiveBg: token.colorBgContainer,
-    composerActiveBorderColor: token.colorPrimary,
-    composerPlaceholderColor: token.colorTextTertiary,
-    voiceWaveColor: token.colorText,
-    voiceWaveRestColor: token.colorTextQuaternary,
-    voiceRecordingColor: token.colorError,
-    // Raw in Figma: the green of a comment's moment in the clip (the time chip, Pin at).
-    timestampColor: '#21c55d',
-    timestampBg: 'rgba(33, 197, 93, 0.12)',
-  };
-}
 
 const sortOptions = [
   { value: 'custom', label: 'Custom order' },
@@ -179,6 +151,44 @@ function useStableCallback(fn) {
 // The panel's strong ease-out (--pl-ease-out), for the motion run from script.
 const easeOut = 'cubic-bezier(0.23, 1, 0.32, 1)';
 
+// The playlist's title, renamed in place: the same text, as a field, where it stood, so nothing moves.
+// Its fill and a 4px pad either side (taken back by the margin) mark it as editable while it is.
+function EditableTitle({ id, value, onChange, style, editing, onEditingChange }) {
+  const [draft, setDraft] = useState(value);
+  const done = (keep) => {
+    const next = draft.trim();
+    if (keep && next && next !== value) onChange(next);
+    onEditingChange(false);
+  };
+  if (!editing) {
+    return (
+      <h2 id={id} style={style} onDoubleClick={() => onEditingChange(true)}>
+        {value}
+      </h2>
+    );
+  }
+  return (
+    <input
+      // Opened by the pencil (or a double-click) to type into.
+      autoFocus
+      className="playlist-panel-title-input"
+      aria-label="Playlist name"
+      value={draft}
+      onChange={(e) => setDraft(e.target.value)}
+      onFocus={(e) => e.target.select()}
+      onBlur={() => done(true)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') done(true);
+        else if (e.key === 'Escape') {
+          e.stopPropagation();
+          done(false);
+        }
+      }}
+      style={style}
+    />
+  );
+}
+
 function rowOf(list, id) {
   return list?.querySelector(`[data-clip-id="${CSS.escape(id)}"]`);
 }
@@ -216,11 +226,13 @@ export function PlaylistPanel({
   onClipAction,
   onBack,
   onRename,
+  onTitleChange,
   autoplay = false,
   onAutoplayChange,
   onExport,
   onShare,
   openClipId,
+  highlightedComment,
   defaultOpenClipId,
   onOpenClipChange,
   composerRef,
@@ -231,17 +243,19 @@ export function PlaylistPanel({
   onReact,
   onCommentAction,
   onEditClip,
+  onCaptionChange,
   onRenameClip,
   className,
   style,
 }) {
   const { token } = antdTheme.useToken();
-  const pl = { ...preparePlaylistTokens(token), ...useComponentTokens('Playlist') };
+  const pl = usePlaylistTokens();
   const titleId = useId();
   const listRef = useRef(null);
   // The last clip checked or unchecked: Shift+click selects from here.
   const anchorRef = useRef(null);
   const [query, setQuery] = useState('');
+  const [editingTitle, setEditingTitle] = useState(false);
   const [sort, setSort] = useState('custom');
   const [ownSelected, setOwnSelected] = useState(defaultSelectedIds);
   const selected = selectedIds ?? ownSelected;
@@ -260,9 +274,7 @@ export function PlaylistPanel({
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     const found = q
-      ? clips.filter((clip) =>
-          [clip.title, clip.match, ...(clip.commenters ?? []).map((c) => c.name)].some((text) => text?.toLowerCase().includes(q)),
-        )
+      ? clips.filter((clip) => [clip.title, clip.match, ...(clip.commenters ?? []).map((c) => c.name)].some((text) => text?.toLowerCase().includes(q)))
       : clips;
     return sorters[sort] ? [...found].sort(sorters[sort]) : found;
   }, [clips, query, sort]);
@@ -326,7 +338,7 @@ export function PlaylistPanel({
     if (!fx || !list) return;
     moveFx.current = null;
     const row = rowOf(list, fx.id);
-    row?.querySelector('.playlist-clip-play')?.focus({ preventScroll: true });
+    row?.querySelector('.video-card-title')?.focus({ preventScroll: true });
     if (fx.via === 'drag') {
       if (reducedMotion) return;
       for (const [id, top] of rowTops(list)) {
@@ -433,7 +445,13 @@ export function PlaylistPanel({
     for (const id of arrived ?? []) {
       const row = rowOf(listRef.current, id);
       if (!row) continue;
-      row.animate([{ opacity: 0, transform: reducedMotion ? 'none' : 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: easeOut });
+      row.animate(
+        [
+          { opacity: 0, transform: reducedMotion ? 'none' : 'translateY(4px)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 200, easing: easeOut },
+      );
       flash(row);
     }
   }, [arrived, reducedMotion]);
@@ -529,22 +547,26 @@ export function PlaylistPanel({
   const closeClipView = () => setOpen(null);
 
   // Opening a clip puts focus on its title; going back puts it on the clip's row, where the list was.
+  // Opened from elsewhere (an annotation picked on the timeline), focus stays where you're working.
+  const rootRef = useRef(null);
   useLayoutEffect(() => {
     if (openClip) {
-      titleRef.current?.focus({ preventScroll: true });
+      const active = document.activeElement;
+      if (!active || active === document.body || rootRef.current?.contains(active)) titleRef.current?.focus({ preventScroll: true });
       return;
     }
     const back = listReturn.current;
     if (!back || !listRef.current) return;
     listReturn.current = null;
     listRef.current.scrollTop = back.scrollTop;
-    rowOf(listRef.current, back.id)?.querySelector('.playlist-clip-play')?.focus({ preventScroll: true });
+    rowOf(listRef.current, back.id)?.querySelector('.video-card-title')?.focus({ preventScroll: true });
     // Keyed by the open clip only: a re-render of the same view doesn't move focus.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openClip?.id]);
 
   return (
     <section
+      ref={rootRef}
       aria-labelledby={titleId}
       className={['playlist-panel', className].filter(Boolean).join(' ')}
       onKeyDown={onKeyDown}
@@ -575,6 +597,8 @@ export function PlaylistPanel({
         '--pl-composer-active-bg': pl.composerActiveBg,
         '--pl-composer-active-border': pl.composerActiveBorderColor,
         '--pl-composer-placeholder': pl.composerPlaceholderColor,
+        // An inline edit's fill: the playlist's title, and a clip's description.
+        '--pl-title-edit-bg': token.colorFillTertiary,
         '--pl-voice-wave': pl.voiceWaveColor,
         '--pl-voice-rest': pl.voiceWaveRestColor,
         '--pl-voice-recording': pl.voiceRecordingColor,
@@ -611,13 +635,15 @@ export function PlaylistPanel({
             onNext={openIndex < clips.length - 1 ? () => step(1) : undefined}
             onRename={onRenameClip && (() => onRenameClip(openClip))}
             onEdit={onEditClip && (() => onEditClip(openClip))}
+            onCaptionChange={onCaptionChange && ((caption) => onCaptionChange(openClip, caption))}
             user={user}
             currentTime={currentTime}
-            onSeek={(time) => onSeek?.(openClip, time)}
+            onSeek={(time, comment) => onSeek?.(openClip, time, comment)}
             onComment={(comment) => onComment?.(openClip, comment)}
             onReact={(comment, emoji) => onReact?.(openClip, comment, emoji)}
             onCommentAction={(key, comment) => onCommentAction?.(key, comment, openClip)}
             composerRef={composerRef}
+            highlightedComment={highlightedComment}
             titleRef={titleRef}
             titleId={titleId}
           />
@@ -628,32 +654,45 @@ export function PlaylistPanel({
       <div className="playlist-view" hidden={Boolean(openClip)} style={{ gap: token.margin }}>
         <header className="playlist-panel-header" style={{ gap: token.marginXS }}>
           {onBack && (
-            <Tooltip title="Back">
-              <Button type="text" icon={<ArrowLeftOutlined />} aria-label="Back" onClick={onBack} />
-            </Tooltip>
+            <Tip title="Back">
+              {/* 14px, as the pencil beside the title: a full 16px arrow reads bigger than the header's other icons. */}
+              <Button type="text" icon={<ArrowLeftOutlined style={{ fontSize: token.fontSize }} />} aria-label="Back" onClick={onBack} />
+            </Tip>
           )}
           <div className="playlist-panel-title" style={{ gap: token.marginXXS }}>
             {/* Figma's Text LG/Normal. */}
-            <h2
+            <EditableTitle
+              key={editingTitle ? 'editing' : title}
               id={titleId}
+              value={title}
+              onChange={(next) => onTitleChange?.(next)}
+              editing={editingTitle}
+              onEditingChange={(on) => setEditingTitle(Boolean(onTitleChange) && on)}
               style={{
                 color: token.colorText,
                 fontSize: token.fontSizeLG,
                 lineHeight: token.lineHeightLG,
                 fontWeight: token.fontWeightNormal,
+                '--pl-title-edit-bg': token.colorFillTertiary,
               }}
-            >
-              {title}
-            </h2>
-            {onRename && (
-              <Tooltip title="Rename">
-                <Button type="text" size="small" icon={<EditOutlined />} aria-label="Rename playlist" onClick={onRename} />
-              </Tooltip>
+            />
+            {(onTitleChange || onRename) && !editingTitle && (
+              <Tip title="Rename">
+                {/* A link button: no fill on hover, only its colour, as an inline edit's pencil beside a title. */}
+                <Button
+                  color="default"
+                  variant="link"
+                  size="small"
+                  icon={<EditOutlined />}
+                  aria-label="Rename playlist"
+                  onClick={onTitleChange ? () => setEditingTitle(true) : onRename}
+                />
+              </Tip>
             )}
           </div>
           <div className="playlist-panel-actions" style={{ gap: token.marginXXS }}>
             {onAutoplayChange && (
-              <Tooltip title={autoplay ? 'Autoplay is on' : 'Autoplay is off'}>
+              <Tip title={autoplay ? 'Autoplay is on' : 'Autoplay is off'}>
                 <Button
                   type="text"
                   icon={<AutoplayIcon on={autoplay} />}
@@ -661,17 +700,17 @@ export function PlaylistPanel({
                   aria-pressed={autoplay}
                   onClick={() => onAutoplayChange(!autoplay)}
                 />
-              </Tooltip>
+              </Tip>
             )}
             {onExport && (
-              <Tooltip title="Export playlist">
+              <Tip title="Export playlist">
                 <Button type="text" icon={<DownloadOutlined />} aria-label="Export playlist" onClick={onExport} />
-              </Tooltip>
+              </Tip>
             )}
             {onShare && (
-              <Tooltip title="Share playlist">
+              <Tip title="Share playlist">
                 <Button type="text" icon={<ShareAltOutlined />} aria-label="Share playlist" onClick={onShare} />
-              </Tooltip>
+              </Tip>
             )}
           </div>
         </header>
@@ -688,14 +727,7 @@ export function PlaylistPanel({
               onChange={(e) => setQuery(e.target.value)}
               className="playlist-panel-search"
             />
-            <Select
-              aria-label="Sort clips"
-              prefix="Sort:"
-              options={sortOptions}
-              value={sort}
-              onChange={setSort}
-              className="playlist-panel-sort"
-            />
+            <Select aria-label="Sort clips" prefix="Sort:" options={sortOptions} value={sort} onChange={setSort} className="playlist-panel-sort" />
           </div>
 
           {/* Announces how many clips a search leaves, and how many are checked, without moving focus. */}
@@ -757,7 +789,6 @@ export function PlaylistPanel({
             </Empty>
           )}
         </div>
-
       </div>
 
       <ExportToast

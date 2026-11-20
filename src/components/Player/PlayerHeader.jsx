@@ -1,7 +1,7 @@
 'use client';
 
-import { DownOutlined } from '@ant-design/icons';
 import { Button, Dropdown, Segmented, theme as antdTheme } from 'antd';
+import { Chevron } from '../icons/Chevron';
 import { useComponentTokens } from '../useComponentTokens';
 import './Player.css';
 
@@ -16,8 +16,10 @@ import './Player.css';
  * @param {{ key: string, label: string }[]} [props.matches] e.g. "Springboks vs New Zealand · Sep 18, 2026".
  * @param {string} [props.match]
  * @param {(key: string) => void} [props.onMatchChange]
+ * @param {number} [props.height] Figma's 64px by default, its line included. Beside the sidebar, a page passes twice the
+ *   sidebar's top line (sidebarTopLine) so the view switch and the match centre level with the logo.
  */
-export function PlayerHeader({ mode, onModeChange, clipDisabled, matches = [], match, onMatchChange }) {
+export function PlayerHeader({ mode, onModeChange, clipDisabled, matches = [], match, onMatchChange, height }) {
   const { token } = antdTheme.useToken();
   const player = useComponentTokens('Player');
   const current = matches.find((m) => m.key === match) ?? matches[0];
@@ -26,8 +28,9 @@ export function PlayerHeader({ mode, onModeChange, clipDisabled, matches = [], m
       className="player-header"
       style={{
         background: player.barBg ?? token.colorBgLayout,
-        borderBottomColor: token.colorSplit,
+        borderBottomColor: player.barBorderColor ?? token.colorSplit,
         paddingInline: token.padding,
+        ...(height && { height }),
         fontFamily: token.fontFamily,
       }}
     >
@@ -52,7 +55,7 @@ export function PlayerHeader({ mode, onModeChange, clipDisabled, matches = [], m
         >
           <Button aria-label={`Match, ${current.label}`} className="player-header-match">
             {current.label}
-            <DownOutlined />
+            <Chevron />
           </Button>
         </Dropdown>
       )}

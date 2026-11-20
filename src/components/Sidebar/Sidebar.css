@@ -232,8 +232,12 @@
   }
 }
 
+/* Its padding eases with the width: the bell's rail item opening above the row, and the row settling
+   from Figma's 10px (expanded) to the rail's 8px. */
 .sidebar-footer {
-  transition: padding-top var(--sidebar-duration) var(--sidebar-ease);
+  transition:
+    padding-top var(--sidebar-duration) var(--sidebar-ease),
+    padding-bottom var(--sidebar-duration) var(--sidebar-ease);
 }
 
 /* Unread: a dot over the bell's top-right corner. */

@@ -1,8 +1,12 @@
-<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M9 3.61676V15.2949L28.5918 15.2949V3.61676L9 3.61676Z" fill="#21C55D"/>
-<path d="M20.6782 3.61523H9V60.3852H20.6782V3.61523Z" fill="#21C55D"/>
-<path d="M9 48.7066V60.3848H28.5918V48.7066H9Z" fill="#21C55D"/>
-<path d="M35.334 3.61676V15.2949L55.617 15.2949V3.61676L35.334 3.61676Z" fill="#21C55D"/>
-<path d="M55.6176 3.61523H43.9395V60.3852H55.6176V3.61523Z" fill="#21C55D"/>
-<path d="M35.334 48.7066V60.3848H55.617V48.7066H35.334Z" fill="#21C55D"/>
+<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Code Symbol">
+<g id="Symbol">
+<path d="M2 1.00043V4.29179H7.46346V1.00043H2Z" fill="#21C55D"/>
+<path d="M5.25664 1H2V17H5.25664V1Z" fill="#21C55D"/>
+<path d="M2 13.7085V17L7.46346 16.9999V13.7085H2Z" fill="#21C55D"/>
+<path d="M9.34362 1.00043V4.29179H14.9998V1.00043H9.34362Z" fill="#21C55D"/>
+<path d="M15 1H11.7434V17H15V1Z" fill="#21C55D"/>
+<path d="M9.34362 13.7085V16.9999L15 17L14.9998 13.7085H9.34362Z" fill="#21C55D"/>
+</g>
+</g>
 </svg>

@@ -1,0 +1,66 @@
+/* Table adjustments to match Figma's Table (Code-V1), loaded with the theme. Selectors double a class
+   to outrank antd's own, which load after this file in the app (Next) and would win at equal weight. */
+
+/* Bottom corners rounded like the top ones (antd rounds only the header). The cells at the last row's
+   ends round too, so their borders and hover fill follow the curve. Left square when a footer follows. */
+.ant-table-wrapper .ant-table.ant-table:not(:has(> .ant-table-footer)),
+.ant-table-wrapper .ant-table.ant-table:not(:has(> .ant-table-footer)) > .ant-table-container {
+  border-end-start-radius: var(--ant-table-header-border-radius);
+  border-end-end-radius: var(--ant-table-header-border-radius);
+}
+
+.ant-table-wrapper .ant-table.ant-table:not(:has(> .ant-table-footer)) tbody > tr:last-child > .ant-table-cell.ant-table-cell:first-child {
+  border-end-start-radius: var(--ant-table-header-border-radius);
+}
+
+.ant-table-wrapper .ant-table.ant-table:not(:has(> .ant-table-footer)) tbody > tr:last-child > .ant-table-cell.ant-table-cell:last-child {
+  border-end-end-radius: var(--ant-table-header-border-radius);
+}
+
+/* A row-actions column (className 'table-actions', usually a More button) reads as the end of the
+   column before it: no divider between them, in the header or the rows. */
+.ant-table-wrapper .ant-table.ant-table-bordered .ant-table-cell.ant-table-cell.ant-table-cell:has(+ .table-actions) {
+  border-inline-end-color: transparent;
+}
+
+/* A cell's text as a link to the row's page (the row itself is clickable too): it keeps the cell's
+   colour, and underlines on hover to say so. */
+.ant-table-wrapper .ant-table .ant-table-cell a.table-link {
+  display: block;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.ant-table-wrapper .ant-table .ant-table-cell a.table-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* A column's filter dropdown, inset 12px at the sides: the checkboxes and Reset's text on the left,
+   Apply on the right (antd's menu, 4px then 12px inside each item, and button row, 8px, leave the
+   left twice the right). The button row is 8px above and below its buttons, close under the divider. */
+.ant-table-filter-dropdown.ant-table-filter-dropdown .ant-dropdown-menu-item.ant-dropdown-menu-item {
+  padding-inline: 8px;
+}
+
+.ant-dropdown .ant-table-filter-dropdown.ant-table-filter-dropdown .ant-table-filter-dropdown-btns {
+  padding: 8px 12px;
+}
+
+.ant-table-filter-dropdown.ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-link {
+  padding-inline: 0;
+}
+
+/* Its two buttons stay small, but 28px tall rather than antd's 24px, which leaves 1px between the 14px
+   label and the button's edge; now 3px. The small size's own 8px sides and 4px corners stay. Reset
+   is a link, so only its height changes. */
+.ant-dropdown .ant-table-filter-dropdown.ant-table-filter-dropdown .ant-table-filter-dropdown-btns .ant-btn-sm {
+  height: 28px;
+}
+
+/* A tag on its own in a cell (a type, a round) sits at the top of the line rather than on its
+   baseline, which pushed the line, and so the row, a pixel taller than a row of plain text. */
+.ant-table-wrapper .ant-table .ant-table-cell > .ant-tag {
+  vertical-align: top;
+}

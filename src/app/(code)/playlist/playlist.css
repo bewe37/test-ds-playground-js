@@ -1,0 +1,185 @@
+/* The workspace: the playlist beside the sidebar, the player taking the rest. It decides how to lay
+   out by its own width (what the sidebar leaves), not the window's. */
+.playlist-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  container-type: inline-size;
+}
+
+.playlist-page-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.playlist-page-player {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The video's frame: black, and letterboxed whatever the shape of the room. */
+.playlist-page-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #000;
+}
+
+.playlist-page-stage video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* 440px to begin with: the narrowest it keeps everything it shows at its designed 520px (narrower than
+   420px it hides the commenters and puts the sort under the search). Its edge resizes it (below). */
+.playlist-page-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: var(--playlist-panel-width, 440px);
+  min-height: 0;
+  /* No edge of its own: the playlist panel draws one (its border), and a second here doubled it. */
+}
+
+.playlist-page-panel > :not(.playlist-page-resize) {
+  flex: 1;
+  min-height: 0;
+}
+
+/* The panel's resize edge, as the sidebar's: 6px of hit area along its right edge; hovered (after a
+   beat, so crossing it doesn't flash it) or dragged, a 2px line in the accent, fading at the ends. */
+.playlist-page-resize {
+  position: absolute;
+  z-index: 2;
+  inset-block: 0;
+  inset-inline-end: -4px;
+  width: 7px;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+
+.playlist-page-resize::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 3px;
+  width: 2px;
+  background: linear-gradient(to bottom, transparent, var(--playlist-page-edge-active) 20%, var(--playlist-page-edge-active) 80%, transparent);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .playlist-page-resize:hover::after {
+    opacity: 1;
+    transition-delay: 100ms;
+  }
+}
+
+.playlist-page[data-resizing] .playlist-page-resize::after,
+.playlist-page-resize:focus-visible::after {
+  opacity: 1;
+  transition-delay: 0ms;
+}
+
+/* While it's dragged, the cursor holds across the page and nothing gets selected. */
+.playlist-page[data-resizing],
+.playlist-page[data-resizing] * {
+  cursor: col-resize !important;
+  user-select: none;
+}
+
+/* Too narrow for the panel and a player with all its controls (640px or so) side by side: the player
+   goes on top, the panel under it, and the page scrolls. */
+@container (max-width: 1079px) {
+  .playlist-page-body {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .playlist-page-player {
+    flex: none;
+    height: min(72vh, 640px);
+  }
+
+  .playlist-page-resize {
+    display: none;
+  }
+
+  .playlist-page-panel {
+    order: 1;
+    width: auto;
+    height: 80vh;
+    border-block-start: 1px solid var(--playlist-page-split);
+  }
+}
+
+/* ── Grouped (a layout idea, /playlist/grouped; Figma Code-V1 "Playlist Shell V2") ──────────────────
+   The sidebar, the playlist panel and the player each on its own panel: 8px in from the window, 4px
+   apart, 12px corners, a 1px edge. The panels keep their own fills; the shell behind them is a step
+   apart (dark: colorBgElevated, between the sidebar's and the panel's; light: colorBgLayout's grey
+   under white panels). Page CSS only: the components are untouched, reached from the page with :has().
+   Edges are outlines drawn inside (outline-offset -1px), so nothing inside moves by a pixel, and
+   they're drawn over the panel's content, so the video and bars can't cover them. */
+.app-shell:has(.playlist-page[data-layout='grouped']) {
+  --group-shell: var(--ant-color-bg-layout);
+  --group-edge: color-mix(in srgb, var(--ant-color-split) 70%, transparent);
+  --group-radius: 12px;
+  box-sizing: border-box;
+  gap: 4px;
+  padding: 8px;
+  background: var(--group-shell);
+}
+
+.app-shell:has(.playlist-page[data-layout='grouped'][data-theme='dark']) {
+  --group-shell: var(--ant-color-bg-elevated);
+  --group-edge: var(--ant-color-border-secondary);
+}
+
+.app-shell:has(.playlist-page[data-layout='grouped']) > .sidebar,
+.playlist-page[data-layout='grouped'] .playlist-page-panel > .playlist-panel,
+.playlist-page[data-layout='grouped'] .playlist-page-player {
+  overflow: hidden;
+  border-radius: var(--group-radius);
+  outline: 1px solid var(--group-edge);
+  outline-offset: -1px;
+}
+
+/* Their own edges give way to the panels' outlines. */
+.app-shell:has(.playlist-page[data-layout='grouped']) .sidebar-edge {
+  visibility: hidden;
+}
+
+.playlist-page[data-layout='grouped'] .playlist-panel {
+  border-inline-end: none;
+}
+
+.playlist-page[data-layout='grouped'] .playlist-page-body {
+  gap: 4px;
+}
+
+/* The panel's resize edge sits in the 4px gap, its line in the gap's middle. */
+.playlist-page[data-layout='grouped'] .playlist-page-resize {
+  inset-inline-end: -6px;
+  width: 8px;
+}
+
+.playlist-page[data-layout='grouped'] .playlist-page-resize::after {
+  inset-inline-end: 3px;
+}
+
+/* Stacked (narrow): the player on top, the panel under it, the same 4px apart. */
+@container (max-width: 1079px) {
+  .playlist-page[data-layout='grouped'] .playlist-page-panel {
+    border-block-start: none;
+  }
+}

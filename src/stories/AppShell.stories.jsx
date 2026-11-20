@@ -1,14 +1,8 @@
 import { fn } from 'storybook/test';
-import {
-  CodeOutlined,
-  DatabaseOutlined,
-  FileTextOutlined,
-  FundProjectionScreenOutlined,
-  HomeOutlined,
-  TagOutlined,
-} from '@ant-design/icons';
+import { CodeOutlined, DatabaseOutlined, FileTextOutlined, FundProjectionScreenOutlined, HomeOutlined, TagOutlined } from '@ant-design/icons';
 import { Flex, Typography, theme as antdTheme } from 'antd';
 import { AppShell } from '../components/AppShell';
+import { DatasetsTable } from '../data/DatasetsTable';
 import { StatefulSidebar, tenantArgs, useToolbarTheme } from './sidebarDemo';
 
 // The Code-V1 navigation (Figma 131:60197).
@@ -46,7 +40,7 @@ function Slot() {
 
 // One shell at a given sidebar state; the stories size the box it fills. toolbarTheme comes from
 // useToolbarTheme, a Storybook hook that only works in a story's render function.
-function ShellDemo({ collapsed, showBack, toolbarTheme, ...args }) {
+function ShellDemo({ collapsed, showBack, toolbarTheme, content = <Slot />, ...args }) {
   return (
     <AppShell
       {...args}
@@ -62,7 +56,7 @@ function ShellDemo({ collapsed, showBack, toolbarTheme, ...args }) {
         />
       }
     >
-      <Slot />
+      {content}
     </AppShell>
   );
 }
@@ -121,6 +115,26 @@ export const AllVariants = {
           </Flex>
         ))}
       </Flex>
+    );
+  },
+};
+
+// Code-V1 166:19176, for any page whose content is a table: PageToolbar (search, then the page's action)
+// and an InfiniteTable, which loads more rows as it's scrolled. Search filters by name, description and
+// type. Each row's More menu reports the item and the row in the Actions panel.
+const onAction = fn();
+
+export const WithTable = {
+  args: {
+    title: 'Datasets',
+    description: 'Manage datasets used across sessions, including their sport type, tag structure, and configuration.',
+  },
+  render: function Render(args) {
+    const toolbarTheme = useToolbarTheme();
+    return (
+      <div style={{ height: '100vh' }}>
+        <ShellDemo {...args} toolbarTheme={toolbarTheme} content={<DatasetsTable onAction={onAction} />} />
+      </div>
     );
   },
 };

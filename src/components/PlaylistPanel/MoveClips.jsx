@@ -35,9 +35,7 @@ function PlaylistItem({ icon, name, meta, create, disabled, onClick }) {
         style={{
           borderRadius: token.borderRadiusSM,
           fontSize: token.fontSizeSM,
-          ...(create
-            ? { boxShadow: `inset 0 0 0 ${token.lineWidth}px ${token.colorBorder}` }
-            : { background: token.colorFillTertiary }),
+          ...(create ? { boxShadow: `inset 0 0 0 ${token.lineWidth}px ${token.colorBorder}` } : { background: token.colorFillTertiary }),
         }}
       >
         {icon}

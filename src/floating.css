@@ -4,7 +4,9 @@
    The arrow sits over the body's outline where they meet, so the two read as one shape. */
 /* Dark dropdowns' danger red (see floatingConfigs in theme.ts). The menu sets every --ant-* variable
    itself, so the override goes on the menu, and on submenu popups' menus too. */
-.floating-danger .ant-dropdown-menu {
+/* Scoped to the dropdown root as well, to outrank antd's own variables on the menu: in the app (Next)
+   antd's styles load after this file, and at equal specificity they'd win, leaving the darker red. */
+.floating-danger.ant-dropdown .ant-dropdown-menu {
   --ant-color-error: var(--floating-danger);
 }
 
@@ -62,4 +64,12 @@
   border-block: calc(var(--ant-margin-xxs, 4px) / 2) solid transparent;
   border-radius: calc(var(--ant-border-radius-sm, 4px) + var(--ant-margin-xxs, 4px) / 2);
   background-clip: padding-box;
+}
+
+/* A tooltip is a label, not content: it can't be selected (a drag across a toolbar shouldn't pick
+   up its text) and doesn't get in the way of the pointer. */
+.ant-tooltip {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
 }

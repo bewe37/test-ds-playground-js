@@ -1,12 +1,16 @@
 import { useLayoutEffect } from 'react';
 import { ConfigProvider, theme as antdTheme } from 'antd';
-import { antdDefaultThemes, floatingConfigs, themes, typography } from '../src/theme';
+import { TipLayer } from '../src/components/Tip';
+import { antdDefaultThemes, floatingConfigs, locale, themes, typography } from '../src/theme';
 
 // Paints the canvas with the active theme's background so dark mode isn't drawn on white.
 function Canvas({ mode, children }) {
   const { token } = antdTheme.useToken();
   useLayoutEffect(() => {
     document.documentElement.style.colorScheme = mode;
+    // Selected text, turned around from the page's (see selection.css): white with black text on dark.
+    document.documentElement.style.setProperty('--app-selection-bg', mode === 'dark' ? '#ffffff' : token.colorText);
+    document.documentElement.style.setProperty('--app-selection-color', mode === 'dark' ? '#000000' : '#ffffff');
     document.body.style.backgroundColor = token.colorBgContainer;
     document.body.style.color = token.colorText;
   }, [mode, token.colorBgContainer, token.colorText]);
@@ -62,11 +66,14 @@ const preview = {
         <ConfigProvider
           theme={ours ? themes[mode] : antdDefaultThemes[mode]}
           typography={ours ? typography : undefined}
+          locale={ours ? locale : undefined}
           {...(ours ? floatingConfigs[mode] : {})}
         >
           <Canvas mode={mode}>
             <Story />
           </Canvas>
+          {/* The page's one tooltip, which every Tip uses. */}
+          <TipLayer />
         </ConfigProvider>
       );
     },

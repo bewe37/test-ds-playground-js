@@ -1,14 +1,16 @@
 'use client';
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { BellOutlined, BgColorsOutlined, LeftOutlined, MoonOutlined, MoreOutlined, RightOutlined, SunOutlined, UpOutlined } from '@ant-design/icons';
+import { BellOutlined, BgColorsOutlined, MoonOutlined, MoreOutlined, SunOutlined } from '@ant-design/icons';
 import { Button, ConfigProvider, Dropdown, Flex, Menu, Popover, Segmented, theme as antdTheme } from 'antd';
+import { Chevron, submenuArrow } from '../icons/Chevron';
 import { floatingConfigs, themes, typography } from '../../theme';
 import { useComponentTokens } from '../useComponentTokens';
 import { useMediaQuery } from '../useMediaQuery';
 import lockupDark from './assets/code-product-lockup-dark.svg';
 import lockupLight from './assets/code-product-lockup-light.svg';
 import symbol from './assets/code-product-symbol.svg';
+import { Tip } from '../Tip';
 import { NotificationPanel } from './Notifications';
 import './Sidebar.css';
 
@@ -17,10 +19,24 @@ import './Sidebar.css';
 
 const themeKey = 'sidebar-theme';
 const backKey = 'sidebar-back';
-// The logo files are 64 units tall, with the symbol at the same place in each. At 18px the
-// symbol's glyph is 16px tall, inset 1px top and bottom.
+// The logo files (Figma "Code Lockup" and "Code Symbol", 26205:137 / :152) are drawn at 18px on whole
+// pixels: the symbol's glyph is 13 × 16, 2px in from the left and 1px from the top, at the same place
+// in both, so the lockup lands exactly on the symbol and only its wordmark changes as the sidebar collapses.
 const logoSize = 18;
-const lockupWidth = (263 / 64) * logoSize;
+// Above the logo button: 16px, the gutter, a step up from Figma's 10px, which felt cramped against the
+// top edge. It puts the shell's top line at 32px, the centre of a 64px top bar, so a page's headers
+// (a 64px player header, a 16px-padded panel, a title 20px down) line up with the logo as they are.
+const LOGO_TOP = 16;
+
+/**
+ * The line the sidebar's logo row centres on (32px down), for a page's own headings and top bars to
+ * centre on too, so the shell reads as one row across the top.
+ * @param {{ controlHeight: number }} token
+ */
+export function sidebarTopLine(token) {
+  return LOGO_TOP + token.controlHeight / 2;
+}
+const lockupWidth = 73.9688;
 // The footer menu's width when collapsed; expanded, it matches the footer row.
 const collapsedUserMenuWidth = 220;
 // Leftward pointer speed (px/ms) past the minimum width that collapses the sidebar: a flick, not a drag.
@@ -150,7 +166,13 @@ export function Sidebar({
   const bellTheme = useMemo(
     () =>
       collapsed
-        ? { ...iconButtonTheme, components: { ...iconButtonTheme.components, Button: { ...iconButtonTheme.components.Button, textHoverBg: 'transparent', colorBgTextActive: 'transparent' } } }
+        ? {
+            ...iconButtonTheme,
+            components: {
+              ...iconButtonTheme.components,
+              Button: { ...iconButtonTheme.components.Button, textHoverBg: 'transparent', colorBgTextActive: 'transparent' },
+            },
+          }
         : iconButtonTheme,
     [collapsed, iconButtonTheme],
   );
@@ -224,23 +246,29 @@ export function Sidebar({
   // Between controlHeight (32) and controlHeightLG (40); no token sits at 36.
   const avatarSize = 36;
   const collapsedAccountPadding = iconCenter - avatarSize / 2 - token.marginXS;
-  // Figma's 10px above the logo button: a 50px header with the 8px and the 1px divider under it.
-  const logoTop = 10;
+  // 16px above the logo button (see LOGO_TOP), and Figma's 8px and 1px divider under it: a 57px row.
+  const logoTop = LOGO_TOP;
+  const logoBottom = token.paddingXS;
   // The footer row (Figma "Menu / Menu Item / Footer"): 52px tall, 8px around the avatar, its two
-  // 20px lines centred; at the end, the ⋮ and the bell, 32px text buttons 4px apart. Trailing glyphs
-  // end iconInset from the sidebar's edge, as leading ones start iconInset into it (the submenu
-  // chevrons, the collapse button's), which puts the bell 4px in from the row's end.
+  // 20px lines centred; at the end, the ⋮ and the bell, 32px text buttons 4px apart. Collapsed, the
+  // bell is centred in the 40px rail item (4px each side). Expanded, it sits 8px in from the row's
+  // end, as the avatar does from its start, so its hover fill is inset the same on both sides; the
+  // header's collapse button lines up over it (see trailingInset).
   const rowWidth = width - 2 * token.marginXS;
   const rowPaddingBlock = (52 - 40) / 2;
   const iconButton = token.controlHeight;
-  const bellInset = iconInset - (iconButton - Number(menu.iconSize)) / 2 - token.marginXS;
+  const bellInset = collapsed ? (Number(menu.collapsedWidth) - 2 * token.marginXS - iconButton) / 2 : token.paddingXS;
   // The account button runs under the bell, keeping its place clear.
   const accountPaddingEnd = bellInset + (notifications ? iconButton + token.marginXXS : 0);
   // Collapsed, the bell is a rail item (Figma: a 40px Navigation Item right on top of the footer
   // row), centred in it. The footer's top padding becomes that item.
   const railItem = Number(menu.collapsedWidth) - 2 * token.marginXS;
   const bellLift = (52 - iconButton) / 2 + (railItem + iconButton) / 2;
-  const footerPaddingTop = collapsed && notifications ? railItem : token.marginXS;
+  // Expanded, Figma's 72px footer centres the 52px row: 10px above and below it. Collapsed, the 48px
+  // row sits on the rail's 8px, with the bell's 40px item right on top of it.
+  const footerGap = (72 - 52) / 2;
+  const footerPaddingTop = collapsed ? (notifications ? railItem : token.marginXS) : footerGap;
+  const footerPaddingBottom = collapsed ? token.marginXS : footerGap;
   const secondaryLabel = datasetLabel ?? tenantName;
 
   const rootStyle = {
@@ -389,35 +417,41 @@ export function Sidebar({
         getPopupContainer={overlay ? (node) => node.closest('[role="dialog"]') ?? document.body : undefined}
         styles={{ container: { padding: 0 } }}
       >
-        <Button
-          type="text"
-          shape="circle"
-          className="sidebar-bell"
-          aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
-          aria-haspopup="dialog"
-          aria-expanded={notificationsOpen}
-          data-open={notificationsOpen || undefined}
-          icon={
-            <>
-              {/* A rail item's size, measured from inside the button's 1px border. */}
-              <span className="sidebar-bell-plate" style={{ inset: -((railItem - iconButton) / 2 + token.lineWidth), borderRadius: Number(menu.itemBorderRadius) }} />
-              <span className="sidebar-bell-icon">
-                <BellOutlined />
-                {unread > 0 && <span className="sidebar-bell-dot" />}
-              </span>
-            </>
-          }
-          // As with the footer menu: opened from the keyboard, focus moves into the panel.
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') focusPanelOnOpen.current = true;
-            if (e.key === 'Escape' && notificationsOpen) closeNotifications();
-          }}
-          onPointerDown={() => {
-            focusPanelOnOpen.current = false;
-          }}
-          // Anchored to the row's end, it lands on the icon column as the row narrows to the rail.
-          style={{ position: 'absolute', insetInlineEnd: bellInset, top: (52 - iconButton) / 2, translate: collapsed ? `0 ${-bellLift}px` : undefined }}
-        />
+        {/* Not while its panel is open; collapsed, beside the rail like the rest of it. */}
+        <Tip title={notificationsOpen ? null : 'Notifications'} placement={collapsed ? 'right' : 'top'}>
+          <Button
+            type="text"
+            shape="circle"
+            className="sidebar-bell"
+            aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
+            aria-haspopup="dialog"
+            aria-expanded={notificationsOpen}
+            data-open={notificationsOpen || undefined}
+            icon={
+              <>
+                {/* A rail item's size, measured from inside the button's 1px border. */}
+                <span
+                  className="sidebar-bell-plate"
+                  style={{ inset: -((railItem - iconButton) / 2 + token.lineWidth), borderRadius: Number(menu.itemBorderRadius) }}
+                />
+                <span className="sidebar-bell-icon">
+                  <BellOutlined />
+                  {unread > 0 && <span className="sidebar-bell-dot" />}
+                </span>
+              </>
+            }
+            // As with the footer menu: opened from the keyboard, focus moves into the panel.
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') focusPanelOnOpen.current = true;
+              if (e.key === 'Escape' && notificationsOpen) closeNotifications();
+            }}
+            onPointerDown={() => {
+              focusPanelOnOpen.current = false;
+            }}
+            // Anchored to the row's end, it lands on the icon column as the row narrows to the rail.
+            style={{ position: 'absolute', insetInlineEnd: bellInset, top: (52 - iconButton) / 2, translate: collapsed ? `0 ${-bellLift}px` : undefined }}
+          />
+        </Tip>
       </Popover>
     </ConfigProvider>
   );
@@ -440,10 +474,7 @@ export function Sidebar({
         // taller than the row's line box; the negative block margin keeps every row the same height.
         // The track bleeds past the content edge by its padding, so the thumb (what reads as the
         // edge, the dark track barely shows) lines up with the chevron above and the check marks.
-        <span
-          onClick={(e) => e.stopPropagation()}
-          style={{ display: 'inline-flex', marginBlock: -1, marginInlineEnd: -Number(segmented.trackPadding ?? 2) }}
-        >
+        <span onClick={(e) => e.stopPropagation()} style={{ display: 'inline-flex', marginBlock: -1, marginInlineEnd: -Number(segmented.trackPadding ?? 2) }}>
           <Segmented
             size="small"
             value={theme}
@@ -481,7 +512,7 @@ export function Sidebar({
     accountMenu = {
       ...base,
       items: parent
-        ? [{ key: backKey, icon: <LeftOutlined />, label: parent.label }, { type: 'divider' }, ...parent.children]
+        ? [{ key: backKey, icon: <Chevron direction="left" />, label: parent.label }, { type: 'divider' }, ...parent.children]
         : baseItems.map((item) =>
             isSubMenu(item)
               ? {
@@ -490,7 +521,7 @@ export function Sidebar({
                   label: item.label,
                   // Sized and placed like the desktop flyout's chevron: the glyph sits 3px inside its
                   // box, so pull it out to end on the content edge with the Theme switch.
-                  extra: <RightOutlined style={{ fontSize: token.fontSizeIcon, color: token.colorIcon, marginInlineEnd: -3 }} />,
+                  extra: <Chevron direction="right" style={{ fontSize: token.fontSizeIcon, color: token.colorIcon, marginInlineEnd: -3 }} />,
                 }
               : item,
           ),
@@ -526,29 +557,31 @@ export function Sidebar({
           width: innerWidth,
           boxSizing: 'border-box',
           flexShrink: 0,
-          // 50px tall (around the 32px logo button) in both states, so neither the logo nor the menu
-          // below moves as the sidebar collapses. The symbol sits as far from the top as the avatar
-          // does from the bottom, with 8px under the button.
+          // 57px tall (around the 32px logo button) in both states, so neither the logo nor the menu
+          // below moves as the sidebar collapses. Only the top grew: the menu stays close under the logo.
           paddingTop: logoTop,
-          paddingBottom: token.paddingXS,
+          paddingBottom: logoBottom,
           // Figma's "Divider Horizontal" under the logo: no colour, but it takes up 1px.
           borderBottom: `${token.lineWidth}px solid transparent`,
           paddingInlineStart: logoInset,
-          // The collapse glyph ends iconInset from the sidebar's edge, on the trailing column. The
-          // header stops short of the edge line, so that's taken off.
-          paddingInlineEnd: iconInset - (logoButton - Number(menu.iconSize)) / 2 - borderWidth,
+          // The collapse button sits straight over the footer's bell: 8px in from the rows' end, 16px
+          // from the sidebar's edge. The header stops short of the edge line, so that's taken off.
+          paddingInlineEnd: token.marginXS + token.paddingXS - borderWidth,
         }}
       >
-        <Button
-          type="text"
-          className="sidebar-logo"
-          icon={mark}
-          aria-label={collapsed ? 'Expand sidebar' : undefined}
-          aria-expanded={collapsed ? false : undefined}
-          aria-hidden={collapsed ? undefined : true}
-          tabIndex={collapsed ? 0 : -1}
-          onClick={collapsed ? () => onCollapsedChange?.(false) : undefined}
-        />
+        {/* Collapsed, the logo is the way back out. */}
+        <Tip title={collapsed ? 'Expand sidebar' : null} placement="right">
+          <Button
+            type="text"
+            className="sidebar-logo"
+            icon={mark}
+            aria-label={collapsed ? 'Expand sidebar' : undefined}
+            aria-expanded={collapsed ? false : undefined}
+            aria-hidden={collapsed ? undefined : true}
+            tabIndex={collapsed ? 0 : -1}
+            onClick={collapsed ? () => onCollapsedChange?.(false) : undefined}
+          />
+        </Tip>
         {/* Pulled back over the button so its symbol lands on the button's: collapsing fades only the wordmark. */}
         <img
           className="sidebar-fade sidebar-lockup"
@@ -559,17 +592,19 @@ export function Sidebar({
           style={{ marginInlineStart: -(logoButton + logoSize) / 2 }}
         />
         <ConfigProvider theme={iconButtonTheme}>
-          <Button
-            type="text"
-            className="sidebar-fade"
-            aria-label={overlay ? 'Close sidebar' : 'Collapse sidebar'}
-            aria-expanded={collapsed ? undefined : true}
-            aria-hidden={collapsed || undefined}
-            tabIndex={collapsed ? -1 : 0}
-            icon={<DockIcon />}
-            onClick={overlay ? overlay.onClose : () => onCollapsedChange?.(true)}
-            style={{ marginInlineStart: 'auto' }}
-          />
+          <Tip title={collapsed ? null : overlay ? 'Close sidebar' : 'Collapse sidebar'} placement="bottom">
+            <Button
+              type="text"
+              className="sidebar-fade"
+              aria-label={overlay ? 'Close sidebar' : 'Collapse sidebar'}
+              aria-expanded={collapsed ? undefined : true}
+              aria-hidden={collapsed || undefined}
+              tabIndex={collapsed ? -1 : 0}
+              icon={<DockIcon />}
+              onClick={overlay ? overlay.onClose : () => onCollapsedChange?.(true)}
+              style={{ marginInlineStart: 'auto' }}
+            />
+          </Tip>
         </ConfigProvider>
       </Flex>
 
@@ -594,7 +629,11 @@ export function Sidebar({
           theme={theme}
           inlineCollapsed={menuCollapsed}
           inlineIndent={Number(menu.itemPaddingInline)}
-          expandIcon={menuCollapsed ? () => null : ({ isOpen }) => <UpOutlined className="sidebar-chevron" rotate={isOpen ? 0 : 180} style={{ fontSize: token.fontSizeIcon }} />}
+          expandIcon={
+            menuCollapsed
+              ? () => null
+              : ({ isOpen }) => <Chevron className="sidebar-chevron" direction={isOpen ? 'up' : 'down'} style={{ fontSize: token.fontSizeIcon }} />
+          }
           items={items}
           {...menuProps}
           // antd puts it on the collapsed submenus' flyouts too, which Sidebar.css spaces like the footer menu.
@@ -614,7 +653,7 @@ export function Sidebar({
         />
       </ConfigProvider>
 
-      <div className="sidebar-footer" style={{ flexShrink: 0, paddingInline: token.marginXS, paddingBottom: token.marginXS, paddingTop: footerPaddingTop }}>
+      <div className="sidebar-footer" style={{ flexShrink: 0, paddingInline: token.marginXS, paddingBottom: footerPaddingBottom, paddingTop: footerPaddingTop }}>
         {/* The row's fill is here, under both buttons: it stays while the pointer moves on to the bell. */}
         <div
           ref={rowRef}
@@ -626,7 +665,9 @@ export function Sidebar({
           {accountMenu ? (
             // Opens above the row, ending at its right edge.
             <Dropdown
-              menu={accountMenu}
+              // Our chevron on its submenus (Switch dataset), not antd's.
+              // eslint-disable-next-line react-hooks/refs -- the same click handlers (see above).
+              menu={accountMenu && { expandIcon: submenuArrow, ...accountMenu }}
               // The drill class slides a drilled-in (or backed-out) list in from the side it came from.
               rootClassName={`sidebar-account-menu${drill ? ` sidebar-drill-${drill.direction}` : ''}`}
               trigger={['click']}

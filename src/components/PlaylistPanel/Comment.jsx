@@ -1,8 +1,9 @@
 'use client';
 
-import { memo } from 'react';
-import { CaretRightFilled, DeleteOutlined, EditOutlined, MoreOutlined, SmileOutlined } from '@ant-design/icons';
+import { memo, useEffect, useRef } from 'react';
+import { CaretRightFilled, DeleteOutlined, EditOutlined, FormatPainterOutlined, MoreOutlined, SmileOutlined } from '@ant-design/icons';
 import { Avatar, Button, Dropdown, theme as antdTheme } from 'antd';
+import { Tip } from '../Tip';
 import { avatarColor, initials } from './labels';
 import { VoicePlayer } from './VoiceNote';
 
@@ -18,6 +19,9 @@ import { VoicePlayer } from './VoiceNote';
  * @property {string} [text]
  * @property {import('./VoiceNote').VoiceClip} [voice] A voice note, played in place.
  * @property {string} [time] The moment in the clip it's pinned to, e.g. "0:01".
+ * @property {number} [at] That moment exactly, in seconds into the clip (a frame, where `time` is whole seconds).
+ * @property {import('../Player/AnnotationDrawing').AnnotationShape[]} [shapes] A drawing on that frame (posted from the player).
+ * @property {import('../Player/HoldControl').Hold} [hold] What playback does when it reaches that frame.
  * @property {{ emoji: string, count: number, mine?: boolean }[]} [reactions]
  */
 
@@ -34,18 +38,38 @@ const defaultMenu = [
  * @param {(comment: ClipComment, emoji: string) => void} props.onReact Adds the reaction, or takes yours back.
  * @param {(comment: ClipComment) => void} props.onReply
  * @param {(key: string, comment: ClipComment) => void} props.onAction The More menu.
+ * @param {number} [props.flash] Set (and changed) to point it out: it scrolls into view and lights for a moment.
  */
-export const Comment = memo(function Comment({ comment, onSeek, onReact, onReply, onAction }) {
+export const Comment = memo(function Comment({ comment, onSeek, onReact, onReply, onAction, flash }) {
   const { token } = antdTheme.useToken();
   const pl = { fontSize: token.fontSizeSM, lineHeight: token.lineHeightSM };
   const { author, reactions = [] } = comment;
 
+  // Pointed out: brought into view, with a fill that fades, so the eye finds it without it staying loud.
+  const ref = useRef(null);
+  const fill = token.colorFillSecondary;
+  useEffect(() => {
+    const el = ref.current;
+    if (flash === undefined || !el) return undefined;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
+    const lit = { backgroundColor: fill, boxShadow: `0 0 0 6px ${fill}` };
+    const out = { backgroundColor: 'transparent', boxShadow: '0 0 0 6px transparent' };
+    const animation = el.animate([lit, lit, out], { duration: 1600, easing: 'ease-out' });
+    return () => animation.cancel();
+  }, [flash, fill]);
+
   return (
-    <li className="playlist-comment" style={{ gap: token.marginSM }}>
+    <li ref={ref} className="playlist-comment" style={{ gap: token.marginSM, borderRadius: token.borderRadiusSM }}>
       <Avatar
         src={author.avatar}
         aria-hidden
-        style={{ flexShrink: 0, fontSize: token.fontSizeSM, lineHeight: token.lineHeightSM, ...(author.avatar ? null : { backgroundColor: avatarColor(token, author.name), color: token.colorWhite }) }}
+        style={{
+          flexShrink: 0,
+          fontSize: token.fontSizeSM,
+          lineHeight: token.lineHeightSM,
+          ...(author.avatar ? null : { backgroundColor: avatarColor(token, author.name), color: token.colorWhite }),
+        }}
       >
         {initials(author.name)}
       </Avatar>
@@ -56,29 +80,40 @@ export const Comment = memo(function Comment({ comment, onSeek, onReact, onReply
           </span>
           <span style={{ ...pl, color: token.colorTextSecondary, flexShrink: 0 }}>{comment.posted}</span>
           {comment.time && (
-            <button
-              type="button"
-              className="playlist-time-chip"
-              aria-label={`Play from ${comment.time}`}
-              onClick={() => onSeek(comment.time)}
-              style={{ ...pl, gap: token.marginXXS, paddingInline: 6, borderRadius: token.borderRadiusSM, fontWeight: token.fontWeightNormal }}
-            >
-              <CaretRightFilled aria-hidden style={{ fontSize: 10 }} />
-              {comment.time}
-            </button>
+            <Tip title="Play from here">
+              <button
+                type="button"
+                className="playlist-time-chip"
+                aria-label={`Play from ${comment.time}`}
+                onClick={() => onSeek(comment.time, comment)}
+                style={{ ...pl, gap: token.marginXXS, paddingInline: 6, borderRadius: token.borderRadiusSM, fontWeight: token.fontWeightNormal }}
+              >
+                <CaretRightFilled aria-hidden style={{ fontSize: 10 }} />
+                {comment.time}
+                {/* Drawn on, as the Annotation button's brush says. */}
+                {comment.shapes?.length > 0 && <FormatPainterOutlined aria-label="with a drawing" style={{ fontSize: 10, marginInlineStart: 2 }} />}
+              </button>
+            </Tip>
           )}
           <Dropdown trigger={['click']} placement="bottomRight" menu={{ items: defaultMenu, onClick: ({ key }) => onAction(key, comment) }}>
-            <Button
-              type="text"
-              size="small"
-              icon={<MoreOutlined />}
-              aria-label={`More actions for ${author.name}'s comment`}
-              className="playlist-comment-more"
-            />
+            <Tip title="More actions">
+              <Button
+                type="text"
+                size="small"
+                icon={<MoreOutlined />}
+                aria-label={`More actions for ${author.name}'s comment`}
+                className="playlist-comment-more"
+              />
+            </Tip>
           </Dropdown>
         </div>
         {comment.voice && <VoicePlayer voice={comment.voice} />}
         {comment.text && <p className="playlist-comment-text">{comment.text}</p>}
+        {!comment.text && !comment.voice && comment.shapes?.length > 0 && (
+          <p className="playlist-comment-text" style={{ color: token.colorTextSecondary }}>
+            Drew on the frame
+          </p>
+        )}
         {/* Figma's 6px above the actions, off the spacing scale. */}
         <div className="playlist-comment-actions" style={{ gap: token.marginXXS, paddingBlockStart: 6 }}>
           {reactions.length ? (
@@ -98,9 +133,16 @@ export const Comment = memo(function Comment({ comment, onSeek, onReact, onReply
               </Button>
             ))
           ) : (
-            <Button size="small" shape="circle" icon={<SmileOutlined />} aria-label="React with 😃" onClick={() => onReact(comment, '😃')} />
+            <Tip title="React">
+              <Button size="small" shape="circle" icon={<SmileOutlined />} aria-label="React with 😃" onClick={() => onReact(comment, '😃')} />
+            </Tip>
           )}
-          <Button type="text" size="small" onClick={() => onReply(comment)} style={{ ...pl, fontWeight: token.fontWeightNormal, color: token.colorTextSecondary }}>
+          <Button
+            type="text"
+            size="small"
+            onClick={() => onReply(comment)}
+            style={{ ...pl, fontWeight: token.fontWeightNormal, color: token.colorTextSecondary }}
+          >
             Reply
           </Button>
         </div>

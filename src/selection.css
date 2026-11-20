@@ -1,0 +1,7 @@
+/* Selected text: the page's text colour turned around, so it reads as a block of light (or of ink)
+   rather than the browser's blue. White on dark, near-black on light (white would vanish there); the
+   colours come from the theme (see the Canvas in providers.jsx and Storybook's preview). */
+::selection {
+  background: var(--app-selection-bg, #fff);
+  color: var(--app-selection-color, #000);
+}

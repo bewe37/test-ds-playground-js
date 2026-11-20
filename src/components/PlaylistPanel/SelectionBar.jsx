@@ -1,14 +1,9 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import {
-  CheckCircleFilled,
-  CloseOutlined,
-  DeleteOutlined,
-  DownloadOutlined,
-  FolderOutlined,
-} from '@ant-design/icons';
-import { Button, Tooltip, theme as antdTheme } from 'antd';
+import { CheckCircleFilled, CloseOutlined, DeleteOutlined, DownloadOutlined, FolderOutlined } from '@ant-design/icons';
+import { Button, theme as antdTheme } from 'antd';
+import { Tip } from '../Tip';
 import { isApplePlatform, ShortcutLabel } from '../ShortcutLabel';
 import { ExportClips } from './ExportClips';
 import { countLabel } from './labels';
@@ -75,11 +70,9 @@ export function SelectionBar({ clips, done, onAction, onClear, onUndo, onDoneEnd
     setPopover(null);
     setConfirming(false);
   }
-  // Which button's tooltip shows. Controlled, so none outlives the bar (it fades out from under the
-  // pointer after an action, and the tooltip stayed behind on its own), or sits over an open popover.
-  const [tip, setTip] = useState(null);
-  if (tip && (!count || popover || confirming)) setTip(null);
-  const tooltip = (key) => ({ open: tip === key, onOpenChange: (next) => setTip(next ? key : null) });
+  // No tooltips over an open popover or the delete confirmation, or once the bar's on its way out
+  // (it fades from under the pointer after an action). A press puts the tooltip away too.
+  const tipsOff = !count || Boolean(popover) || confirming;
 
   // While the bar or popover fades out, it keeps what it showed rather than going blank or "0 selected".
   const mode = done ? 'done' : confirming ? 'delete' : 'default';
@@ -222,7 +215,7 @@ export function SelectionBar({ clips, done, onAction, onClear, onUndo, onDoneEnd
         {actions.map((action) => {
           const expanded = action.popover ? popover === action.key : undefined;
           return (
-            <Tooltip key={action.key} title={action.label} {...tooltip(action.key)}>
+            <Tip key={action.key} title={action.label} disabled={tipsOff}>
               <Button
                 ref={(el) => {
                   triggerRefs.current[action.key] = el;
@@ -235,18 +228,17 @@ export function SelectionBar({ clips, done, onAction, onClear, onUndo, onDoneEnd
                 aria-haspopup={action.popover ? 'dialog' : undefined}
                 className={expanded ? 'playlist-selection-active' : undefined}
                 onClick={() => {
-                  setTip(null);
                   if (action.popover) openPopover(action.key);
                   else askDelete();
                 }}
               />
-            </Tooltip>
+            </Tip>
           );
         })}
         {divider({ marginInline: token.marginXXS })}
-        <Tooltip title={<ShortcutLabel keys="Esc">Clear selection</ShortcutLabel>} {...tooltip('clear')}>
+        <Tip title={<ShortcutLabel keys="Esc">Clear selection</ShortcutLabel>} disabled={tipsOff}>
           <Button type="text" icon={<CloseOutlined />} aria-label="Clear selection" aria-keyshortcuts="Escape" onClick={onClear} />
-        </Tooltip>
+        </Tip>
       </>
     );
   }

@@ -3,8 +3,8 @@ import { Providers } from './providers';
 import './globals.css';
 
 export const metadata = {
-  title: 'antd demo',
-  description: 'Ant Design with the Prism theme, in Next.js.',
+  title: 'Code',
+  description: 'Code: datasets, playlists and video review.',
 };
 
 export default function RootLayout({ children }) {

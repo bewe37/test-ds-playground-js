@@ -25,21 +25,89 @@ const kolisi = {
   addedBy: 'Bryan',
   addedAt: '2m ago',
   comments: [
-    { id: 'm1', author: { name: 'Jordan M.' }, posted: '1h', time: '0:01', text: 'Second defender commits too early — that’s the gap.', reactions: [{ emoji: '😃', count: 2 }] },
+    {
+      id: 'm1',
+      author: { name: 'Jordan M.' },
+      posted: '1h',
+      time: '0:01',
+      text: 'Second defender commits too early — that’s the gap.',
+      reactions: [{ emoji: '😃', count: 2 }],
+    },
     { id: 'm2', author: { name: 'Aiden K.' }, posted: '40m', time: '0:03', text: 'Agree. Use this in Tuesday’s review.' },
   ],
 };
 
 const clips = [
-  { id: 'c1', title: 'Kick-off receipt', match, time: '0:12', period: first, duration: '0:10', thumbnail: referee.src, angles: ['Primary', 'TX'], commenters: [people.amy, people.jm] },
-  { id: 'c2', title: 'Lineout steal', match, time: '12:05', period: first, duration: '0:14', thumbnail: lineout.src, angles: ['Primary', 'TX', 'Wide', 'Tight'], commenters: [people.sk] },
-  { id: 'c3', title: 'Kolisi carry, short-side press', match, time: '39:47', period: first, duration: '0:22', thumbnail: stadium.src, angles: ['Primary'], commenters: [people.amy, people.jm, people.sk, people.rp], ...kolisi },
+  {
+    id: 'c1',
+    title: 'Kick-off receipt',
+    match,
+    time: '0:12',
+    period: first,
+    duration: '0:10',
+    thumbnail: referee.src,
+    angles: ['Primary', 'TX'],
+    commenters: [people.amy, people.jm],
+  },
+  {
+    id: 'c2',
+    title: 'Lineout steal',
+    match,
+    time: '12:05',
+    period: first,
+    duration: '0:14',
+    thumbnail: lineout.src,
+    angles: ['Primary', 'TX', 'Wide', 'Tight'],
+    commenters: [people.sk],
+  },
+  {
+    id: 'c3',
+    title: 'Kolisi carry, short-side press',
+    match,
+    time: '39:47',
+    period: first,
+    duration: '0:22',
+    thumbnail: stadium.src,
+    angles: ['Primary'],
+    commenters: [people.amy, people.jm, people.sk, people.rp],
+    ...kolisi,
+  },
   { id: 'c4', title: 'Scrum penalty', match, time: '41:25', period: second, duration: '0:09', thumbnail: scrum.src, angles: ['Primary', 'Wide', 'Tight'] },
-  { id: 'c5', title: 'Breakdown turnover', match, time: '44:09', period: second, duration: '0:12', thumbnail: breakdown.src, angles: ['Primary', 'TX'], commenters: [people.rp] },
+  {
+    id: 'c5',
+    title: 'Breakdown turnover',
+    match,
+    time: '44:09',
+    period: second,
+    duration: '0:12',
+    thumbnail: breakdown.src,
+    angles: ['Primary', 'TX'],
+    commenters: [people.rp],
+  },
   { id: 'c6', title: 'Box kick chase', match, time: '55:13', period: second, duration: '0:16', thumbnail: referee.src, angles: ['Primary', 'Wide'] },
-  { id: 'c7', title: 'Maul try', match, time: '61:47', period: second, duration: '0:31', thumbnail: maul.src, angles: ['Primary', 'TX', 'Wide', 'Tight'], commenters: [people.jm, people.sk] },
+  {
+    id: 'c7',
+    title: 'Maul try',
+    match,
+    time: '61:47',
+    period: second,
+    duration: '0:31',
+    thumbnail: maul.src,
+    angles: ['Primary', 'TX', 'Wide', 'Tight'],
+    commenters: [people.jm, people.sk],
+  },
   { id: 'c8', title: 'Yellow card review', match, time: '66:24', period: second, duration: '1:04', thumbnail: referee.src, angles: ['Primary', 'TX'] },
-  { id: 'c9', title: 'Final-minute lineout', match, time: '79:40', period: second, duration: '0:18', thumbnail: lineout.src, angles: ['Primary', 'Wide'], commenters: [people.amy] },
+  {
+    id: 'c9',
+    title: 'Final-minute lineout',
+    match,
+    time: '79:40',
+    period: second,
+    duration: '0:18',
+    thumbnail: lineout.src,
+    angles: ['Primary', 'Wide'],
+    commenters: [people.amy],
+  },
   { id: 'c10', title: 'Untitled clip', match, time: '80:02', period: second, duration: '0:10' },
 ];
 
@@ -75,7 +143,15 @@ const readyJob = {
 function startExport(clips, ids, { angles, resolution, bitrate }) {
   const files = clips
     .filter((clip) => ids.includes(clip.id))
-    .flatMap((clip) => (angles[clip.id]?.length ? angles[clip.id] : ['Primary']).map((angle) => ({ id: `${clip.id}-${angle}`, clipId: clip.id, clipTitle: clip.title, angle, status: 'queued' })));
+    .flatMap((clip) =>
+      (angles[clip.id]?.length ? angles[clip.id] : ['Primary']).map((angle) => ({
+        id: `${clip.id}-${angle}`,
+        clipId: clip.id,
+        clipTitle: clip.title,
+        angle,
+        status: 'queued',
+      })),
+    );
   const rate = bitrate === 'auto' ? 'Auto · 12 Mbps' : `${bitrate} Mbps`;
   const summary = `${resolution === '4k' ? '4K' : resolution} · ${rate}`;
   return { id: `job-${Date.now()}`, live: true, summary, files };
@@ -109,7 +185,24 @@ function useExport(initialJob) {
 // Plays, checks, reorders, moves, deletes and exports like the app would, and still reports each
 // action. Moving or deleting takes the clips out of this playlist; Undo puts them back where they
 // were. Exporting runs a pretend export, a file at a time; Download all just closes the toast (no URLs).
-function StatefulPanel({ clips: initialClips, playingId: initialPlaying, defaultSelectedIds, autoplay: initialAutoplay, exportJob: initialJob, onPlay, onReorder, onAutoplayChange, onSelectionAction, onExportCancel, onExportDismiss, onComment, onReact, onCommentAction, ...args }) {
+function StatefulPanel({
+  clips: initialClips,
+  playingId: initialPlaying,
+  defaultSelectedIds,
+  autoplay: initialAutoplay,
+  exportJob: initialJob,
+  onPlay,
+  onReorder,
+  onAutoplayChange,
+  onSelectionAction,
+  onExportCancel,
+  onExportDismiss,
+  onComment,
+  onReact,
+  onCommentAction,
+  onCaptionChange,
+  ...args
+}) {
   const [clipsInOrder, setClipsInOrder] = useState(initialClips);
   const [playingId, setPlayingId] = useState(initialPlaying);
   const [autoplay, setAutoplay] = useState(initialAutoplay);
@@ -141,6 +234,11 @@ function StatefulPanel({ clips: initialClips, playingId: initialPlaying, default
       onExportDismiss={() => {
         setExportJob(null);
         onExportDismiss();
+      }}
+      // Written in place: kept, as the app would once it's saved.
+      onCaptionChange={(clip, caption) => {
+        setClipsInOrder((all) => all.map((c) => (c.id === clip.id ? { ...c, caption: caption || undefined } : c)));
+        onCaptionChange(clip, caption);
       }}
       onComment={(clip, comment) => {
         updateComments(clip, (comments) => [...comments, { id: `m${Date.now()}`, author: args.user, posted: 'now', ...comment }]);
@@ -179,7 +277,7 @@ function StatefulPanel({ clips: initialClips, playingId: initialPlaying, default
 }
 
 const meta = {
-  title: 'Data Display/Playlist Panel',
+  title: 'Media/Playlist Panel',
   component: PlaylistPanel,
   parameters: { layout: 'fullscreen' },
   args: {
@@ -209,6 +307,7 @@ const meta = {
     onReact: fn(),
     onCommentAction: fn(),
     onEditClip: fn(),
+    onCaptionChange: fn(),
     onRenameClip: fn(),
     onExportDismiss: fn(),
     onExportDownload: fn(),
