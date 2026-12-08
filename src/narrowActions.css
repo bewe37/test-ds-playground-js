@@ -1,0 +1,19 @@
+/* On a phone (below md, as the app shell's top bar), a button with an icon in a row of page actions
+   (.icon-actions-narrow) becomes an icon button, square at the control's height, so what it sits beside
+   (a search box, a title, a card's description) keeps the line. Its words stay its name for screen
+   readers: clipped, not removed. CSS rather than a breakpoint hook, so the first paint is already right. */
+@media (max-width: 767px) {
+  .icon-actions-narrow .ant-btn:has(> .ant-btn-icon):not(.ant-btn-icon-only) {
+    width: var(--ant-control-height, 32px);
+    padding-inline: 0;
+  }
+
+  .icon-actions-narrow .ant-btn:has(> .ant-btn-icon):not(.ant-btn-icon-only) > :not(.ant-btn-icon) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

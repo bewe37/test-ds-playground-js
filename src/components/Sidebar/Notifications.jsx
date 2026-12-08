@@ -19,6 +19,7 @@ import { Avatar, Button, ConfigProvider, Tabs, theme as antdTheme } from 'antd';
  * @property {{ name: string, src?: string }} [from] The person it's from; without one it's from the app, and shows `icon`.
  * @property {import('react').ReactNode} [icon]
  * @property {{ label: string, icon?: import('react').ReactNode, onClick: () => void }} [action]
+ * @property {string} [href] Where opening it goes (the app does the going: Sidebar only reports it).
  */
 
 const tabs = [
@@ -39,7 +40,11 @@ function NotificationItem({ notification, onOpen }) {
   const { token } = antdTheme.useToken();
   const { from, unread, action } = notification;
   return (
-    <li className="sidebar-notification" data-unread={unread || undefined} style={{ gap: token.marginSM, padding: token.paddingXS, borderRadius: token.borderRadiusLG }}>
+    <li
+      className="sidebar-notification"
+      data-unread={unread || undefined}
+      style={{ gap: token.marginSM, padding: token.paddingXS, borderRadius: token.borderRadiusLG }}
+    >
       {from ? (
         <Avatar
           size={32}
@@ -149,7 +154,16 @@ export function NotificationPanel({ notifications, onOpen, onMarkAllRead, panelR
       }}
     >
       <div className="sidebar-notifications-header" style={{ padding: `${token.paddingSM}px ${token.paddingXS}px ${token.paddingXS}px ${token.padding}px` }}>
-        <h2 style={{ margin: 0, flex: 1, fontSize: token.fontSize, lineHeight: token.lineHeight, fontWeight: token.fontWeightNormal, color: token.colorTextHeading }}>
+        <h2
+          style={{
+            margin: 0,
+            flex: 1,
+            fontSize: token.fontSize,
+            lineHeight: token.lineHeight,
+            fontWeight: token.fontWeightNormal,
+            color: token.colorTextHeading,
+          }}
+        >
           Notifications
         </h2>
         <Button type="text" size="small" disabled={!anyUnread} onClick={onMarkAllRead}>

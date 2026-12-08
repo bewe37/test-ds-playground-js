@@ -21,6 +21,7 @@ import { countLabel } from './labels';
 //   exporting with its percentage, or queued).
 // - Ready: Download all, and Files, which lists the files by clip with their sizes. Download all hands
 //   the files to the browser's own downloads and the toast closes: the browser shows the progress.
+//   Where the export's kept (the Files page) is linked under the title, for later.
 // It stays mounted while it fades out, showing the job it closed with.
 
 /**
@@ -49,7 +50,7 @@ import { countLabel } from './labels';
 const megabytes = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
 const gigabytes = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
 
-function formatSize(bytes) {
+export function formatSize(bytes) {
   return bytes >= 1e9 ? `${gigabytes.format(bytes / 1e9)} GB` : `${megabytes.format(bytes / 1e6)} MB`;
 }
 
@@ -76,7 +77,7 @@ function byClip(files) {
 // Hands downloads to the browser, as a link with `download` would: the archive if there is one,
 // otherwise each file. (`download` names the file for same-origin and blob: URLs; a file elsewhere
 // needs the server's Content-Disposition.)
-function saveWithBrowser(job, files) {
+export function saveWithBrowser(job, files) {
   const sources = job.url ? [job] : files.filter((file) => file.url);
   for (const { url, fileName } of sources) {
     const link = document.createElement('a');
@@ -183,10 +184,13 @@ function FileList({ files }) {
  * @param {() => void} [props.onDismiss] Closes the toast: its close button, or once the files are
  *   handed to the browser.
  * @param {(files: ExportFile[]) => void} [props.onDownload] The files the browser was given.
+ * @param {string} [props.filesHref] Where the export is kept, linked once it's ready.
+ * @param {() => void} [props.onOpenFiles] The link was clicked plainly (not to open a new tab): the app
+ *   goes there itself, rather than the browser loading the page.
  * @param {(height: number) => void} props.onHeightChange The toast's height, 0 once it's gone, so the
  *   selection bar and the list's end can clear it.
  */
-export function ExportToast({ job, selecting, onCancel, onDismiss, onDownload, onHeightChange }) {
+export function ExportToast({ job, selecting, onCancel, onDismiss, onDownload, filesHref, onOpenFiles, onHeightChange }) {
   const { token } = antdTheme.useToken();
   const cardRef = useRef(null);
   // Whether focus is in the toast, for when the button it's on goes away.
@@ -341,9 +345,22 @@ export function ExportToast({ job, selecting, onCancel, onDismiss, onDownload, o
                   </Tip>
                 </div>
                 {/* Lines up with the title, past the 20px icon and its gap. */}
-                {meta && (
-                  <span className="playlist-ellipsis" style={{ ...secondary, paddingInlineStart: token.fontSizeXL + token.marginXS }}>
-                    {meta}
+                {(meta || filesHref) && (
+                  <span className="playlist-export-meta" style={{ ...secondary, gap: token.marginXS, paddingInlineStart: token.fontSizeXL + token.marginXS }}>
+                    <span className="playlist-ellipsis">{meta}</span>
+                    {filesHref && (
+                      <a
+                        href={filesHref}
+                        className="playlist-export-link"
+                        onClick={(e) => {
+                          if (!onOpenFiles || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                          e.preventDefault();
+                          onOpenFiles();
+                        }}
+                      >
+                        See it in Files
+                      </a>
+                    )}
                   </span>
                 )}
               </div>

@@ -1,0 +1,114 @@
+/* The Files page: an export's files, opened under its row (FilesTable). */
+
+.files-export {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Its settings, size and how long it's kept, then the actions for all its files, on one line; the
+   actions go under the text when there isn't room. */
+.files-export-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.files-export-meta {
+  flex: 1 1 240px;
+  min-width: 0;
+  color: var(--ant-color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.files-export-gone {
+  margin: 0;
+  color: var(--ant-color-text-secondary);
+}
+
+/* Sizes and percentages in tabular figures, so a file counting up holds still. */
+.files-number {
+  font-variant-numeric: tabular-nums;
+}
+
+.files-progress {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.files-quiet {
+  color: var(--ant-color-text-secondary);
+}
+
+.files-failed {
+  color: var(--ant-color-error);
+}
+
+.files-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The files, as a card of their own on the opened row: the page's surface, the border its buttons have and 8px corners, so they
+   stand apart from the row's tint behind them. */
+.files-export-table .ant-table {
+  overflow: hidden;
+  border: 1px solid var(--ant-color-border);
+  border-radius: var(--ant-border-radius-lg);
+  background: var(--ant-color-bg-container);
+}
+
+.files-export-table .ant-table-thead > tr > th {
+  background: var(--ant-color-fill-alter);
+}
+
+/* Its cells 16px in from the card's edge, as the card is from the row's: names clear of the border. */
+.files-export-table.ant-table-wrapper .ant-table.ant-table-small .ant-table-thead > tr > th,
+.files-export-table.ant-table-wrapper .ant-table.ant-table-small .ant-table-tbody > tr > td {
+  padding-inline: 16px;
+}
+
+.files-export-table .ant-table-tbody > tr:last-child > td {
+  border-bottom: 0;
+}
+
+/* A clip's name, and the pencil to rename it, shown when the row's hovered or something in it has focus.
+   The pencil's 24px sits in the row's 22px line without making the row taller. */
+.files-clip-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.files-clip-name .files-clip-edit {
+  flex-shrink: 0;
+  margin-block: -1px;
+  color: var(--ant-color-text-tertiary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .files-export-table .ant-table-row:not(:hover):not(:focus-within) .files-clip-edit {
+    opacity: 0;
+  }
+}
+
+/* Renaming: the box in the name's place, its text where the name's was (8px in: its 1px border and 7px
+   padding), 24px tall in the 22px line so the row stays as it was. */
+.files-export-table .files-clip-input {
+  display: block;
+  width: calc(100% + 8px);
+  max-width: 480px;
+  height: 24px;
+  margin-block: -1px;
+  margin-inline-start: -8px;
+  /* The name's own size, not the small table's 12px. */
+  font-size: inherit;
+  line-height: 22px;
+}

@@ -17,19 +17,8 @@
   border-bottom-width: 1px;
 }
 
-/* Menus space their items marginXXS (4px) apart, as Figma's Dropdown Menu and Select Menu do.
-   A divider gets the same gap either side and no margin of its own, so it doesn't double up.
-   Only the lists: a submenu's flyout carries .ant-dropdown-menu too, and antd hides it with
-   display: none, which a display here would override (the flyout stayed on screen once closed). */
-.ant-dropdown-menu:not(.ant-dropdown-menu-submenu) {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ant-margin-xxs, 4px);
-}
-
-.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item-divider {
-  margin-block: 0;
-}
+/* Menus' items sit back to back (no gap between them, tighter than Figma's 4px), with antd's own
+   marginXXS (4px) either side of a divider. */
 
 /* At 125/150/175% display scaling a 1px divider is 1.25–1.75 screen pixels. Chrome paints it 1 or 2
    pixels thick depending on where it lands, so two dividers in one menu look like different greys.

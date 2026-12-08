@@ -4,3 +4,62 @@ body {
   height: 100%;
   margin: 0;
 }
+
+/* On phones, an app rather than a document. */
+html {
+  /* Crisper text on macOS (no effect elsewhere). */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* No gray flash over whatever's tapped: controls give their own pressed state. */
+  -webkit-tap-highlight-color: transparent;
+  /* No font inflation when the phone turns sideways. */
+  -webkit-text-size-adjust: 100%;
+  /* Only the page's own panes scroll, so pulling past the top isn't a page refresh, or a bounce of the
+     whole app, shell and all. */
+  overscroll-behavior: none;
+}
+
+/* Taps fire at once: nothing here double-tap zooms (pinch still does). */
+button,
+a,
+[role='button'],
+[role='tab'],
+[role='menuitem'] {
+  touch-action: manipulation;
+}
+
+/* A long press on a control doesn't select its words or pop up the link callout. Content stays
+   selectable. */
+button,
+[role='button'],
+[role='tab'],
+.ant-segmented-item,
+.ant-menu-item,
+.ant-dropdown-menu-item {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* iPhones and iPads zoom into a field whose text is under 16px, and don't zoom back out: there, fields
+   are 16px. Only there: -webkit-touch-callout is iOS Safari's alone, so Android and desktop keep the
+   theme's 14px (they don't zoom). */
+@supports (-webkit-touch-callout: none) {
+  input,
+  textarea,
+  select,
+  .ant-select-selection-search-input,
+  .ant-select-content,
+  .ant-select-selection-item,
+  .ant-select-selection-placeholder,
+  .ant-select-placeholder,
+  .ant-input-number-input,
+  .ant-picker-input > input {
+    font-size: 16px !important;
+  }
+
+  /* A multiple Select's picks are chips, not the value: they keep their size. */
+  .ant-select-multiple .ant-select-selection-item {
+    font-size: var(--ant-font-size, 14px) !important;
+  }
+}

@@ -1,7 +1,7 @@
 import { MatchesPage } from '../app/(code)/matches/MatchesPage';
 
-// Code: Matches, in the same shell as Datasets and Playlists. Search by name, team or round, narrow
-// to a date range, or filter the Teams and Round columns; a row opens the match.
+// Code: Matches, in the same shell as Datasets and Playlists. Search by name or team, filter Teams
+// from its header and Date to a range from its, or sort by Round; a row opens the match.
 
 const meta = {
   title: 'Code/Matches',

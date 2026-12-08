@@ -1,0 +1,21 @@
+/* The sheet sits on the screen's bottom edge, so its last row clears the home indicator. */
+.action-sheet .ant-drawer-body {
+  padding-bottom: calc(var(--ant-padding-xs, 8px) + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* A divider runs edge to edge of the rows (their 4px margin), not past them. */
+.action-sheet .ant-menu-item-divider {
+  margin-inline: 4px !important;
+}
+
+/* A long list (every tag type) scrolls inside the sheet, which stops short of the top of the screen. */
+.action-sheet .ant-drawer-content-wrapper {
+  max-height: 85dvh;
+}
+
+/* Its rows are controls: a long press doesn't select their words. */
+.action-sheet .ant-menu-item {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}

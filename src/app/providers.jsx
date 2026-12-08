@@ -66,6 +66,14 @@ export function useNotifications() {
   return useContext(NotificationsContext);
 }
 
+// The dataset being worked in, picked from the sidebar's footer menu and kept from page to page.
+const DatasetContext = createContext({ dataset: 'default', setDataset: () => {} });
+
+/** @returns {{ dataset: string, setDataset: (key: string) => void }} The current dataset's key. */
+export function useDataset() {
+  return useContext(DatasetContext);
+}
+
 /** @returns {{ mode: 'light' | 'dark', setMode: (mode: 'light' | 'dark') => void }} */
 export function useMode() {
   return useContext(ModeContext);
@@ -81,18 +89,30 @@ function Canvas({ mode, children }) {
     document.documentElement.style.setProperty('--app-selection-color', mode === 'dark' ? '#000000' : '#ffffff');
     document.body.style.backgroundColor = token.colorBgContainer;
     document.body.style.color = token.colorText;
-  }, [mode, token.colorBgContainer, token.colorText]);
+    // The phone's status bar in the colour at the top of the page (the shell's), light or dark as the
+    // app is, not as the phone is: the mode is the app's own.
+    const bar = themes[mode]?.components?.Layout?.bodyBg ?? token.colorBgLayout;
+    let meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'theme-color';
+      document.head.append(meta);
+    }
+    meta.content = bar;
+  }, [mode, token.colorBgContainer, token.colorBgLayout, token.colorText]);
   return children;
 }
 
 /**
  * The app's own state, shared by its pages: the colour mode (passed in, from whatever holds it), the
- * sidebar's collapsed state, and the notifications. No theme of its own, so Storybook can wrap its
- * Code stories in it under Storybook's theme.
+ * sidebar's collapsed state, the notifications and the current dataset. No theme of its own, so
+ * Storybook can wrap its Code stories in it under Storybook's theme.
  * @param {{ mode: 'light' | 'dark', setMode: (mode: 'light' | 'dark') => void, children: import('react').ReactNode }} props
  */
 export function AppState({ mode, setMode, children }) {
   const [collapsed, setCollapsed] = useState(false);
+  const [dataset, setDataset] = useState('default');
+  const datasetValue = useMemo(() => ({ dataset, setDataset }), [dataset]);
   const [notifications, setNotifications] = useState(sampleNotifications);
   const notificationsValue = useMemo(
     () => ({
@@ -105,7 +125,9 @@ export function AppState({ mode, setMode, children }) {
   return (
     <ModeContext.Provider value={{ mode, setMode }}>
       <SidebarContext.Provider value={{ collapsed, setCollapsed }}>
-        <NotificationsContext.Provider value={notificationsValue}>{children}</NotificationsContext.Provider>
+        <NotificationsContext.Provider value={notificationsValue}>
+          <DatasetContext.Provider value={datasetValue}>{children}</DatasetContext.Provider>
+        </NotificationsContext.Provider>
       </SidebarContext.Provider>
     </ModeContext.Provider>
   );

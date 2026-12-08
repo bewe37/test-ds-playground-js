@@ -25,6 +25,14 @@ import './Timeline.css';
  * @property {string} [label] Older apps' "3 · Kolisi carry", used when there's no title.
  */
 
+/**
+ * @typedef {object} TimelineMark A moment on the track, drawn as a thin tick: where it is matters, not how long.
+ * @property {string} id
+ * @property {number} time In seconds.
+ * @property {string} label What it is, shown on hover ("Tackle").
+ * @property {boolean} [live] Still being made (an event waiting for its tag): in the new clip's green.
+ */
+
 // What a clip's called on the timeline, and its playlist number for the tooltip ("#3 · ").
 const nameOf = (clip) => clip.title ?? clip.label ?? '';
 const numberOf = (clip) => (clip.index != null ? `#${clip.index} · ` : '');
@@ -173,6 +181,7 @@ function Overview({ duration, start, span, currentTime, clips, draft, shown, onP
  * @param {[number, number]} [props.startRange] Where the window can start, first and last: an edge-scroll stops there.
  * @param {PlayerClip[]} props.clips
  * @param {PlayerAnnotation[]} props.annotations
+ * @param {TimelineMark[]} [props.marks] Ticks on the track; pressing one seeks to it.
  * @param {{ start: number, end: number, label: string } | null} [props.marking] A clip being marked as it plays: from its start to
  *   the playhead, growing.
  * @param {{ start: number, end: number, key: number } | null} [props.made] The clip just made, lit for a moment where it landed.
@@ -212,6 +221,7 @@ export function Timeline({
   minTick = TICK,
   clips,
   annotations,
+  marks = [],
   marking = null,
   made = null,
   draft,
@@ -643,6 +653,22 @@ export function Timeline({
         {Array.from({ length: laneCount - 1 }, (_, i) => (
           <span key={i} className="player-lane-line" style={{ top: 4 + (i + 1) * (LANE + LANE_GAP) - (LANE_GAP + 1) / 2 }} aria-hidden />
         ))}
+        {marks
+          .filter((mark) => inView(mark.time))
+          .map((mark) => (
+            <Tip key={mark.id} title={`${mark.label} · ${formatTime(mark.time - origin)}`}>
+              <button
+                type="button"
+                className="player-mark"
+                data-live={mark.live || undefined}
+                style={{ left: width ? Math.round(px(mark.time)) : x(mark.time) }}
+                aria-label={`${mark.label} at ${formatTime(mark.time - origin)}`}
+                // Its own press, not the start of a scrub: it seeks to its moment.
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={() => onSeek(mark.time)}
+              />
+            </Tip>
+          ))}
         {stacks
           .filter((stack) => stack.end >= start && stack.start <= end)
           .map((stack) => {

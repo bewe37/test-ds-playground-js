@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeftOutlined, DeleteOutlined, DownloadOutlined, EditOutlined, SearchOutlined, ShareAltOutlined } from '@ant-design/icons';
-import { Button, Empty, Input, Select, theme as antdTheme } from 'antd';
+import { Button, Input, Select, theme as antdTheme } from 'antd';
+import { EmptyState } from '../EmptyState';
 import { Tip } from '../Tip';
 import { typography } from '../../theme';
 import { usePlaylistTokens } from '../playlistTokens';
@@ -67,6 +68,9 @@ import './PlaylistPanel.css';
  *   shown docked at the bottom of the panel. The app makes it after an export (from the selection
  *   bar or the header's Export) and updates it as files finish.
  * @property {() => void} [onExportCancel]
+ * @property {string} [exportHref] Where the export is kept (the Files page): the ready toast links to it.
+ * @property {() => void} [onExportOpen] Its link was followed (a plain click): the app goes there itself,
+ *   without reloading the page.
  * @property {(files: import('./ExportToast').ExportFile[]) => void} [onExportDownload] Download all was
  *   pressed: the toast has handed the files (the job's url, or each file's) to the browser's own
  *   downloads, and closes (onExportDismiss).
@@ -218,6 +222,8 @@ export function PlaylistPanel({
   exportBitrates = defaultExportBitrates,
   doneDuration = 6000,
   exportJob = null,
+  exportHref,
+  onExportOpen,
   onExportCancel,
   onExportDismiss,
   onExportDownload,
@@ -779,14 +785,22 @@ export function PlaylistPanel({
                 />
               ))}
             </ol>
+          ) : clips.length ? (
+            // A search that finds none: just that, and the way back.
+            <div className="playlist-empty playlist-no-match" style={{ color: token.colorTextSecondary }}>
+              <p>No clips match “{query.trim()}”</p>
+              <Button onClick={() => setQuery('')}>Clear search</Button>
+            </div>
           ) : (
-            <Empty
-              className="playlist-empty"
-              image={Empty.PRESENTED_IMAGE_SIMPLE}
-              description={clips.length ? `No clips match “${query.trim()}”` : 'No clips in this playlist yet'}
-            >
-              {clips.length > 0 && <Button onClick={() => setQuery('')}>Clear search</Button>}
-            </Empty>
+            // None yet: the playlist's card tray, its grooves bare, a dashed card where the first clip goes.
+            <div className="playlist-empty">
+              <EmptyState
+                figure="slots"
+                plate={pl.panelBg}
+                title="No clips yet"
+                description="Clip moments from the match: press Clip under the video, then mark where each one starts and ends."
+              />
+            </div>
           )}
         </div>
       </div>
@@ -797,6 +811,8 @@ export function PlaylistPanel({
         onCancel={() => closeExport(onExportCancel)}
         onDismiss={() => closeExport(onExportDismiss)}
         onDownload={onExportDownload}
+        filesHref={exportHref}
+        onOpenFiles={onExportOpen}
         onHeightChange={setExportHeight}
       />
 

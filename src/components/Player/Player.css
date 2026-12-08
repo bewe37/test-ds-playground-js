@@ -111,7 +111,6 @@
   margin-inline: 6px;
 }
 
-
 /* The Save clip card: 16px above the bar, in its middle, wherever the new clip is. */
 /* Centred by its margins, not translate(-50%): a transform can land it on half a pixel, which blurs
    its text and icons. */
@@ -199,8 +198,10 @@
   transition: opacity 150ms ease;
 }
 
-.player-annotation-view-shape:hover .player-annotation-view-halo {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .player-annotation-view-shape:hover .player-annotation-view-halo {
+    opacity: 1;
+  }
 }
 
 .player-annotation-svg {

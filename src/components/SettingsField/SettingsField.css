@@ -1,0 +1,59 @@
+/* A setting in a form (SettingsField): its name line, 8px above the control, then a note or error 4px
+   under it. The spacing comes from tokens, inline. */
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The name, its ⓘ (marginXXS after it) and "(Optional)" (another marginXXS after that), on one line. */
+.settings-field-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+/* The ⓘ: secondary, a step smaller than the name, centred on it; the text colour while it's hovered or
+   focused, as its tip opens. */
+.settings-field-help {
+  display: inline-flex;
+  align-self: center;
+  border-radius: 50%;
+  color: var(--ant-color-text-secondary);
+  cursor: help;
+  outline: none;
+  transition: color 120ms ease;
+}
+
+.settings-field-help:focus-visible {
+  color: var(--ant-color-text);
+  box-shadow: 0 0 0 2px var(--ant-color-primary-border);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .settings-field-help:hover {
+    color: var(--ant-color-text);
+  }
+}
+
+/* A control and what goes with it (a preview), stacked. */
+.settings-field-control {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.settings-field-text {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+/* The help's words, for the control's aria-describedby: read, not shown. */
+.settings-field-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

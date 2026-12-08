@@ -1,2 +1,2 @@
-export { AppShell } from './AppShell';
+export { AppShell, PageHeader } from './AppShell';
 export { PageToolbar } from './PageToolbar';

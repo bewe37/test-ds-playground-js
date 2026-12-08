@@ -1,0 +1,1756 @@
+/* The coding page (Paper: Coding page · Widgets): a bar across the top, the page's grid of blocks, and
+   the timeline along the bottom, the room's own height; nothing scrolls but a block's own content.
+   Colours and type from the theme's CSS variables. */
+
+.coding {
+  --coding-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --coding-gap: 12px; /* Around the page's blocks and between them; GAP in codingTemplate.js, which the grid's sums use. */
+  /* Inside a block: its content's inset from its edges, all round, as the gap between blocks; and its
+     corners (8px, as the app's cards). */
+  --coding-inset: 12px;
+  --coding-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  /* Set by the page: a lighter grey in light mode (CodingPage). */
+  background: var(--coding-page-bg, var(--ant-color-bg-layout));
+  color: var(--ant-color-text);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.coding-strong {
+  font-weight: 500;
+  color: var(--ant-color-text);
+}
+
+.coding-quiet {
+  color: var(--ant-color-text-secondary);
+}
+
+.coding-small {
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.coding-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.coding-ellipsis {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coding-note {
+  margin: 0;
+  /* No word left on its own on a note's last line. */
+  text-wrap: pretty;
+}
+
+/* The bar: Back, the match, the pages, the states, Edit and + Block. On the page's own background, no
+   rule under it: the blocks start just below. */
+.coding-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  /* Centred on the sidebar's logo row (sidebarTopLine), so the shell reads as one line across the top. */
+  height: calc(var(--coding-top-line) * 2);
+  padding: 0 var(--coding-gap);
+  flex-shrink: 0;
+}
+
+.coding-title {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  color: var(--ant-color-text-heading);
+  white-space: nowrap;
+  /* The bar's first to give way when it's short of room. */
+  min-width: 80px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Quiet, but still readable (Home / Away): the secondary text colour, not the quaternary at 2.4:1. */
+.coding-faint {
+  color: var(--ant-color-text-secondary);
+}
+
+/* The states, Edit and + Block, at the bar's end. */
+.coding-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* The states in the bar (the period), and the pencil that edits them. Roomy, they're segments in one
+   grey track (the Segmented's own), and the pencil opens out of its end in edit mode. */
+.coding-states {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.coding-states[data-joined] {
+  gap: 0;
+  border-radius: var(--ant-border-radius);
+  background: var(--ant-segmented-track-bg, var(--ant-color-fill-quaternary));
+}
+
+.coding-states[data-joined] > .ant-segmented {
+  background: transparent;
+}
+
+/* Closed, the pencil's column is 0 wide; edit mode opens it to the pencil's width, the segments easing
+   aside, and the pencil itself comes in from small, faint and blurred. */
+.coding-states-edit {
+  display: grid;
+  grid-template-columns: 0fr;
+  transition: grid-template-columns 220ms var(--coding-ease-out);
+}
+
+.coding-states[data-editable] .coding-states-edit {
+  grid-template-columns: 1fr;
+}
+
+.coding-states-edit-inner {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* As tall as a segment (28px), 2px in from the track's end as the segments are. */
+.coding-states .ant-btn.coding-states-pencil {
+  width: 28px;
+  height: 28px;
+  margin-inline: 2px;
+  opacity: 0;
+  filter: blur(4px);
+  transform: scale(0.25);
+  transition:
+    opacity 180ms var(--coding-ease-out),
+    filter 180ms var(--coding-ease-out),
+    transform 180ms var(--coding-ease-out),
+    background-color 120ms ease;
+}
+
+.coding-states[data-editable] .ant-btn.coding-states-pencil {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+  /* In after the track has made some room for it. */
+  transition-delay: 60ms, 60ms, 60ms, 0ms;
+}
+
+/* Not joined (selects), the pencil keeps its usual gap. */
+.coding-states:not([data-joined]) .coding-states-edit {
+  margin-inline-start: -8px;
+}
+
+.coding-states:not([data-joined])[data-editable] .coding-states-edit {
+  margin-inline-start: 0;
+}
+
+/* Edit and Done, one width, so the bar holds still as they swap; the new icon comes in as the pencil does. */
+.coding-mode {
+  min-width: 84px;
+}
+
+.coding-mode .anticon {
+  transition:
+    opacity 180ms var(--coding-ease-out),
+    filter 180ms var(--coding-ease-out),
+    transform 180ms var(--coding-ease-out);
+
+  @starting-style {
+    opacity: 0;
+    filter: blur(4px);
+    transform: scale(0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coding-states-edit,
+  .coding-states .ant-btn.coding-states-pencil {
+    transition-property: opacity;
+  }
+
+  .coding-states .ant-btn.coding-states-pencil,
+  .coding-mode .anticon {
+    filter: none;
+    transform: none;
+  }
+}
+
+.coding-states-editor {
+  width: 320px;
+}
+
+.coding-state-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.coding-state-edit-head {
+  display: flex;
+  gap: 4px;
+}
+
+.coding-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--ant-color-split);
+}
+
+/* The pages, as tabs: the open one in full colour, with its menu's chevron. */
+.coding-pages {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.coding-page {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--ant-border-radius-sm);
+  background: none;
+  color: var(--ant-color-text-secondary);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.coding-page[aria-selected='true'] {
+  background: var(--ant-color-fill-tertiary);
+  color: var(--ant-color-text);
+  font-weight: 500;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .coding-page:hover {
+    background: var(--ant-color-fill-quaternary);
+    color: var(--ant-color-text);
+  }
+
+  .coding-page[aria-selected='true']:hover {
+    background: var(--ant-color-fill-secondary);
+  }
+}
+
+.coding-page:focus-visible {
+  outline: 2px solid var(--ant-color-primary-border);
+  outline-offset: 1px;
+}
+
+.coding-page-chevron {
+  font-size: 10px;
+  color: var(--ant-color-text-tertiary);
+}
+
+.coding-page-rename {
+  width: 140px;
+}
+
+/* The page: a grid of 12 columns and 12 rows sharing its width and height, so it never scrolls; blocks
+   are placed on it, a gap between them both ways. */
+.coding-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: repeat(12, minmax(0, 1fr));
+  /* Never a 13th row: one would take its content's height and squash the 12. */
+  grid-auto-rows: 0;
+  gap: var(--coding-gap);
+  flex: 1;
+  min-height: 0;
+  /* Close under the bar, whose buttons already sit in its middle. */
+  padding: 0 var(--coding-gap) var(--coding-gap);
+  overflow: hidden;
+}
+
+/* Where the block in hand would go: the free place it'd snap to, or (over another block) the place it'd swap into. */
+.coding-ghost {
+  position: relative;
+  z-index: 2;
+  border: 1.5px dashed var(--ant-color-text-tertiary);
+  border-radius: var(--coding-radius);
+  background: var(--ant-color-fill-quaternary);
+  pointer-events: none;
+}
+
+/* Where it would overlap another block: red, over whatever's there, with "No room". */
+.coding-ghost[data-blocked] {
+  border-color: var(--ant-color-error);
+  background: color-mix(in srgb, var(--ant-color-error) 10%, transparent);
+}
+
+.coding-empty {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.coding-empty p {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.coding-empty .ant-btn {
+  margin-top: 12px;
+}
+
+/* A block: a card with a slim header (its name, a chevron for its settings), then what it shows. */
+.coding-widget {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  /* A faint edge: the theme's divider colour at 60%, a hairline in light and dark alike. The states that
+     draw one (waiting, moved, resized) take it over. */
+  border: 1px solid color-mix(in srgb, var(--ant-color-split) 60%, transparent);
+  border-radius: var(--coding-radius);
+  background: var(--ant-color-bg-container);
+  /* Not clipped itself, so its corner handles can reach past its rounded corners; its body clips instead. */
+  transition:
+    border-color 120ms ease,
+    opacity 150ms ease;
+}
+
+/* Waiting on this block (a tag, a location): lit, as the event it's for. */
+.coding-widget[data-live] {
+  border-color: var(--coding-live);
+}
+
+/* The block in hand: it stays where it is, dimmed, its corners showing, until it's let go somewhere. */
+.coding-widget[data-lifted] {
+  border-style: dashed;
+  border-color: var(--ant-color-text-tertiary);
+}
+
+.coding-widget[data-lifted] > :not(.coding-corner) {
+  opacity: 0.4;
+}
+
+/* The block it'd swap with: a blue dashed edge, its corners, and "Swap". */
+.coding-widget[data-swapping] {
+  /* An outline, not a thicker border, so nothing inside it moves. */
+  border-color: transparent;
+  outline: 2px dashed var(--coding-swap);
+  outline-offset: -1px;
+}
+
+.coding-widget[data-swapping] .coding-corner {
+  opacity: 1;
+}
+
+.coding-widget[data-swapping] .coding-corner::before {
+  border-color: var(--coding-swap);
+}
+
+/* While a block's moved, the hand stays closed wherever it goes. */
+:root[data-grid-drag='move'],
+:root[data-grid-drag='move'] * {
+  cursor: grabbing !important;
+}
+
+/* Being resized: a dashed edge, its corners drawn on it, and its size (columns × rows) in the middle. */
+.coding-widget[data-resizing] {
+  border-style: dashed;
+  border-color: var(--ant-color-text-tertiary);
+}
+
+.coding-widget[data-resizing] > :not(.coding-corner, .coding-pill) {
+  opacity: 0.45;
+}
+
+/* A label in the middle of a block (or of where one would go): its size, "Swap", "No room". */
+.coding-pill {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 85%);
+  /* A faint light ring, so it reads on a dark picture as well as a light block. */
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 16%);
+  color: #fff;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* Its corners, in edit mode only: an arc on each, following the block's own rounded corner, faint until
+   the block's hovered, and held while resizing. Each resizes it from there. */
+/* Each 24px, centred over the block's corner, so it's as easy to take hold of outside the curve as inside. */
+.coding-corner {
+  position: absolute;
+  z-index: 2;
+  width: 24px;
+  height: 24px;
+  touch-action: none;
+  opacity: 0.5;
+  transition: opacity 120ms ease;
+}
+
+.coding-corner::before {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 0 solid var(--ant-color-text-secondary);
+}
+
+.coding-corner[data-corner='nw'] {
+  top: -7px;
+  left: -7px;
+  cursor: nwse-resize;
+}
+
+.coding-corner[data-corner='ne'] {
+  top: -7px;
+  right: -7px;
+  cursor: nesw-resize;
+}
+
+.coding-corner[data-corner='sw'] {
+  bottom: -7px;
+  left: -7px;
+  cursor: nesw-resize;
+}
+
+.coding-corner[data-corner='se'] {
+  right: -7px;
+  bottom: -7px;
+  cursor: nwse-resize;
+}
+
+.coding-corner[data-corner='nw']::before {
+  top: 6px;
+  left: 6px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+  border-top-left-radius: var(--coding-radius);
+}
+
+.coding-corner[data-corner='ne']::before {
+  top: 6px;
+  right: 6px;
+  border-top-width: 2px;
+  border-right-width: 2px;
+  border-top-right-radius: var(--coding-radius);
+}
+
+.coding-corner[data-corner='sw']::before {
+  bottom: 6px;
+  left: 6px;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+  border-bottom-left-radius: var(--coding-radius);
+}
+
+.coding-corner[data-corner='se']::before {
+  right: 6px;
+  bottom: 6px;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+  border-bottom-right-radius: var(--coding-radius);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .coding-widget:hover .coding-corner {
+    opacity: 1;
+  }
+
+  .coding-corner:hover::before {
+    border-color: var(--ant-color-text);
+  }
+}
+
+.coding-widget:is([data-resizing], [data-lifted]) .coding-corner {
+  opacity: 1;
+}
+
+/* The grip at the header's end, in edit mode: the sign that the header moves the block. */
+/* Top centre of the header, across it like a sheet's handle, so it takes nobody's place in the row: the
+   name and the search stay where they are in either mode. */
+.coding-widget-grip {
+  position: absolute;
+  top: 1px;
+  left: 50%;
+  color: var(--ant-color-text-quaternary);
+  font-size: 14px;
+  transform: translateX(-50%) rotate(90deg);
+  pointer-events: none;
+}
+
+/* The header: a 24px row (the name, the search) with 8px above and below, so the name sits evenly
+   between the block's top edge and its content; the text's own leading already adds to the space above
+   it. Its title 8px less in than the content, its own 8px padding putting its icon in line with it. */
+.coding-widget-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 8px var(--coding-inset) 8px calc(var(--coding-inset) - 8px);
+  flex-shrink: 0;
+}
+
+/* Edit mode: the header is the block's handle, a faint fill across it, and the content waits, dimmed. */
+.coding-widget[data-arranging] .coding-widget-head {
+  border-radius: calc(var(--coding-radius) - 1px) calc(var(--coding-radius) - 1px) 0 0;
+  background: var(--ant-color-fill-quaternary);
+  cursor: grab;
+  touch-action: none;
+}
+
+.coding-widget[data-arranging] .coding-widget-body {
+  opacity: 0.55;
+}
+
+.coding-widget[data-lifted] .coding-widget-head {
+  cursor: grabbing;
+}
+
+.coding-widget-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  min-width: 0;
+  max-width: 60%;
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--ant-border-radius-sm);
+  background: none;
+  color: var(--ant-color-text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    transform 120ms var(--coding-ease-out);
+}
+
+/* Coding, it's only a name: no button look, no hover. */
+.coding-widget-title[data-static] {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+  cursor: inherit;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .coding-widget-title:not([data-static]):hover {
+    background: var(--ant-color-fill-tertiary);
+  }
+}
+
+.coding-widget-title:not([data-static]):active {
+  transform: scale(0.96);
+}
+
+.coding-widget-title[aria-expanded='true'] {
+  background: var(--ant-color-fill-tertiary);
+}
+
+.coding-widget-title:focus-visible {
+  outline: 2px solid var(--ant-color-primary-border);
+  outline-offset: -1px;
+}
+
+.coding-widget-icon {
+  display: inline-flex;
+  color: var(--ant-color-text-secondary);
+}
+
+.coding-widget-chevron {
+  font-size: 10px;
+  color: var(--ant-color-text-tertiary);
+  transition: transform 200ms var(--coding-ease-out);
+}
+
+.coding-widget-title[aria-expanded='true'] .coding-widget-chevron {
+  transform: rotate(180deg);
+}
+
+.coding-widget-fill {
+  flex: 1;
+  align-self: stretch;
+}
+
+.coding-widget-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  /* Inside the block's border, its bottom corners rounded to match (concentric: the radius less the border). */
+  border-radius: 0 0 calc(var(--coding-radius) - 1px) calc(var(--coding-radius) - 1px);
+  overflow: auto;
+}
+
+/* The blocks' scrollbars (their bodies, a matrix, the keys in their settings): the app shell's slim one, a
+   4px rounded thumb in an 8px gutter, no track and no arrows, kept 8px off the block's rounded corners.
+   (scrollbar-width would switch these off in Chrome, so it's only for browsers without them.) */
+.coding-widget-body::-webkit-scrollbar,
+.coding-matrix-scroll::-webkit-scrollbar,
+.coding-keys::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.coding-widget-body::-webkit-scrollbar-track,
+.coding-matrix-scroll::-webkit-scrollbar-track,
+.coding-keys::-webkit-scrollbar-track {
+  margin-block: 8px;
+  background: transparent;
+}
+
+.coding-widget-body::-webkit-scrollbar-corner,
+.coding-matrix-scroll::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.coding-widget-body::-webkit-scrollbar-button,
+.coding-matrix-scroll::-webkit-scrollbar-button,
+.coding-keys::-webkit-scrollbar-button {
+  display: none;
+}
+
+.coding-widget-body::-webkit-scrollbar-thumb,
+.coding-matrix-scroll::-webkit-scrollbar-thumb,
+.coding-keys::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: var(--coding-scroll-thumb) padding-box;
+}
+
+.coding-widget-body::-webkit-scrollbar-thumb:hover,
+.coding-matrix-scroll::-webkit-scrollbar-thumb:hover,
+.coding-keys::-webkit-scrollbar-thumb:hover {
+  background-color: var(--coding-scroll-thumb-hover);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .coding-widget-body,
+  .coding-matrix-scroll,
+  .coding-keys {
+    scrollbar-width: thin;
+    scrollbar-color: var(--coding-scroll-thumb) transparent;
+  }
+}
+
+/* The lists scroll: room for their scrollbar is kept whether it shows or not, so their columns don't
+   jump narrower the moment one more row arrives. Their own right padding gives way to it. */
+.coding-widget:is([data-kind='events'], [data-kind='tags']) .coding-widget-body,
+.coding-matrix-scroll {
+  scrollbar-gutter: stable;
+}
+
+.coding-widget[data-kind='tags'] .coding-pad-body,
+.coding-widget[data-kind='matrix'] .coding-matrix-scroll {
+  padding-right: 8px;
+}
+
+/* The settings popover: what the block shows, then Remove. */
+.coding-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 300px;
+  padding: 16px 16px 8px;
+}
+
+.coding-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.coding-field > label,
+.coding-field > span:first-child {
+  font-weight: 500;
+}
+
+.coding-pick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 12px;
+}
+
+.coding-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.coding-switch-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.coding-settings-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  margin-inline: -8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ant-color-split);
+}
+
+/* + Block's menu: each kind with what it does. */
+.coding-add-menu .ant-dropdown-menu-item {
+  align-items: flex-start !important;
+  padding-block: 8px !important;
+}
+
+.coding-add-menu .ant-dropdown-menu-item-icon {
+  margin-top: 4px;
+}
+
+.coding-add-item {
+  display: flex;
+  flex-direction: column;
+  max-width: 300px;
+  white-space: normal;
+}
+
+/* As tall as its block allows; in a block as tall as its content, at the match's proportions (16:9). */
+.coding-video {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #000;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.coding-video-host,
+.coding-mirror {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.coding-video-host video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* A tight angle: closer in on the same picture (the drawn frames match it). */
+.coding-video[data-angle='tight'] .coding-video-host video {
+  transform: scale(1.8);
+}
+
+.coding-video-chip {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 55%);
+  color: rgb(255 255 255 / 88%);
+  font-size: 12px;
+  line-height: 20px;
+  pointer-events: none;
+}
+
+.coding-park {
+  display: none;
+}
+
+/* The pad's blocks: Segments, Codes, Tags, Location. */
+.coding-pad-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 var(--coding-inset) var(--coding-inset);
+}
+
+/* The field's room: measured, so the field can keep its proportions in a wide, short block too. */
+.coding-field-body {
+  flex: 1;
+  min-height: 0;
+  justify-content: center;
+  container-type: size;
+}
+
+/* Green as text: the darker, readable green on light (--coding-live-text, set by the page). */
+.coding-live-text {
+  color: var(--coding-live-text, var(--coding-live));
+}
+
+/* Codes, and their outcomes: each button as wide as its name (never cut short), at least 120px so the
+   short ones line up, wrapping from the left. */
+.coding-codes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.coding-codes > .coding-code {
+  flex: 0 0 auto;
+  min-width: 120px;
+  max-width: 100%;
+}
+
+.coding-tags {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: 6px;
+}
+
+/* Under the codes, how the event picked turned out: a hairline, the row's name, then its outcomes on the
+   codes' grid. The block body's gap above the line, the same again under it. */
+.coding-outcome {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ant-color-split);
+}
+
+.coding-outcome-name {
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+/* Nothing to pick: a line as tall as the buttons it stands in for. */
+/* Before there are outcomes to pick: the note, 4px under "Outcome" as the buttons would be, in the
+   buttons' room (36px), so nothing below moves when they come. */
+.coding-outcome-empty {
+  display: flex;
+  align-items: flex-start;
+  min-height: 36px;
+}
+
+/* A code: pressed often, so it answers at once (colour only) and presses in a little. */
+.coding-code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 36px;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--ant-color-border);
+  border-radius: var(--ant-border-radius);
+  background: none;
+  color: var(--ant-color-text);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    transform 100ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .coding-code:hover {
+    background: var(--ant-color-fill-quaternary);
+  }
+
+  .coding-tag:hover {
+    background: var(--ant-color-fill-secondary);
+  }
+}
+
+.coding-code:active,
+.coding-tag:active {
+  transform: scale(0.96);
+}
+
+/* The event picked: its code, and the outcome it has, in the theme's primary. A code running stays green. */
+.coding-code[data-current],
+.coding-outcome .coding-code[aria-pressed='true'] {
+  border-color: var(--ant-color-primary);
+  background: var(--ant-color-primary-bg);
+  font-weight: 500;
+}
+
+/* An outcome the next event filled in: dashed until it's picked. */
+.coding-outcome .coding-code[aria-pressed='true'][data-guessed] {
+  border-style: dashed;
+  background: none;
+  font-weight: inherit;
+}
+
+.coding-code[data-live] {
+  border-color: var(--coding-live);
+  background: var(--coding-live-bg);
+  font-weight: 500;
+}
+
+.coding-code:focus-visible,
+.coding-tag:focus-visible,
+.coding-field-pitch:focus-visible {
+  outline: 2px solid var(--ant-color-primary-border);
+  outline-offset: 1px;
+}
+
+.coding-code-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* A code that starts and stops: a hollow ring before its name, filled in its green while it runs. */
+.coding-ring {
+  box-sizing: border-box;
+  width: 6px;
+  height: 6px;
+  border: 1.5px solid var(--ant-color-text-tertiary);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.coding-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--coding-live);
+  flex-shrink: 0;
+}
+
+.coding-kbd {
+  padding: 0 5px;
+  border: 1px solid var(--ant-color-border);
+  border-radius: 4px;
+  color: var(--ant-color-text-secondary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.coding-tag-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.coding-tag {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--ant-border-radius); /* As a code's: the same kind of button, side by side. */
+  background: var(--ant-color-fill-tertiary);
+  color: var(--ant-color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    transform 100ms ease-out;
+}
+
+.coding-tag-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Players by side: the match's home team on the left, away on the right, each its squad. */
+.coding-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  align-items: start;
+}
+
+.coding-side {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* A side's name and its Home/Away, flush with the column's edges, as its players' buttons (and "No
+   match") are. */
+.coding-side-name {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 0 0;
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+/* A player who can't be who received it: on the side the outcome picked doesn't go to. */
+.coding-tag:disabled {
+  color: var(--ant-color-text-disabled);
+  background: var(--ant-color-fill-quaternary);
+  cursor: not-allowed;
+}
+
+.coding-tag:disabled .coding-kbd {
+  color: var(--ant-color-text-disabled);
+}
+
+/* A tag on the event picked: ringed, and pressed again it comes off. */
+.coding-tag[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--ant-color-text-tertiary);
+  background: var(--ant-color-fill-secondary);
+}
+
+/* A code that starts and stops, while it runs: how long so far, in its green. */
+.coding-code-elapsed {
+  margin-inline-start: auto;
+  color: var(--coding-live-text, var(--coding-live));
+  font-size: 12px;
+}
+
+/* The field to tap where an event happened, as large as its block allows at its own proportions. */
+.coding-field-pitch {
+  position: relative;
+  display: block;
+  /* Its block's width, or as wide as its height allows: the field's own proportions either way, never stretched. */
+  width: min(100%, calc(var(--coding-field-ratio, 2) * 100cqh));
+  aspect-ratio: var(--coding-field-ratio, 2);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--ant-color-border);
+  border-radius: var(--ant-border-radius);
+  background: var(--ant-color-fill-quaternary);
+  cursor: crosshair;
+  transition: border-color 120ms ease;
+}
+
+.coding-field-pitch[data-live] {
+  border-color: var(--coding-live);
+}
+
+/* The field's markings in the theme's quiet lines (not the dataset preview's colours), 1px at any size. */
+.coding-field-lines * {
+  vector-effect: non-scaling-stroke;
+  stroke: var(--ant-color-text-quaternary);
+  stroke-width: 1px;
+}
+
+.coding-field-lines [fill]:not([fill='none']) {
+  fill: var(--ant-color-text-quaternary);
+}
+
+/* The field itself, 8px in from the edge: taps, spots and lines all measured on it. Zoomed, what's off it
+   is cut at the border. */
+.coding-field-pitch {
+  overflow: hidden;
+}
+
+.coding-field-area {
+  position: absolute;
+  inset: 8px;
+}
+
+.coding-field-pitch svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--ant-color-text-quaternary);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.coding-spot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border: 2px solid var(--ant-color-bg-container);
+  border-radius: 50%;
+  background: var(--coding-live);
+  pointer-events: none;
+}
+
+/* The Events block, as a table: a header that stays, and a row for each event. */
+/* As wide as its block, the columns sharing it; a long cell (three players on a tackle) ends in an ellipsis
+   rather than widening the table. Only a block narrower than every column's least scrolls sideways. */
+.coding-table {
+  display: flex;
+  flex-direction: column;
+  min-width: min-content;
+}
+
+.coding-tr {
+  display: grid;
+  grid-template-columns: var(--coding-columns);
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 8px 0 var(--coding-inset);
+  border-bottom: 1px solid var(--ant-color-split);
+}
+
+.coding-thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  min-height: 32px;
+  background: var(--ant-color-bg-container);
+  color: var(--ant-color-text-secondary);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.coding-th {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.coding-th-sort {
+  height: 24px;
+  margin-inline: -4px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--ant-border-radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.coding-th-sort[data-sorted] {
+  color: var(--ant-color-text);
+}
+
+.coding-th-sort .anticon {
+  font-size: 10px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .coding-th-sort:hover,
+  .coding-th-filter:hover {
+    background: var(--ant-color-fill-tertiary);
+  }
+}
+
+/* The Code header's filter: quiet until a code's ticked, then in the primary, as antd's tables light it. */
+.coding-th-filter {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ant-border-radius-sm);
+  background: none;
+  color: var(--ant-color-text-quaternary);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.coding-th-filter[data-filtered] {
+  color: var(--ant-color-primary);
+}
+
+.coding-th-filter:focus-visible {
+  outline: 2px solid var(--ant-color-primary-border);
+  outline-offset: 1px;
+}
+
+/* The filter's list, and Reset under it, on one surface. */
+.coding-filter-pop {
+  min-width: 200px;
+  border-radius: var(--ant-border-radius-lg);
+  background: var(--ant-color-bg-elevated);
+  box-shadow: var(--ant-box-shadow-secondary);
+}
+
+.coding-filter-pop .ant-dropdown-menu {
+  max-height: 280px;
+  overflow: auto;
+  box-shadow: none;
+}
+
+.coding-filter-search {
+  padding: 8px 8px 0;
+}
+
+.coding-filter-none {
+  margin: 0;
+  padding: 8px 12px;
+}
+
+.coding-filter-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding: 4px 8px;
+  border-top: 1px solid var(--ant-color-split);
+}
+
+.coding-event {
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .coding-event:hover {
+    background: var(--ant-color-fill-quaternary);
+  }
+}
+
+/* The event picked: the one tags and the field add to. */
+.coding-event[aria-selected='true'] {
+  background: var(--ant-color-fill-tertiary);
+  box-shadow: inset 2px 0 0 var(--ant-color-text);
+}
+
+/* Each row's menu stays at the block's right edge however far the table scrolls across, on the row's own
+   background (the page's, under its hover or picked fill). */
+.coding-tr > :last-child {
+  position: sticky;
+  right: 0;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline-end: -8px;
+  padding-inline-end: 8px;
+  background: var(--ant-color-bg-container);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .coding-event:hover > :last-child {
+    background: linear-gradient(var(--ant-color-fill-quaternary), var(--ant-color-fill-quaternary)), var(--ant-color-bg-container);
+  }
+}
+
+.coding-event[aria-selected='true'] > :last-child {
+  background: linear-gradient(var(--ant-color-fill-tertiary), var(--ant-color-fill-tertiary)), var(--ant-color-bg-container);
+}
+
+.coding-event:focus-visible {
+  outline: 2px solid var(--ant-color-primary-border);
+  outline-offset: -2px;
+}
+
+.coding-event-time {
+  color: var(--ant-color-text-secondary);
+}
+
+.coding-event[data-running] .coding-event-time {
+  color: var(--coding-live-text, var(--coding-live));
+}
+
+.coding-event .coding-dot {
+  display: inline-block;
+  margin-inline-end: 6px;
+  vertical-align: middle;
+}
+
+.coding-event-where {
+  display: flex;
+  justify-content: center;
+  color: var(--ant-color-text-secondary);
+}
+
+/* What a Matrix narrowed Events to, beside the search: a chip that clears it. */
+.coding-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  margin-inline-start: 8px;
+  padding: 0 4px 0 10px;
+  /* Its close button sits 4px in, at the small radius: 4 + 4, so the corners run together. */
+  border-radius: var(--ant-border-radius-lg);
+  background: var(--ant-color-fill-tertiary);
+  white-space: nowrap;
+}
+
+.coding-filter button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--ant-border-radius-sm);
+  background: none;
+  color: var(--ant-color-text-secondary);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .coding-filter button:hover {
+    background: var(--ant-color-fill-secondary);
+    color: var(--ant-color-text);
+  }
+}
+
+/* The Matrix block: codes down the side, the tags (or a state's options) across, counts shaded by how
+   many; the code column stays put as it scrolls across. */
+.coding-matrix-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 var(--coding-inset) var(--coding-inset);
+}
+
+.coding-matrix {
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.coding-matrix th {
+  max-width: 120px;
+  padding: 0 6px;
+  color: var(--ant-color-text-secondary);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+  text-align: center;
+}
+
+.coding-matrix th .coding-ellipsis {
+  display: block;
+}
+
+.coding-matrix tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  max-width: 140px;
+  padding-inline: 0 10px;
+  background: var(--ant-color-bg-container);
+  color: var(--ant-color-text);
+  font-size: 14px;
+  text-align: start;
+}
+
+.coding-matrix-corner {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--ant-color-bg-container);
+  text-align: start !important;
+}
+
+.coding-matrix td {
+  min-width: 44px;
+  height: 32px;
+  padding: 0;
+  text-align: center;
+}
+
+.coding-cell {
+  width: 100%;
+  height: 32px;
+  border: 0;
+  border-radius: var(--ant-border-radius-sm);
+  background: color-mix(in srgb, var(--ant-color-primary) calc(5% + var(--heat) * 10%), transparent);
+  color: var(--ant-color-text);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    box-shadow 120ms ease,
+    transform 100ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .coding-cell:hover {
+    box-shadow: inset 0 0 0 1px var(--ant-color-primary-border);
+  }
+}
+
+.coding-cell:active {
+  transform: scale(0.96);
+}
+
+.coding-cell[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--ant-color-primary);
+  font-weight: 500;
+}
+
+.coding-cell:focus-visible {
+  outline: 2px solid var(--ant-color-primary-border);
+  outline-offset: 1px;
+}
+
+.coding-matrix-total {
+  color: var(--ant-color-text-secondary);
+}
+
+/* A Codes or Tags block's keys, in its settings: each button's name and its key cap. */
+.coding-keys {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 200px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-gutter: stable;
+}
+
+.coding-keys li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 30px;
+}
+
+/* One width whatever it shows (a key, "Press a key", why not), so focusing it shifts nothing. */
+.coding-keyfield {
+  width: 112px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--ant-color-border);
+  border-radius: 4px;
+  background: none;
+  color: var(--ant-color-text);
+  font: inherit;
+  font-size: 12px;
+  text-align: center;
+  cursor: pointer;
+  caret-color: transparent;
+  transition: border-color 120ms ease;
+}
+
+.coding-keyfield::placeholder {
+  color: var(--ant-color-text-quaternary);
+}
+
+.coding-keyfield[data-listening] {
+  border-color: var(--ant-color-primary);
+  color: var(--ant-color-text-secondary);
+  outline: none;
+}
+
+.coding-keyfield[data-problem] {
+  color: var(--ant-color-error, #ff4d4f);
+}
+
+.coding-events-empty {
+  padding: 12px;
+}
+
+/* Above the events, their search, as the app's lists have it. */
+.coding-events-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 var(--coding-inset) 12px;
+  flex-shrink: 0;
+}
+
+.coding-events-query {
+  flex: 0 1 260px;
+  min-width: 160px;
+}
+
+/* The event picked, at the bar's end: what it is, Delete and Done. */
+.coding-picked {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin-inline-start: auto;
+  color: var(--ant-color-text-secondary);
+}
+
+.coding-picked > .coding-ellipsis {
+  margin-inline-end: 4px;
+  white-space: nowrap;
+}
+
+.coding-picked .coding-strong {
+  color: var(--ant-color-text);
+}
+
+/* The toast after a delete: what went, then Undo. */
+.coding-toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Along the bottom: the player bar, as in the playlist. */
+.coding-player {
+  flex-shrink: 0;
+  border-top: 1px solid var(--ant-color-split);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coding-widget,
+  .coding-widget-body,
+  .coding-widget-title,
+  .coding-widget-chevron,
+  .coding-code,
+  .coding-tag {
+    transition: none;
+  }
+}
+
+/* Short windows: the blocks pack closer, so their content still fits at the sizes they start with. */
+@media (max-height: 800px) {
+  .coding-pad-body {
+    gap: 8px;
+  }
+
+  .coding-codes,
+  .coding-tags {
+    gap: 4px;
+  }
+
+  .coding-code,
+  .coding-tag {
+    height: 28px;
+  }
+
+  .coding-outcome {
+    gap: 4px;
+    padding-top: 8px;
+  }
+
+  .coding-outcome-name {
+    line-height: 16px;
+  }
+
+  .coding-outcome-empty {
+    min-height: 28px;
+  }
+
+  /* Short windows: 4px to the content rather than 8. */
+  .coding-widget-head {
+    height: 36px;
+    padding-bottom: 4px;
+  }
+
+  .coding-tag-group {
+    gap: 4px;
+  }
+}
+
+/* While a block's moved or resized: no text selected along the way. */
+:root[data-grid-drag] {
+  user-select: none;
+}
+
+/* An option with a note at its end (a tag type another block already shows: "In Players"). */
+.coding-option {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* What the next event filled in (who a pass went to, its outcome, where it ended): the same as picked,
+   but dashed and quieter, until it's picked. */
+.coding-tag[aria-pressed='true'][data-guessed] {
+  box-shadow: none;
+  background: none;
+  outline: 1px dashed var(--ant-color-text-tertiary);
+  outline-offset: -1px;
+}
+
+.coding-guess {
+  color: var(--ant-color-text-tertiary);
+}
+
+/* An outcome's dot in Events: green where it counts as a success, red where it doesn't. */
+.coding-result {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-end: 8px;
+  border-radius: 50%;
+  background: var(--ant-color-error);
+  vertical-align: 1px;
+  flex-shrink: 0;
+}
+
+.coding-result[data-success] {
+  background: var(--coding-live);
+}
+
+/* The field takes a drag (from where it started to where it ended) as well as a tap. */
+.coding-field-pitch {
+  touch-action: none;
+}
+
+.coding-field-pitch .coding-path {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.coding-path line {
+  stroke: var(--coding-live);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+}
+
+.coding-path[data-guessed] line {
+  stroke-dasharray: 4 4;
+  opacity: 0.6;
+}
+
+/* Where it started: a ring; where it ended: the dot. */
+.coding-spot[data-from] {
+  background: var(--ant-color-bg-container);
+  box-shadow: inset 0 0 0 2px var(--coding-live);
+}
+
+.coding-spot[data-guessed] {
+  opacity: 0.6;
+}
+
+/* A block's name keeps its room in its header; what it says beside it (what it's asking for, or that it
+   shows a guess) gives way first, and only then the name. */
+.coding-widget-head .coding-widget-title {
+  /* Gives way last of all: a tiny weight next to what's beside it, but still shrinks rather than spill. */
+  flex-shrink: 0.001;
+  max-width: none;
+}
+
+.coding-widget-head > .coding-small {
+  flex: 0 1000 auto;
+  min-width: 0;
+}
+
+/* In a narrow block there's no room to say it beside the name: its green outline says it's waiting, and
+   a guess shows dashed in the block itself. */
+.coding-widget {
+  container-type: inline-size;
+}
+
+@container (max-width: 320px) {
+  .coding-widget-head > .coding-small {
+    display: none;
+  }
+}
+
+/* A block's search, in its header at the end: antd's small height (24px), so it sits lighter than the
+   block's content; a third of the block at most. */
+.coding-widget-extra {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* The event picked reads in full: the search beside it gives way first, down to its 140px, and only a
+   header too short for both shortens the picked text. */
+.coding-widget-extra > .coding-picked {
+  flex: 0 0.001 auto;
+  min-width: 0;
+}
+
+.coding-widget-head .ant-input-affix-wrapper.coding-head-search {
+  flex: 0 1 240px;
+  min-width: 140px;
+  max-width: 40cqi;
+  height: 24px;
+  padding: 0 8px;
+}
+
+/* Its text, placeholder and icon at 12px, a step under the block's own; 6px from the icon to the text. */
+.coding-widget-head .coding-head-search .ant-input,
+.coding-widget-head .coding-head-search .ant-input-prefix .anticon {
+  font-size: 12px;
+}
+
+.coding-widget-head .coding-head-search .ant-input-prefix {
+  margin-inline-end: 6px;
+}
+
+/* In a narrow Events block, the picked event without "Editing": the bold code and time say enough. */
+@container (max-width: 640px) {
+  .coding-picked-verb {
+    display: none;
+  }
+}
+
+/* Small controls with more to take hold of than they show: the column filters and + Add page 28×28, and
+   each event's ⋯ the row's full height and 32px across, so a near miss doesn't pick the row instead. */
+.coding-th-filter::before,
+.coding-pages .ant-btn::before,
+.coding-tr > :last-child .ant-btn::before {
+  content: '';
+  position: absolute;
+  inset: -2px -4px;
+}
+
+/* Measured from inside the button's 1px border, so each carries 1px more than it reaches past the edge. */
+.coding-pages .ant-btn::before {
+  inset: -3px;
+}
+
+.coding-tr > :last-child .ant-btn::before {
+  inset: -9px -5px;
+}
+
+.coding-pages .ant-btn,
+.coding-tr > :last-child .ant-btn {
+  position: relative;
+}
+
+/* The Location block's zoom, in its header: out, how far in (back to the whole field), in. */
+.coding-zoom {
+  display: flex;
+  align-items: center;
+}
+
+.coding-zoom .coding-zoom-level {
+  min-width: 44px;
+  padding-inline: 4px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}

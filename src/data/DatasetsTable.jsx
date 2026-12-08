@@ -2,9 +2,11 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import { PlusOutlined } from '@ant-design/icons';
-import { Button, message, Modal } from 'antd';
+import { Button, message } from 'antd';
 import { useRouter } from 'next/navigation';
 import { PageToolbar } from '../components/AppShell';
+import { useConfirm } from '../components/ConfirmDialog';
+import { EmptyState } from '../components/EmptyState';
 import { InfiniteTable, useInfiniteRows } from '../components/InfiniteTable';
 import { datasetColumns, datasetHref, fetchDatasets } from './datasets';
 import { datasetStore, notifyNextPage, useDatasets, useNotice } from './datasetsStore';
@@ -17,7 +19,7 @@ import { datasetStore, notifyNextPage, useDatasets, useNotice } from './datasets
 /** @param {{ onAction?: (key: string, dataset: object) => void }} props Told of each More menu choice, after it's handled. */
 export function DatasetsTable({ onAction }) {
   const router = useRouter();
-  const [modal, modalHolder] = Modal.useModal();
+  const [confirm, modalHolder] = useConfirm();
   const [toast, toastHolder] = message.useMessage();
   useNotice(toast);
   const [query, setQuery] = useState('');
@@ -40,7 +42,7 @@ export function DatasetsTable({ onAction }) {
         router.push(datasetHref(copy));
       }
       if (key === 'delete') {
-        modal.confirm({
+        confirm({
           title: `Delete ${dataset.name}?`,
           content: 'Its tag types, session structure and settings are deleted with it. This can’t be undone.',
           okText: 'Delete',
@@ -54,14 +56,14 @@ export function DatasetsTable({ onAction }) {
       onAction?.(key, dataset);
     };
     return datasetColumns(act);
-  }, [modal, onAction, router, toast]);
+  }, [confirm, onAction, router, toast]);
 
   return (
     <>
       <PageToolbar
         search={{ placeholder: 'Search', value: query, onChange: (e) => setQuery(e.target.value) }}
         actions={
-          <Button type="primary" icon={<PlusOutlined />}>
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => router.push('/datasets/new')}>
             Add New Dataset
           </Button>
         }
@@ -75,6 +77,24 @@ export function DatasetsTable({ onAction }) {
         hasMore={hasMore}
         onLoadMore={loadMore}
         onRow={(record) => ({ onClick: () => router.push(datasetHref(record)), style: { cursor: 'pointer' } })}
+        locale={{
+          // None at all: an index drawer with its dividers and no cards, and the way to add the first.
+          // A search that finds none is a different absence, so it says only that.
+          emptyText: query.trim() ? (
+            <p style={{ margin: 0, paddingBlock: 24 }}>No datasets match “{query.trim()}”</p>
+          ) : (
+            <EmptyState
+              figure="drawer"
+              title="No datasets yet"
+              description="A dataset sets up how a sport is coded: its tag types, what a session holds, and how coders work."
+              action={
+                <Button icon={<PlusOutlined />} onClick={() => router.push('/datasets/new')}>
+                  Add New Dataset
+                </Button>
+              }
+            />
+          ),
+        }}
       />
       {modalHolder}
       {toastHolder}

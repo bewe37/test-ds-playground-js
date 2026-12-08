@@ -1,0 +1,11 @@
+/* The confirmation's layout beyond antd's confirm: the title and its text 4px apart, then Cancel and the
+   action 16px under them, as far as the dialog's edges are (its padding, set by useConfirm). Doubled
+   classes outrank antd's own. */
+
+.prism-confirm.prism-confirm .ant-modal-confirm-paragraph {
+  row-gap: var(--ant-margin-xxs);
+}
+
+.prism-confirm.prism-confirm .ant-modal-confirm-btns {
+  margin-top: var(--ant-padding);
+}

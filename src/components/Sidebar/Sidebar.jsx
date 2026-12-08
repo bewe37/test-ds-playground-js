@@ -95,6 +95,8 @@ export const SidebarOverlayContext = createContext(null);
  * @property {(notification: import('./Notifications').SidebarNotification) => void} [onNotificationOpen] One was picked; the panel closes.
  * @property {() => void} [onMarkAllNotificationsRead]
  * @property {Omit<import('antd').MenuProps, 'items' | 'mode' | 'theme' | 'inlineCollapsed'>} [menuProps]
+ * @property {import('antd').MenuProps['items']} [bottomItems] Items kept at the bottom, just above the footer
+ *   (Help, say): styled as the menu's, never selected, apart from the pages above by the space between.
  */
 
 /** @param {SidebarProps} props */
@@ -119,6 +121,7 @@ export function Sidebar({
   onNotificationOpen,
   onMarkAllNotificationsRead,
   menuProps,
+  bottomItems,
 }) {
   const { token } = antdTheme.useToken();
   const overlay = useContext(SidebarOverlayContext);
@@ -267,7 +270,9 @@ export function Sidebar({
   // Expanded, Figma's 72px footer centres the 52px row: 10px above and below it. Collapsed, the 48px
   // row sits on the rail's 8px, with the bell's 40px item right on top of it.
   const footerGap = (72 - 52) / 2;
-  const footerPaddingTop = collapsed ? (notifications ? railItem : token.marginXS) : footerGap;
+  // With bottom items (Help) above it, the row follows them as one item follows another: just their
+  // own 4px margin below, rather than the footer's 10px on top of that.
+  const footerPaddingTop = collapsed ? (notifications ? railItem : token.marginXS) : bottomItems?.length ? 0 : footerGap;
   const footerPaddingBottom = collapsed ? token.marginXS : footerGap;
   const secondaryLabel = datasetLabel ?? tenantName;
 
@@ -651,9 +656,27 @@ export function Sidebar({
           // No padding of its own: the items' itemMarginBlock already gives Figma's 4px above the first one.
           style={{ flex: 1, minHeight: 0, overflowY: 'auto', background: 'transparent', ...menuProps?.style }}
         />
+        {bottomItems?.length > 0 && (
+          // The bottom items, as the menu's (collapsed, icons with a tooltip), but never selected: they
+          // aren't pages here. The menu above grows to fill, so they sit on the footer.
+          <Menu
+            mode="inline"
+            theme={theme}
+            inlineCollapsed={menuCollapsed}
+            inlineIndent={Number(menu.itemPaddingInline)}
+            items={bottomItems}
+            selectable={false}
+            rootClassName="sidebar-menu sidebar-bottom-menu"
+            onClick={() => overlay?.onClose()}
+            style={{ flexShrink: 0, background: 'transparent' }}
+          />
+        )}
       </ConfigProvider>
 
-      <div className="sidebar-footer" style={{ flexShrink: 0, paddingInline: token.marginXS, paddingBottom: footerPaddingBottom, paddingTop: footerPaddingTop }}>
+      <div
+        className="sidebar-footer"
+        style={{ flexShrink: 0, paddingInline: token.marginXS, paddingBottom: footerPaddingBottom, paddingTop: footerPaddingTop }}
+      >
         {/* The row's fill is here, under both buttons: it stays while the pointer moves on to the bell. */}
         <div
           ref={rowRef}

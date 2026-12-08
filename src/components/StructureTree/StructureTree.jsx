@@ -1,7 +1,8 @@
 'use client';
 
-import { EllipsisOutlined } from '@ant-design/icons';
-import { Button, Dropdown, theme as antdTheme } from 'antd';
+import { MoreOutlined } from '@ant-design/icons';
+import { Button, theme as antdTheme } from 'antd';
+import { ActionMenu } from '../ActionMenu';
 import { Tip } from '../Tip';
 import './StructureTree.css';
 
@@ -58,17 +59,17 @@ export function StructureTree({ rootLabel, items, selectedId, onSelect, menuItem
                 )}
               </button>
               {menuItems && !item.pending && (
-                <Dropdown trigger={['click']} placement="bottomRight" menu={{ items: menuItems(item), onClick: ({ key }) => onMenuClick?.(key, item) }}>
+                <ActionMenu title={item.name} placement="bottomRight" menu={{ items: menuItems(item), onClick: ({ key }) => onMenuClick?.(key, item) }}>
                   <Tip title="More actions">
                     <Button
                       className="structure-tree-more"
                       type="text"
                       size="small"
-                      icon={<EllipsisOutlined />}
+                      icon={<MoreOutlined />}
                       aria-label={item.name ? `More actions for ${item.name}` : 'More actions'}
                     />
                   </Tip>
-                </Dropdown>
+                </ActionMenu>
               )}
             </div>
             {renderLevel(item.id)}
@@ -87,7 +88,9 @@ export function StructureTree({ rootLabel, items, selectedId, onSelect, menuItem
         '--structure-line': token.colorBorder,
         '--structure-row-bg': token.colorFillQuaternary,
         '--structure-row-border': token.colorBorder,
-        '--structure-root-bg': token.controlItemBgActive,
+        // Not controlItemBgActive (a selected item's fill): the root isn't selected, it's the parent.
+        '--structure-root-bg': token.colorFillTertiary,
+        '--structure-root-color': token.colorText,
         '--structure-selected': token.colorText,
         '--structure-radius': `${token.borderRadiusLG}px`,
         '--structure-focus': token.colorPrimaryBorder,

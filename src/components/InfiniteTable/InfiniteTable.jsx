@@ -7,6 +7,17 @@ import { Spin, Table, theme as antdTheme } from 'antd';
 // asks for the next batch once it comes within reach of the scrolling area's bottom (or the window's),
 // and holds a small spinner while that batch loads. Its room is kept while there's more to load, so
 // rows arriving don't make the page jump.
+//
+// The rules every list page's table follows (Datasets, Code sets, Tags, Matches, Playlists):
+// - Above it, one line: the search, then the page's action (PageToolbar).
+// - No pagination: it loads more as it's scrolled.
+// - Name first, and never filtered: the search above finds by name. Filters are for columns that sort
+//   rows into kinds (a match's teams, a playlist's owner), with checkboxes.
+// - A count in a column of its own width (120px), in tabular figures.
+// - Description last: it takes the room that's left, cut to one line with the rest in a tooltip.
+// - Then each row's More menu (⋯, 56px, no heading shown): the row's actions, Delete last and red. Delete
+//   asks first only when other things go with it.
+// - On narrow screens only the name and the menu stay; the hidden columns' values go under the name.
 
 // How far below the visible area the next batch starts loading, so it's usually there before it's reached.
 const prefetch = 400;
@@ -69,13 +80,38 @@ export function useInfiniteRows(fetchPage, key) {
  */
 export function InfiniteTable({ hasMore, loading = false, onLoadMore, placeholderRows = 12, dataSource, locale, ...tableProps }) {
   const { token } = antdTheme.useToken();
-  const markerRef = useRef(null);
   // Nothing yet, but more to come: the first batch, about to load or loading.
   const firstLoad = hasMore && !dataSource?.length;
   // A one-line row: its text, the cell's padding above and below, and the line under it. The empty
   // cell has that padding and line itself, so the room inside it is a row less those.
   const rowHeight = token.fontSize * token.lineHeight + token.padding * 2 + token.lineWidth;
   const placeholderHeight = placeholderRows * rowHeight - (token.padding * 2 + token.lineWidth);
+
+  return (
+    <div>
+      <Table
+        {...tableProps}
+        dataSource={dataSource}
+        pagination={false}
+        loading={firstLoad}
+        // No "No data" flash before the first batch arrives, and no jump when it does.
+        locale={firstLoad ? { ...locale, emptyText: <div style={{ height: placeholderHeight }} /> } : locale}
+      />
+      <LoadMoreMarker hasMore={hasMore} loading={loading} onLoadMore={onLoadMore} spinner={!firstLoad} />
+    </div>
+  );
+}
+
+/**
+ * Put under a list that loads more as it's scrolled (a table, a grid): it asks for the next batch once
+ * it comes within reach of the scrolling area's bottom, and holds a small spinner while it loads. Its
+ * room is kept while there's more to load, so items arriving don't make the page jump.
+ * @param {{ hasMore: boolean, loading?: boolean, onLoadMore: () => void, spinner?: boolean }} props
+ *   `spinner` false: no spinner of its own (the list shows its first load another way).
+ */
+export function LoadMoreMarker({ hasMore, loading = false, onLoadMore, spinner = true }) {
+  const { token } = antdTheme.useToken();
+  const markerRef = useRef(null);
 
   // Watched afresh after every batch: if the marker is still in reach (a short first batch on a tall
   // screen), the new observer's first report asks for the next one straight away.
@@ -90,21 +126,10 @@ export function InfiniteTable({ hasMore, loading = false, onLoadMore, placeholde
     return () => observer.disconnect();
   }, [hasMore, loading, onLoadMore]);
 
+  if (!hasMore) return null;
   return (
-    <div>
-      <Table
-        {...tableProps}
-        dataSource={dataSource}
-        pagination={false}
-        loading={firstLoad}
-        // No "No data" flash before the first batch arrives, and no jump when it does.
-        locale={firstLoad ? { ...locale, emptyText: <div style={{ height: placeholderHeight }} /> } : locale}
-      />
-      {hasMore && (
-        <div ref={markerRef} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: token.controlHeightLG + token.padding * 2 }}>
-          {loading && !firstLoad && <Spin size="small" aria-label="Loading more" />}
-        </div>
-      )}
+    <div ref={markerRef} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: token.controlHeightLG + token.padding * 2 }}>
+      {loading && spinner && <Spin size="small" aria-label="Loading more" />}
     </div>
   );
 }

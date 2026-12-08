@@ -24,7 +24,8 @@
 }
 
 /* A cell's text as a link to the row's page (the row itself is clickable too): it keeps the cell's
-   colour, and underlines on hover to say so. */
+   colour and no underline, as the row's hover already says it opens. Reached with the keyboard, it
+   underlines, so where focus is still shows. */
 .ant-table-wrapper .ant-table .ant-table-cell a.table-link {
   display: block;
   min-width: 0;
@@ -32,18 +33,14 @@
   text-decoration: none;
 }
 
-.ant-table-wrapper .ant-table .ant-table-cell a.table-link:hover {
+.ant-table-wrapper .ant-table .ant-table-cell a.table-link:focus-visible {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-/* A column's filter dropdown, inset 12px at the sides: the checkboxes and Reset's text on the left,
-   Apply on the right (antd's menu, 4px then 12px inside each item, and button row, 8px, leave the
-   left twice the right). The button row is 8px above and below its buttons, close under the divider. */
-.ant-table-filter-dropdown.ant-table-filter-dropdown .ant-dropdown-menu-item.ant-dropdown-menu-item {
-  padding-inline: 8px;
-}
-
+/* A column's filter dropdown, inset 12px at the sides: the checkboxes and Reset's text on the left
+   (the menu's 4px, then 8px inside each item, as every menu has; theme.js), Apply on the right. The
+   button row is 8px above and below its buttons, close under the divider. */
 .ant-dropdown .ant-table-filter-dropdown.ant-table-filter-dropdown .ant-table-filter-dropdown-btns {
   padding: 8px 12px;
 }
@@ -63,4 +60,65 @@
    baseline, which pushed the line, and so the row, a pixel taller than a row of plain text. */
 .ant-table-wrapper .ant-table .ant-table-cell > .ant-tag {
   vertical-align: top;
+}
+
+/* A date column's range filter: the field, then its calendar, in the filter dropdown's one surface.
+   The calendar renders inside the dropdown (getPopupContainer) and sits in the flow under the field
+   instead of floating as a second popup, so it loses its own position, arrow, background and shadow. */
+.table-date-range-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+}
+
+.table-date-range-filter .ant-picker-range {
+  width: 100%;
+}
+
+.table-date-range-filter .ant-picker-dropdown.ant-picker-dropdown {
+  position: static;
+  inset: auto;
+  padding: 0;
+}
+
+.table-date-range-filter.table-date-range-filter .ant-picker-dropdown .ant-picker-range-arrow {
+  display: none;
+}
+
+.table-date-range-filter.table-date-range-filter .ant-picker-dropdown .ant-picker-panel-container {
+  background: none;
+  box-shadow: none;
+}
+
+/* A header that spans the actions column (Matches' Date): its filter icon is centred over the rows'
+   More buttons. The actions column is 56px, so their centre is 28px in from the edge; the trigger is
+   20px wide (a 12px icon, 4px either side), and antd's -8px end margin leaves it 9px in, so 9px more
+   (1px rather than -8px) puts its centre there. */
+.ant-table-wrapper .ant-table-thead > tr > th.table-header-over-actions .ant-table-filter-trigger {
+  margin-inline-end: 1px;
+}
+
+/* antd centres a header that spans columns; this one's title stays at the start, like the others. */
+.ant-table-wrapper .ant-table-thead > tr > th.table-header-over-actions[colspan]:not([colspan='1']) {
+  text-align: start;
+}
+
+/* Narrow screens (under antd's md, as AppShell's): a table keeps its name and More columns, and the
+   others (responsive: ['md']) become one grey line under the name (CellMeta). */
+.table-cell-meta {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .table-cell-meta {
+    display: block;
+    margin-top: 2px;
+    overflow: hidden;
+    color: var(--ant-color-text-secondary);
+    font-size: 12px;
+    line-height: 20px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
 }

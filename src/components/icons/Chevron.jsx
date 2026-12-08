@@ -32,10 +32,12 @@ export function Chevron({ direction = 'down', ...props }) {
 
 // A dropdown submenu's arrow ("Switch dataset ›"), for a Dropdown's menu.expandIcon: antd's Dropdown
 // otherwise draws its own chevron there. Same classes as antd's, so it sits and colours as before. At
-// the menu's icon size (12px), centred on the row like the icons on the left, and pulled out by the
-// room the V leaves inside its box, so its point ends on the content edge, with the Theme switch.
+// the menu's icon size (12px), centred on the row like the icons on the left. antd puts its box 8px
+// from the item's edge, on the content edge (items are padded 8px; theme.js); the V's point sits
+// 3.75px inside the box, so 3.75px on puts the point on the content edge, where the labels, the Theme
+// switch's selected half and the dataset check marks end.
 export const submenuArrow = (
   <span className="ant-dropdown-menu-submenu-arrow">
-    <Chevron direction="right" className="ant-dropdown-menu-submenu-arrow-icon" style={{ fontSize: 12, translate: '3px -0.5px' }} />
+    <Chevron direction="right" className="ant-dropdown-menu-submenu-arrow-icon" style={{ fontSize: 12, translate: '3.75px -0.5px' }} />
   </span>
 );

@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useGlobals } from 'storybook/preview-api';
-import { CheckOutlined, DownloadOutlined, LogoutOutlined, SwapOutlined, UserOutlined } from '@ant-design/icons';
-import { Flex } from 'antd';
-import { Sidebar } from '../components/Sidebar';
+import { DownloadOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons';
+import { datasetFromKey, Sidebar, switchDatasetItem } from '../components/Sidebar';
 import tenantAtp from '../components/Sidebar/assets/tenant-atp.svg';
 
 // Shared by the Sidebar and App Shell stories.
@@ -88,29 +87,10 @@ export const sampleNotifications = [
   },
 ];
 
-// The footer's tenant avatar, scaled down to sit in a menu row. Takes className so antd's menu
-// can space it like an icon.
-function DatasetAvatar({ dataset, size, className }) {
-  return (
-    <Flex
-      align="center"
-      justify="center"
-      className={className}
-      style={{ width: size, height: size, borderRadius: '50%', background: dataset.color, flexShrink: 0 }}
-    >
-      {/* 36: the footer avatar the logo is sized for. */}
-      <span style={{ display: 'flex', transform: `scale(${size / 36})` }}>{dataset.logo}</span>
-    </Flex>
-  );
-}
-
 // Interactive wrapper: the collapse buttons, dataset switcher and theme row all work.
 export function StatefulSidebar(props) {
   const [collapsed, setCollapsed] = useState(props.collapsed ?? false);
-  const datasets = [
-    { key: 'default', name: props.datasetLabel ?? props.tenantName, color: props.tenantColor, logo: props.tenantLogo },
-    ...otherDatasets,
-  ];
+  const datasets = [{ key: 'default', name: props.datasetLabel ?? props.tenantName, color: props.tenantColor, logo: props.tenantLogo }, ...otherDatasets];
   const [current, setCurrent] = useState(datasets[0].key);
   const dataset = datasets.find((d) => d.key === current) ?? datasets[0];
   // Opening one, or Mark all as read, reads them.
@@ -120,22 +100,13 @@ export function StatefulSidebar(props) {
   const userMenu = {
     items: [
       { key: 'account', icon: <UserOutlined />, label: 'Account settings' },
-      {
-        key: 'dataset',
-        icon: <SwapOutlined />,
-        label: 'Switch dataset',
-        children: datasets.map((d) => ({
-          key: `dataset:${d.key}`,
-          icon: <DatasetAvatar dataset={d} size={20} />,
-          label: d.name,
-          extra: d.key === current ? <CheckOutlined /> : undefined,
-        })),
-      },
+      switchDatasetItem(datasets, current),
       { type: 'divider' },
       { key: 'logout', icon: <LogoutOutlined />, label: 'Log out', danger: true },
     ],
     onClick: ({ key }) => {
-      if (key.startsWith('dataset:')) setCurrent(key.slice('dataset:'.length));
+      const picked = datasetFromKey(key);
+      if (picked) setCurrent(picked);
     },
   };
 

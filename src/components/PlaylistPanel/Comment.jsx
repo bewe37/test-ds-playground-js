@@ -2,7 +2,8 @@
 
 import { memo, useEffect, useRef } from 'react';
 import { CaretRightFilled, DeleteOutlined, EditOutlined, FormatPainterOutlined, MoreOutlined, SmileOutlined } from '@ant-design/icons';
-import { Avatar, Button, Dropdown, theme as antdTheme } from 'antd';
+import { Avatar, Button, theme as antdTheme } from 'antd';
+import { ActionMenu } from '../ActionMenu';
 import { Tip } from '../Tip';
 import { avatarColor, initials } from './labels';
 import { VoicePlayer } from './VoiceNote';
@@ -95,7 +96,7 @@ export const Comment = memo(function Comment({ comment, onSeek, onReact, onReply
               </button>
             </Tip>
           )}
-          <Dropdown trigger={['click']} placement="bottomRight" menu={{ items: defaultMenu, onClick: ({ key }) => onAction(key, comment) }}>
+          <ActionMenu placement="bottomRight" menu={{ items: defaultMenu, onClick: ({ key }) => onAction(key, comment) }}>
             <Tip title="More actions">
               <Button
                 type="text"
@@ -105,7 +106,7 @@ export const Comment = memo(function Comment({ comment, onSeek, onReact, onReply
                 className="playlist-comment-more"
               />
             </Tip>
-          </Dropdown>
+          </ActionMenu>
         </div>
         {comment.voice && <VoicePlayer voice={comment.voice} />}
         {comment.text && <p className="playlist-comment-text">{comment.text}</p>}

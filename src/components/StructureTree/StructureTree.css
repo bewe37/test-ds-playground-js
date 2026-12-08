@@ -1,6 +1,9 @@
-/* Figma's rows are 48px, 12px apart, each level 32px further in; a line runs down from the parent at
-   16px in, and a 16px leaf line meets each row at its middle. The last child's line stops there. */
+/* Figma's rows are 48px, 12px apart, each level 32px further in; a line runs down from the
+   parent at 16px in, and a 16px leaf line meets each row at its middle. The last child's line stops
+   there. The lines' lengths come from the row's height and the gap, so they move together. */
 .structure-tree {
+  --structure-row: 48px;
+  --structure-gap: 12px;
   min-width: 0;
 }
 
@@ -8,14 +11,16 @@
 .structure-tree-row {
   display: flex;
   align-items: center;
-  height: 48px;
+  height: var(--structure-row);
   padding-inline: 16px;
   border-radius: var(--structure-radius);
 }
 
+/* The root (the session the tags are on): a step stronger fill than its rows, so it reads as their parent. */
 .structure-tree-root {
   background: var(--structure-root-bg);
-  border: 1px solid var(--structure-root-bg);
+  border: 1px solid transparent;
+  color: var(--structure-root-color);
 }
 
 .structure-tree-children {
@@ -26,7 +31,7 @@
 
 .structure-tree-item {
   position: relative;
-  padding-top: 12px;
+  padding-top: var(--structure-gap);
 }
 
 /* Down from the parent, past this row to the next sibling. */
@@ -41,14 +46,14 @@
 
 .structure-tree-item:last-child::before {
   bottom: auto;
-  height: 36px;
+  height: calc(var(--structure-gap) + var(--structure-row) / 2);
 }
 
 /* Across to this row's middle. */
 .structure-tree-item::after {
   content: '';
   position: absolute;
-  top: 36px;
+  top: calc(var(--structure-gap) + var(--structure-row) / 2);
   left: -16px;
   width: 16px;
   border-top: 1px solid var(--structure-line);

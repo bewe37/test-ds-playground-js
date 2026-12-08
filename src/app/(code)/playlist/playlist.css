@@ -108,7 +108,7 @@
 
   .playlist-page-player {
     flex: none;
-    height: min(72vh, 640px);
+    height: min(72svh, 640px);
   }
 
   .playlist-page-resize {
@@ -118,7 +118,7 @@
   .playlist-page-panel {
     order: 1;
     width: auto;
-    height: 80vh;
+    height: 80svh;
     border-block-start: 1px solid var(--playlist-page-split);
   }
 }

@@ -31,8 +31,10 @@
 
 /* Hovered, a submenu's title brightens like any item's, the open one holding the selected item included
    (whose colour the rule above, and subMenuItemSelectedColor in light, otherwise keep). */
-.sidebar .ant-menu.ant-menu-inline .ant-menu-submenu > .ant-menu-submenu-title:hover {
-  color: var(--sidebar-item-hover-color);
+@media (hover: hover) and (pointer: fine) {
+  .sidebar .ant-menu.ant-menu-inline .ant-menu-submenu > .ant-menu-submenu-title:hover {
+    color: var(--sidebar-item-hover-color);
+  }
 }
 
 /* Collapsed submenus' flyouts, spaced like the footer menu (antd's dropdown): 4px around the list,
@@ -115,13 +117,7 @@
   inset-block: 0;
   inset-inline-end: 0;
   width: 2px;
-  background: linear-gradient(
-    to bottom,
-    transparent,
-    var(--sidebar-edge-active) 20%,
-    var(--sidebar-edge-active) 80%,
-    transparent
-  );
+  background: linear-gradient(to bottom, transparent, var(--sidebar-edge-active) 20%, var(--sidebar-edge-active) 80%, transparent);
   opacity: 0;
   transition: opacity 150ms ease;
 }
@@ -272,7 +268,7 @@
    shorter only on short screens. */
 .sidebar-notifications-scroll {
   box-sizing: border-box;
-  height: min(400px, calc(100vh - 200px));
+  height: min(400px, calc(100dvh - 200px));
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -421,12 +417,6 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-/* antd places the submenu chevron 8px from the item's edge, which leaves the glyph 1px past the
-   content edge the Theme switch and the dataset check marks end on. */
-.sidebar-account-menu .ant-dropdown-menu .ant-dropdown-menu-submenu-title .ant-dropdown-menu-submenu-expand-icon {
-  inset-inline-end: 9px;
 }
 
 /* Drilling into a submenu (mobile): the new list slides in a few pixels from the side it came from. */

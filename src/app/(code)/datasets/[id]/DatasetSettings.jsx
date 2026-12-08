@@ -1,82 +1,138 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { DeleteOutlined } from '@ant-design/icons';
-import { Button, Input, message, Modal, Result, Select, theme as antdTheme } from 'antd';
+import { Button, message, Result, theme as antdTheme } from 'antd';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { SettingsCard } from '../../../../components/SettingsCard';
+import { useConfirm } from '../../../../components/ConfirmDialog';
+import { SettingsCard, useDraft, useUnsavedChanges } from '../../../../components/SettingsCard';
 import { datasetStore, notifyNextPage, useDataset, useNotice } from '../../../../data/datasetsStore';
+import { useTags } from '../../../../data/tags';
 import { AppFrame } from '../../AppFrame';
-import { FieldLabel } from './FieldLabel';
-import { SessionStructureCard } from './SessionStructureCard';
-import { StreamTaggingCard } from './StreamTaggingCard';
-import { TagTypesCard } from './TagTypesCard';
+import { AdvancedStep } from '../new/AdvancedStep';
+import { BasicsStep } from '../new/BasicsStep';
+import { MatchPropertiesStep } from '../new/MatchPropertiesStep';
+import { fieldLayouts, SessionContext, sessionWords, useSession } from '../new/wizardData';
+import { wizardVars } from '../new/wizardVars';
+import '../new/wizard.css';
 
-// A dataset's Settings (Code-V1 166:19490): one card per part of it, top to bottom as Figma has them,
-// on a column 1199px wide. Every change is kept as it's made, so there's no Save: a field when it's
-// left (or Enter), the rest at once. Deleting the dataset asks first, then goes back to the list.
+// A dataset's Settings (Code-V1 166:19490), as every settings page is: titled, Delete at the end of the
+// title's line, then one card per part of it, on a column 1199px wide, each edited with the new-dataset
+// flow's own editor, one under another in the order the flow sets them up: Basic information (name,
+// sessions, description, field), its sessions' tags, stream tags and fields, then Advanced. Each card keeps its changes until
+// its Save is pressed (Cancel puts it back as it was saved); Ctrl/⌘+S saves them all, and leaving with any
+// unsaved asks first. Tag types are shared by every dataset and managed in Tags: the tags and stream tags
+// cards pick from all of them, and link there.
+// Deleting the dataset asks, then goes back to the list.
 
-// Figma names Advanced Settings' three fields but not their choices; these stand in until it does.
-const advancedFields = [
-  {
-    key: 'streamTargeting',
-    label: 'Stream targeting',
-    help: 'Which video streams tagging applies to.',
-    options: ['All streams', 'Main broadcast only', 'Chosen per session'],
-  },
-  {
-    key: 'codingType',
-    label: 'Active coding type',
-    help: 'When the dataset is coded: live during the match, or afterwards from video.',
-    options: ['Live', 'Post-match', 'Live and post-match'],
-  },
-  { key: 'location', label: 'Location', help: 'Where coders record location on the field of play.', options: ['Not recorded', 'Zones', 'Exact position'] },
-];
-
-/** A text field that keeps its value when it's left, or on Enter; Esc puts it back. */
-function CommitField({ id, value, onCommit, required = false, multiline = false, style }) {
-  const [draft, setDraft] = useState(value);
-  const [shown, setShown] = useState(value);
-  // Changed elsewhere (another tab, Undo): show the new value.
-  if (shown !== value) {
-    setShown(value);
-    setDraft(value);
-  }
-  const commit = () => {
-    const next = draft.trim();
-    if (required && !next) return setDraft(value);
-    if (next !== value) onCommit(next);
-  };
-  const props = {
-    id,
-    value: draft,
-    status: required && !draft.trim() ? 'error' : undefined,
-    onChange: (e) => setDraft(e.target.value),
-    onBlur: commit,
-    onKeyDown: (e) => {
-      if (e.key === 'Escape') setDraft(value);
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        commit();
-      }
-    },
-    style,
-  };
-  return multiline ? <Input.TextArea autoSize={{ minRows: 1, maxRows: 6 }} {...props} /> : <Input {...props} />;
+/** A link to Tags, where tag types are managed: the theme’s links are the text’s colour, so a light underline says it’s one. */
+function TagsLink() {
+  const { token } = antdTheme.useToken();
+  return (
+    <Link href="/tags" style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: 3, textDecorationColor: token.colorBorder }}>
+      Tags
+    </Link>
+  );
 }
+
+/** The session properties' cards' Save, by part (tags, streams, fields): for PropertiesCard to find its own. */
+const PartSave = createContext({});
+
+/** One part of a session's properties (Tags, Stream tags, Fields) as a card, named for the session, with its own Save. */
+function PropertiesCard({ part, title, hint, action, children }) {
+  const session = useSession();
+  const save = useContext(PartSave)[part];
+  const titles = { tags: `${session.title} tags`, streams: 'Stream tags', fields: `${session.title} fields` };
+  // The tag cards say where their tag types come from, and link there.
+  const descriptions = {
+    tags: (
+      <>
+        Picked from the tag types in <TagsLink />. Put one under another to link them, like players under a team.
+      </>
+    ),
+    streams: (
+      <>
+        Picked for each video stream, like the camera angle, from the tag types in <TagsLink />.
+      </>
+    ),
+  };
+  return (
+    <SettingsCard title={titles[part] ?? title} description={descriptions[part] ?? hint} extra={action} save={save}>
+      {children}
+    </SettingsCard>
+  );
+}
+
+/** A card's Save from its draft: kept by `commit`, dropped by Cancel. */
+const saveOf = (draft, commit, invalid = false) => ({
+  dirty: draft.dirty,
+  invalid,
+  onSave: () => {
+    if (!draft.dirty || invalid) return false;
+    commit(draft.value);
+    draft.reset();
+  },
+  onCancel: draft.reset,
+});
 
 /** @param {{ id: string }} props */
 export function DatasetSettings({ id }) {
   const { token } = antdTheme.useToken();
   const router = useRouter();
-  const fieldId = useId();
-  const [modal, modalHolder] = Modal.useModal();
+  const [confirm, modalHolder] = useConfirm();
   const [toast, toastHolder] = message.useMessage();
   useNotice(toast);
   const dataset = useDataset(id);
   // Deleted from here, on the way back to the list: an empty page until it's there, not "doesn't exist".
   const [leaving, setLeaving] = useState(false);
+  // Every tag type, shared by every dataset: the ones its sessions can tag.
+  const { types: tagTypes } = useTags();
+  // What's open: the tag picked in the tree, the stream tags and fields opened.
+  const [selectedTag, setSelectedTag] = useState(() => dataset?.matchTags[0]?.id ?? null);
+  const [openRows, setOpenRows] = useState({});
   const back = () => router.push('/datasets');
+  // One object per session name, so the editors memoized on it only re-render when it changes.
+  const words = useMemo(() => sessionWords(dataset?.sessionName ?? ''), [dataset?.sessionName]);
+  const toggleRow = useCallback((row) => setOpenRows((rows) => ({ ...rows, [row]: !rows[row] })), []);
+
+  // Each card's draft, against what's saved.
+  const basics = useDraft(dataset && { name: dataset.name, sessionName: dataset.sessionName, description: dataset.description, field: dataset.field });
+  const matchTags = useDraft(dataset?.matchTags);
+  const streamTags = useDraft(dataset?.streamTags);
+  const fields = useDraft(dataset?.fields);
+  const advanced = useDraft(dataset?.advanced);
+
+  const update = (change) => datasetStore.update(id, change);
+  const basicsInvalid = !basics.value?.name.trim() || !basics.value?.sessionName.trim();
+  const saves = {
+    basics: saveOf(
+      basics,
+      (b) =>
+        update({
+          ...b,
+          name: b.name.trim(),
+          sessionName: b.sessionName.trim(),
+          // The field it's coded on is its sport in the Datasets table too.
+          ...(b.field && { type: fieldLayouts.find((f) => f.value === b.field)?.label ?? dataset.type }),
+        }),
+      basicsInvalid,
+    ),
+    tags: saveOf(matchTags, (next) => update({ matchTags: next })),
+    streams: saveOf(streamTags, (next) => update({ streamTags: next })),
+    fields: saveOf(fields, (next) => update({ fields: next })),
+    advanced: saveOf(advanced, (next) => update({ advanced: next })),
+  };
+  const leave = useUnsavedChanges(
+    [
+      { name: 'Basic information', ...saves.basics },
+      { name: `${words.title} tags`, ...saves.tags },
+      { name: 'Stream tags', ...saves.streams },
+      { name: `${words.title} fields`, ...saves.fields },
+      { name: 'Advanced settings', ...saves.advanced },
+    ].map((c) => ({ name: c.name, dirty: c.dirty, save: c.onSave })),
+    { confirm, router },
+  );
 
   if (leaving) return <AppFrame title="Settings" onBack={back} maxWidth={1199} />;
   if (!dataset) {
@@ -86,71 +142,16 @@ export function DatasetSettings({ id }) {
           status="404"
           title="This dataset doesn’t exist"
           subTitle="It may have been deleted, or the link is wrong."
-          extra={<Button onClick={back}>Back to Datasets</Button>}
+          extra={<Button onClick={back}>Back to datasets</Button>}
         />
       </AppFrame>
     );
   }
 
-  const update = (change) => datasetStore.update(id, change);
-
-  // A tag type in use goes from the structure and stream tagging too, so ask first.
-  const deleteTagType = (tagType) => {
-    const inStructure = dataset.structure.some((n) => n.tagTypeId === tagType.id);
-    const onStreams = dataset.streamTagTypes.includes(tagType.id);
-    const remove = () =>
-      update((d) => {
-        const gone = new Set(d.structure.filter((n) => n.tagTypeId === tagType.id).map((n) => n.id));
-        return {
-          tagTypes: d.tagTypes.filter((t) => t.id !== tagType.id),
-          // Whatever sat under it moves up to where it was.
-          structure: d.structure
-            .filter((n) => !gone.has(n.id))
-            .map((n) => (gone.has(n.parentId) ? { ...n, parentId: d.structure.find((p) => p.id === n.parentId)?.parentId ?? null } : n)),
-          streamTagTypes: d.streamTagTypes.filter((t) => t !== tagType.id),
-        };
-      });
-    if (!inStructure && !onStreams) return remove();
-    const where = [inStructure && 'the session structure', onStreams && 'stream tagging'].filter(Boolean).join(' and ');
-    modal.confirm({
-      title: `Delete ${tagType.name}?`,
-      content: `It’s used in ${where}, and comes out of there too.`,
-      okText: 'Delete',
-      okButtonProps: { danger: true },
-      onOk: remove,
-    });
-  };
-
-  // Removing a tag type from the structure takes what's nested in it too, so ask when there is some.
-  const removeNode = (node, nested) => {
-    const remove = () => {
-      const gone = new Set([node.id]);
-      for (let grew = true; grew;) {
-        grew = false;
-        for (const n of dataset.structure) {
-          if (n.parentId && gone.has(n.parentId) && !gone.has(n.id)) {
-            gone.add(n.id);
-            grew = true;
-          }
-        }
-      }
-      update((d) => ({ structure: d.structure.filter((n) => !gone.has(n.id)) }));
-    };
-    if (!nested) return remove();
-    const name = dataset.tagTypes.find((t) => t.id === node.tagTypeId)?.name ?? 'this tag type';
-    modal.confirm({
-      title: `Remove ${name} from the session?`,
-      content: `The ${nested === 1 ? 'tag type' : `${nested} tag types`} inside it come out too.`,
-      okText: 'Remove',
-      okButtonProps: { danger: true },
-      onOk: remove,
-    });
-  };
-
   const deleteDataset = () =>
-    modal.confirm({
+    confirm({
       title: `Delete ${dataset.name}?`,
-      content: 'Its tag types, session structure and settings are deleted with it. This can’t be undone.',
+      content: 'Its tag types, sessions’ setup and settings are deleted with it. This can’t be undone.',
       okText: 'Delete',
       okButtonProps: { danger: true },
       onOk: () => {
@@ -161,49 +162,62 @@ export function DatasetSettings({ id }) {
       },
     });
 
+  // The session properties as their cards have them (each its own draft), for the one editor that draws all three.
+  // Its tags pick from every tag type, so one created in Tags is here to use.
+  const properties = { ...dataset, tagTypes, matchTags: matchTags.value, streamTags: streamTags.value, fields: fields.value };
+  const changeProperties = (change) => {
+    if ('matchTags' in change) matchTags.set(change.matchTags);
+    if ('streamTags' in change) streamTags.set(change.streamTags);
+    if ('fields' in change) fields.set(change.fields);
+  };
+  // Some of the session properties' cards, for a tab.
+  const propertiesStep = (parts) => (
+    <MatchPropertiesStep
+      parts={parts}
+      setup={properties}
+      onChange={changeProperties}
+      selectedId={selectedTag}
+      onSelect={setSelectedTag}
+      openRows={openRows}
+      onToggleRow={toggleRow}
+      Section={PropertiesCard}
+      confirmDelete={(options) => confirm({ ...options, okText: 'Delete', okButtonProps: { danger: true } })}
+    />
+  );
+
   return (
-    <AppFrame title="Settings" onBack={back} maxWidth={1199}>
-      <SettingsCard title="Dataset Name" description="Update the name used to identify this dataset.">
-        <CommitField id={`${fieldId}-name`} value={dataset.name} required onCommit={(name) => update({ name })} style={{ width: 360, maxWidth: '100%' }} />
-      </SettingsCard>
-
-      <SettingsCard title="Dataset Description" description="Add a short description to explain what this dataset is used for.">
-        <CommitField id={`${fieldId}-description`} value={dataset.description} multiline onCommit={(description) => update({ description })} />
-      </SettingsCard>
-
-      <TagTypesCard tagTypes={dataset.tagTypes} onChange={(tagTypes) => update({ tagTypes })} onDelete={deleteTagType} />
-
-      <SessionStructureCard tagTypes={dataset.tagTypes} structure={dataset.structure} onChange={(structure) => update({ structure })} onDelete={removeNode} />
-
-      <StreamTaggingCard tagTypes={dataset.tagTypes} value={dataset.streamTagTypes} onChange={(streamTagTypes) => update({ streamTagTypes })} />
-
-      <SettingsCard collapsible title="Advanced Settings" description="Configure additional dataset for stream targeting, coding behavior, and location.">
-        {advancedFields.map((field) => (
-          <div key={field.key}>
-            <FieldLabel htmlFor={`${fieldId}-${field.key}`} help={field.help}>
-              {field.label}
-            </FieldLabel>
-            <Select
-              id={`${fieldId}-${field.key}`}
-              placeholder="Select"
-              style={{ width: '100%' }}
-              value={dataset.advanced[field.key]}
-              onChange={(value) => update((d) => ({ advanced: { ...d.advanced, [field.key]: value } }))}
-              options={field.options.map((o) => ({ value: o, label: o }))}
-            />
+    <AppFrame
+      title="Settings"
+      onBack={() => leave(back)}
+      maxWidth={1199}
+      // Delete at the end of the title's line, as on every settings page.
+      actions={
+        <Button type="primary" danger icon={<DeleteOutlined />} onClick={deleteDataset}>
+          Delete dataset
+        </Button>
+      }
+    >
+      <SessionContext.Provider value={words}>
+        <PartSave.Provider value={saves}>
+          {/* The flow's editors take the theme's type and colours from here, as they do in the flow. */}
+          <div className="wizard-embed" style={wizardVars(token)}>
+            {/* Every card on one page, in the order the flow sets them up, 16px apart. */}
+            <div className="settings-stack">
+              <SettingsCard title="Basic information" description="Its name, what its sessions are called, and the field they’re coded on." save={saves.basics}>
+                <div className="settings-form">
+                  <BasicsStep bare basics={basics.value} showErrors onChange={(part) => basics.set((b) => ({ ...b, ...part }))} />
+                </div>
+              </SettingsCard>
+              {propertiesStep(['tags', 'streams', 'fields'])}
+              <SettingsCard title="Advanced settings" description="How the dataset behaves once it’s in use." save={saves.advanced}>
+                <div className="settings-form">
+                  <AdvancedStep bare advanced={advanced.value} onChange={advanced.set} />
+                </div>
+              </SettingsCard>
+            </div>
           </div>
-        ))}
-      </SettingsCard>
-
-      <SettingsCard
-        title="Delete Dataset"
-        description="Permanently delete this dataset and its configuration. This action cannot be undone."
-        extra={
-          <Button type="primary" danger icon={<DeleteOutlined />} onClick={deleteDataset} style={{ marginInlineStart: token.margin }}>
-            Delete Dataset
-          </Button>
-        }
-      />
+        </PartSave.Provider>
+      </SessionContext.Provider>
       {modalHolder}
       {toastHolder}
     </AppFrame>

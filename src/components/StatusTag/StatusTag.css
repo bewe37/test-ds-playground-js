@@ -1,0 +1,17 @@
+/* A pill: no border, a tint behind, the tone's colour for the words, a touch heavier than the text around it. */
+.ant-tag.status-tag {
+  margin-inline-end: 0;
+  padding-inline: 8px;
+  border-color: transparent;
+  border-radius: 999px;
+  background: var(--status-tag-bg);
+  color: var(--status-tag-color);
+  font-weight: 500;
+  /* A percentage counting up keeps the pill one width. */
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ant-tag.status-tag .anticon {
+  color: inherit;
+}

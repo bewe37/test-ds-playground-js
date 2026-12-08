@@ -100,6 +100,8 @@ function isTyping(target) {
  *   playback stops at its end.
  * @param {PlayerClip} [props.clip] The clip open in clip mode.
  * @param {PlayerClip[]} [props.clips] Saved clips, on the full match's timeline.
+ * @param {import('../Timeline/Timeline').TimelineMark[]} [props.marks] Moments, on the full match's timeline as thin ticks (a
+ *   coded event, say): lighter than clips, for when what matters is where they are, not how long.
  * @param {(clip: { start: number, end: number, title: string }) => void} [props.onClipCreate] Shows the Clip button (full match).
  * @param {(clip: PlayerClip) => void} [props.onClipOpen] A clip on the timeline was double-clicked, e.g. to open it in clip mode.
  * @param {(clip: PlayerClip) => void} [props.onClipChange] A saved clip's start or end moved: its trim handles (once it's
@@ -155,6 +157,7 @@ export function PlayerControls({
   mode = 'match',
   clip,
   clips = [],
+  marks = [],
   onClipCreate,
   onClipOpen,
   onClipChange,
@@ -291,10 +294,13 @@ export function PlayerControls({
     return () => video.removeEventListener('loadedmetadata', measure);
   }, [videoRef]);
 
-  // Switching mode lets go of a clip being made or picked, and of an annotation.
+  // Switching mode lets go of a clip being made or picked, and of an annotation. Back in the full match,
+  // the window comes to the playhead (left in the clip), if it's out of view: the window only follows
+  // seeks and playback, and the switch is neither.
   const [prevInClip, setPrevInClip] = useState(inClip);
   if (inClip !== prevInClip) {
     setPrevInClip(inClip);
+    if (!inClip && (currentTime < windowStart || currentTime > windowStart + matchSpan)) setWindowStart(placeWindow(currentTime, matchSpan));
     setDraft(null);
     setMarkedIn(null);
     setAnnotating(false);
@@ -800,6 +806,7 @@ export function PlayerControls({
         // belong to clips.
         clips={inClip ? [clip] : clips}
         annotations={inClip ? annotations : []}
+        marks={inClip ? [] : marks}
         selectedAnnotationId={onAnnotation?.id}
         draft={timelineDraft}
         marking={marking ? { ...marking, label: `Marking · ${formatTime(marking.end - marking.start)}` } : null}

@@ -204,9 +204,22 @@
   }
 }
 
+/* No clips (or none that match): in the middle of the list's room, a little above centre. */
 .playlist-empty {
   margin-block: auto;
-  padding: var(--pl-gutter);
+  padding: var(--pl-gutter) var(--pl-gutter) calc(var(--pl-gutter) + 48px);
+}
+
+.playlist-no-match {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.playlist-no-match p {
+  margin: 0;
 }
 
 /* The selection bar rises from the bottom edge: an occasional surface, so a short ease-out in,
@@ -952,4 +965,20 @@
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+/* The ready toast's settings and size, then where the export's kept: the link stays whole at the end,
+   the settings give way. */
+.playlist-export-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+/* Underlined: the theme's links are the text's colour, and it sits beside the Files button. */
+.playlist-export-link {
+  flex-shrink: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

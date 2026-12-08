@@ -1,10 +1,10 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { AppShell } from '../../components/AppShell';
 import { Sidebar } from '../../components/Sidebar';
-import tenantAtp from '../../components/Sidebar/assets/tenant-atp.svg';
-import { account, navigation, navigationKey, userMenu } from './navigation';
+import { bottomNavigation, navigation, navigationKey } from './navigation';
+import { useAccount } from './useAccount';
 import { useCarriedCollapsed, useMode, useNotifications, useSidebarCollapsed } from '../providers';
 
 // A document page in the app: the shared sidebar (the current page's item selected, its collapsed
@@ -13,11 +13,13 @@ import { useCarriedCollapsed, useMode, useNotifications, useSidebarCollapsed } f
 /** @param {Omit<import('../../components/AppShell/AppShell').AppShellProps, 'sidebar'>} props */
 export function AppFrame(props) {
   const pathname = usePathname();
+  const router = useRouter();
   const { mode, setMode } = useMode();
   const { collapsed, setCollapsed } = useSidebarCollapsed();
   // Coming from the playlist workspace (collapsed), the sidebar opens back out rather than appearing open.
   const shownCollapsed = useCarriedCollapsed(collapsed);
   const { notifications, markRead, markAllRead } = useNotifications();
+  const account = useAccount();
 
   return (
     <AppShell
@@ -25,15 +27,17 @@ export function AppFrame(props) {
       sidebar={
         <Sidebar
           items={navigation}
+          bottomItems={bottomNavigation}
           theme={mode}
           onThemeChange={setMode}
           collapsed={shownCollapsed}
           onCollapsedChange={setCollapsed}
           {...account}
-          tenantLogo={<img src={tenantAtp.src} width={26.9692} height={8.00005} alt="" />}
-          userMenu={userMenu}
           notifications={notifications}
-          onNotificationOpen={markRead}
+          onNotificationOpen={(notification) => {
+            markRead(notification);
+            if (notification.href) router.push(notification.href);
+          }}
           onMarkAllNotificationsRead={markAllRead}
           menuProps={{ selectedKeys: [navigationKey(pathname)] }}
         />

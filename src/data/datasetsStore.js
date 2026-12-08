@@ -38,6 +38,10 @@ export const datasetStore = {
     const next = { ...current, ...(typeof change === 'function' ? change(current) : change), updated: today() };
     set([next, ...datasets.filter((d) => d.id !== id)]);
   },
+  /** A new dataset, at the top of the list. @param {Dataset} dataset */
+  add(dataset) {
+    set([dataset, ...datasets]);
+  },
   remove(id) {
     set(datasets.filter((d) => d.id !== id));
   },

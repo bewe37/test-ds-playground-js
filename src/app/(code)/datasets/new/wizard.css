@@ -1,0 +1,786 @@
+/* The new-dataset wizard (Paper: New dataset · 1 Basics, 2 Tag types, 3 Match properties). Colours,
+   radii and type are --wizard-* variables set from the theme's tokens (wizardVars.js), so it follows
+   the colour mode. */
+
+/* The page keeps the scrollbar's room whether or not it scrolls, so opening a tag type (or a step that
+   outgrows the window) doesn't nudge everything sideways when the scrollbar appears. */
+html:has(.wizard) {
+  scrollbar-gutter: stable;
+}
+
+.wizard {
+  --wizard-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--wizard-color-bg-container);
+  color: var(--wizard-color-text);
+}
+
+/* The wizard's own text (the preview's, inside its modal, and the editors on a dataset's Settings) in the theme's type: Prism's Text
+   Base/Normal, 14/22 at the normal weight (500). */
+.wizard,
+.wizard-preview,
+.wizard-embed {
+  font-family: var(--wizard-font-family);
+  font-size: 14px;
+  font-weight: var(--wizard-weight);
+  line-height: 22px;
+}
+
+/* A switch keeps its own size in the details table's column. */
+.wizard-detail-row > .ant-switch {
+  justify-self: start;
+}
+
+.wizard-close.wizard-close {
+  position: fixed;
+  top: 20px;
+  left: 32px;
+  z-index: 3;
+}
+
+/* Sized to its content, so on a short step Back and Continue sit just under it rather than at the
+   bottom of the window. */
+.wizard-main {
+  width: min(1080px, 100% - 48px);
+  margin-inline: auto;
+  padding-top: 80px;
+}
+
+/* The step's title and what it's for, on the content's left edge, 16px above it. */
+.wizard-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.wizard-title {
+  margin: 0;
+  font-size: var(--wizard-title-size);
+  font-weight: var(--wizard-weight-strong);
+  line-height: var(--wizard-title-line);
+  text-wrap: balance;
+}
+
+.wizard-subtitle {
+  margin: 0;
+  color: var(--wizard-color-text-secondary);
+  font-size: 14px;
+  line-height: 22px;
+  text-wrap: pretty;
+}
+
+/* A step's content arrives with a short lift: it happens a handful of times per dataset, and says
+   "this is new" without slowing anyone down. Reduced motion keeps the fade and drops the movement. */
+.wizard-step {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: wizard-step-in 200ms var(--wizard-ease-out);
+}
+
+@keyframes wizard-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wizard-step {
+    animation-name: wizard-step-fade;
+  }
+
+  @keyframes wizard-step-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+/* A bordered panel, as the Paper frames group a step's content. */
+.wizard-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--wizard-color-border);
+  border-radius: var(--wizard-border-radius-lg);
+}
+
+.wizard-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+}
+
+.wizard-panel-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: var(--wizard-weight);
+  line-height: 22px;
+}
+
+/* Basics without its panel (a Settings card): its fields, 16px apart. */
+.wizard-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.wizard-panel-hint {
+  margin-inline-start: 8px;
+  color: var(--wizard-color-text-secondary);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+/* A field: its label (and "Optional"), the control, and a line of help under it. */
+.wizard-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wizard-label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.wizard-optional,
+.wizard-help {
+  color: var(--wizard-color-text-secondary);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.wizard-help {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+/* The field drawing, centred under its select. */
+.wizard-field-preview {
+  display: flex;
+  justify-content: center;
+  padding-top: 8px;
+}
+
+svg.wizard-pitch {
+  display: block;
+  border-radius: var(--wizard-border-radius-lg);
+  outline: 1px solid rgb(255 255 255 / 0.1);
+  outline-offset: -1px;
+}
+
+svg.wizard-pitch * {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1px;
+}
+
+/* Chips: a tag type's details, a stream tag's values, a field's type. antd's outlined Tag (Prism's
+   Tag / Status, Default, Outlined): 22px, spaced by the row rather than their own margins. */
+.wizard-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.wizard-chips > .ant-tag {
+  margin: 0;
+}
+
+/* A row that opens to edit what it summarises: a tag type, a stream tag, a field. */
+.wizard-card {
+  border: 1px solid var(--wizard-color-split);
+  border-radius: var(--wizard-border-radius-lg);
+}
+
+.wizard-card[data-open] {
+  border-color: var(--wizard-color-border);
+}
+
+.wizard-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.wizard-card-head:focus-visible {
+  outline: 2px solid var(--wizard-color-primary-border);
+  outline-offset: -2px;
+}
+
+/* A header with actions of its own (a tag type's ⋯): the toggle fills it, the actions sit after. */
+.wizard-card-bar {
+  display: flex;
+  align-items: center;
+  padding-inline-end: 12px;
+  border-radius: inherit;
+}
+
+.wizard-card-bar > .wizard-card-head {
+  flex: 1;
+  min-width: 0;
+  padding-inline-end: 8px;
+}
+
+.wizard-card-more {
+  flex-shrink: 0;
+}
+
+.wizard-card-name {
+  flex: 0 0 140px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: var(--wizard-weight);
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wizard-card-end {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-inline-start: auto;
+  color: var(--wizard-color-text-secondary);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.wizard-chevron {
+  font-size: 12px;
+  transition: transform 150ms var(--wizard-ease-out);
+}
+
+.wizard-card[data-open] .wizard-card-head .wizard-chevron,
+.wizard-option-head[aria-expanded='true'] .wizard-chevron {
+  transform: rotate(180deg);
+}
+
+/* The line under an open row's head belongs to what opens, so it slides in and out with it. */
+.wizard-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  border-top: 1px solid var(--wizard-color-split);
+}
+
+/* Opening (Reveal.jsx): the body grows from nothing to its height as it fades in, on the wizard's
+   ease-out, and closes a little quicker than it opens. Its height comes from a grid row going from 0fr
+   to 1fr, so it needn't be measured, and clipped while it moves. Reduced motion keeps the fade and
+   drops the growing. */
+.wizard-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 180ms var(--wizard-ease-out);
+}
+
+.wizard-reveal[data-open] {
+  grid-template-rows: 1fr;
+  transition-duration: 220ms;
+}
+
+.wizard-reveal-inner {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+
+.wizard-reveal[data-open] > .wizard-reveal-inner {
+  opacity: 1;
+  transition-duration: 200ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wizard-reveal,
+  .wizard-reveal[data-open] {
+    transition: none;
+  }
+}
+
+.wizard-drag {
+  flex-shrink: 0;
+  color: var(--wizard-color-text-quaternary);
+  cursor: grab;
+}
+
+/* A row's grip: drag it to move the row, or focus it and press the up or down arrow. */
+.wizard-grip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--wizard-color-text-quaternary);
+  cursor: grab;
+  transition: color 120ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wizard-grip:hover {
+    color: var(--wizard-color-text-secondary);
+  }
+}
+
+.wizard-grip:focus-visible {
+  outline: 2px solid var(--wizard-color-primary-border);
+  outline-offset: 1px;
+}
+
+/* A tag type's grip leads its header, 12px in; the name follows 8px after it. */
+.wizard-card-bar[data-sortable] {
+  padding-inline-start: 12px;
+}
+
+.wizard-card-bar[data-sortable] > .wizard-card-head {
+  padding-inline-start: 8px;
+}
+
+/* The row being dragged stays in place, faded; a line says where it'll land. */
+.wizard-card,
+.wizard-detail-row {
+  position: relative;
+}
+
+[data-dragging] {
+  opacity: 0.4;
+}
+
+[data-drop]::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--wizard-color-text);
+  pointer-events: none;
+}
+
+.wizard-card[data-drop='before']::before {
+  top: -6px;
+}
+
+.wizard-card[data-drop='after']::before {
+  bottom: -6px;
+}
+
+.wizard-detail-row[data-drop='before']::before {
+  top: -5px;
+}
+
+.wizard-detail-row[data-drop='after']::before {
+  bottom: -5px;
+}
+
+/* Add tag type, as a row across the top of the list. */
+.wizard-add-row.wizard-add-row {
+  height: 48px;
+}
+
+/* Step 2: a tag type's name, plural and link, then its details. */
+.wizard-tag-names {
+  display: flex;
+  gap: 12px;
+}
+
+.wizard-tag-names > .wizard-field:nth-child(-n + 2) {
+  flex: 0 0 200px;
+}
+
+.wizard-tag-names > .wizard-field:last-child {
+  flex: 1;
+}
+
+.wizard-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-inline: -16px;
+  padding: 16px 16px 0;
+  border-top: 1px solid var(--wizard-color-split);
+}
+
+/* The details table: one column set for the header and every row, so they line up. */
+.wizard-detail-row {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) 150px 204px 72px 32px;
+  align-items: center;
+  gap: 12px;
+}
+
+.wizard-detail-row[data-header] {
+  color: var(--wizard-color-text-secondary);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+/* Step 3: the tree beside its editor; with too little room for both (a phone, a narrow window), the
+   editor under the tree, the full width. By the room it's given, not the screen's. */
+*:has(> .wizard-structure) {
+  container-type: inline-size;
+}
+
+.wizard-structure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: 16px;
+}
+
+@container (max-width: 640px) {
+  .wizard-structure {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.wizard-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--wizard-color-split);
+  border-radius: var(--wizard-border-radius-lg);
+}
+
+.wizard-rule {
+  display: flex;
+  gap: 8px;
+}
+
+.wizard-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--wizard-color-split);
+}
+
+.wizard-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: var(--wizard-weight);
+  line-height: 22px;
+}
+
+.wizard-count {
+  color: var(--wizard-color-text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wizard-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wizard-slot-number {
+  flex: 0 0 18px;
+  color: var(--wizard-color-text-quaternary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+/* Sessions list and Sharing: a summary line that opens to its switches. */
+.wizard-options {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--wizard-color-split);
+}
+
+.wizard-option-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.wizard-option-head:focus-visible {
+  outline: 2px solid var(--wizard-color-primary-border);
+  border-radius: var(--wizard-border-radius-sm);
+}
+
+.wizard-option-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--wizard-color-text-secondary);
+}
+
+.wizard-switches {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 12px;
+}
+
+.wizard-switch {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wizard-switch > .ant-switch {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+/* The footer: under the content, and pinned to the bottom of the window once the page is taller
+   than it. It only gains its surface and hairline while pinned, so a short step doesn't look boxed. */
+.wizard-footer {
+  position: sticky;
+  bottom: -1px;
+  z-index: 2;
+  margin-top: 8px;
+  padding: 12px 24px 13px;
+  border-top: 1px solid transparent;
+  transition-property: background-color, border-color;
+  transition-duration: 150ms;
+  transition-timing-function: ease;
+}
+
+.wizard-footer[data-stuck] {
+  border-top-color: var(--wizard-color-split);
+  background: var(--wizard-color-bg-container);
+}
+
+.wizard-footer-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(1080px, 100%);
+  margin-inline: auto;
+}
+
+.wizard-footer-end {
+  display: flex;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+/* The match page preview. */
+.wizard-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.wizard-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.wizard-preview-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 32px;
+  padding-inline: 12px;
+  border: 1px solid var(--wizard-color-border);
+  border-radius: var(--wizard-border-radius);
+  background: var(--wizard-color-bg-container);
+  color: var(--wizard-color-text-placeholder);
+}
+
+.wizard-preview-control[data-filled] {
+  color: var(--wizard-color-text);
+}
+
+.wizard-preview-empty {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding-inline: 12px;
+  border: 1px dashed var(--wizard-color-border);
+  border-radius: var(--wizard-border-radius);
+  color: var(--wizard-color-text-secondary);
+}
+
+.wizard-preview-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--wizard-color-split);
+  border-radius: var(--wizard-border-radius-lg);
+  background: var(--wizard-color-fill-quaternary);
+}
+
+.wizard-preview-slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.wizard-preview-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 28px;
+  padding-inline: 8px;
+  border: 1px solid var(--wizard-color-border);
+  border-radius: var(--wizard-border-radius);
+  background: var(--wizard-color-bg-container);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.wizard-preview-slot > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The preview's scrollbar, as the playlist panel's (.playlist-scroll): a slim rounded thumb, no track
+   or arrows. Firefox, without ::-webkit-scrollbar, gets its thin one in the same colour. */
+.wizard-scroll::-webkit-scrollbar {
+  width: 10px;
+}
+
+.wizard-scroll::-webkit-scrollbar-track,
+.wizard-scroll::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.wizard-scroll::-webkit-scrollbar-button {
+  display: none;
+}
+
+.wizard-scroll::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 10px;
+  background: var(--wizard-scroll-thumb) padding-box;
+}
+
+.wizard-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: var(--wizard-scroll-thumb-hover);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .wizard-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--wizard-scroll-thumb) transparent;
+  }
+}
+
+/* The settings without their panel (a Settings card): the card's padding is their edge. */
+/* Small secondary text (hints, help, "Optional", counts, column headers, a row's "8 details", the slot
+   numbers): 12/20 at the regular weight and normal tracking. The normal weight (500) and the page's
+   tighter tracking crowd 12px grey text, and keep it from reading as secondary to the 14px it sits by. */
+.wizard-panel-hint,
+.wizard-optional,
+.wizard-help,
+.wizard-count,
+.wizard-slot-number,
+.wizard-card-end,
+.wizard-detail-row[data-header] {
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+/* A many-picker's Select all: the list's first row, ruled off from the rest, in line with its options. */
+.wizard-select-all {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0 0 4px;
+  padding: 0 12px 4px;
+  border-bottom: 1px solid var(--ant-color-split);
+}
+
+/* A row that opens to edit (a stream tag, a field), with little room: its name takes the line with the
+   chevron and actions, its chips go under it, from the name's edge; opened, its fields stack. */
+.wizard-card {
+  container-type: inline-size;
+}
+
+@container (max-width: 480px) {
+  .wizard-card-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'name end' 'chips end';
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 4px;
+    padding: 10px 4px 10px 12px;
+  }
+
+  .wizard-card-head:has(> .wizard-drag) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'drag name end' 'drag chips end';
+  }
+
+  .wizard-card-head > .wizard-drag {
+    grid-area: drag;
+  }
+
+  .wizard-card-name {
+    grid-area: name;
+  }
+
+  .wizard-card-head > .wizard-chips {
+    grid-area: chips;
+  }
+
+  .wizard-card-head > .wizard-card-end {
+    grid-area: end;
+  }
+
+  .wizard-card-bar {
+    padding-inline-end: 8px;
+  }
+
+  .wizard-card-body {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  .wizard-card-body > .wizard-field {
+    width: auto !important;
+  }
+}

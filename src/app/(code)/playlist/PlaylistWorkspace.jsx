@@ -7,17 +7,19 @@ import { AppShell } from '../../../components/AppShell';
 import { PlayerControls, PlayerHeader, usePlayer } from '../../../components/Player';
 import { useComponentTokens } from '../../../components/useComponentTokens';
 import { PlaylistPanel } from '../../../components/PlaylistPanel';
-import { avatarColor, formatTime, initials, toSeconds } from '../../../components/PlaylistPanel/labels';
+import { avatarColor, countLabel, formatTime, initials, toSeconds } from '../../../components/PlaylistPanel/labels';
 import { Sidebar, sidebarTopLine } from '../../../components/Sidebar';
-import tenantAtp from '../../../components/Sidebar/assets/tenant-atp.svg';
 import breakdown from '../../../stories/assets/clips/breakdown.jpg';
 import lineout from '../../../stories/assets/clips/lineout.jpg';
 import maul from '../../../stories/assets/clips/maul.jpg';
 import referee from '../../../stories/assets/clips/referee.jpg';
 import scrum from '../../../stories/assets/clips/scrum.jpg';
 import stadium from '../../../stories/assets/clips/stadium.jpg';
-import { navigation, userMenu } from '../navigation';
+import { bottomNavigation, navigation } from '../navigation';
+import { useAccount } from '../useAccount';
 import { useCarriedCollapsed, useMode, useNotifications, useSidebarCollapsed } from '../../providers';
+import { fileHref, fileStore, useFile } from '../../../data/files';
+import { matches as allMatches } from '../../../data/matches';
 import './playlist.css';
 
 // The playlist workspace, wired as the app will be: one list of clips (in playlist order, times in
@@ -119,6 +121,9 @@ const matches = [
   { key: 'm1', label: `${match} · Sep 18, 2026` },
   { key: 'm2', label: 'Springboks vs Ireland · Sep 27, 2026' },
 ];
+const matchDay = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+/** A match from the Matches page, as the player's match picker names it. */
+const matchOption = (m) => ({ key: `match-${m.id}`, label: `${m.name} · ${matchDay.format(new Date(m.date))}` });
 const streams = [
   { key: 's1', label: 'Stream 1' },
   { key: 's2', label: 'Stream 2' },
@@ -137,8 +142,8 @@ const playlists = [
   { id: 'p4', name: 'New Playlist', current: true },
 ];
 
-// A pretend export, as the app would run it: a file per clip and angle, done a step at a time.
-const MB = 1e6;
+// A pretend export, as the app would ask for it: a file per clip and angle. The Files page's store makes
+// them, a step at a time, and keeps them there.
 function startExport(clips, ids, { angles, resolution, bitrate }) {
   const files = clips
     .filter((clip) => ids.includes(clip.id))
@@ -148,30 +153,25 @@ function startExport(clips, ids, { angles, resolution, bitrate }) {
         clipId: clip.id,
         clipTitle: clip.title,
         angle,
+        fileName: `${clip.title} (${angle}).mp4`,
         status: 'queued',
       })),
     );
   const rate = bitrate === 'auto' ? 'Auto · 12 Mbps' : `${bitrate} Mbps`;
-  return { id: `job-${Date.now()}`, summary: `${resolution === '4k' ? '4K' : resolution} · ${rate}`, files };
-}
-function advance(job) {
-  const files = [...job.files];
-  const i = files.findIndex((file) => file.status === 'exporting');
-  if (i === -1) {
-    const next = files.findIndex((file) => file.status === 'queued');
-    files[next] = { ...files[next], status: 'exporting', progress: 0 };
-  } else {
-    const progress = Math.min(100, files[i].progress + 9);
-    files[i] = progress < 100 ? { ...files[i], progress } : { ...files[i], status: 'ready', progress: undefined, size: (88 + ((i * 7) % 24)) * MB };
-  }
-  return { ...job, files };
+  return { summary: `${resolution === '4k' ? '4K' : resolution} · ${rate}`, files };
 }
 
 /**
  * @param {object} [props]
  * @param {'default' | 'grouped'} [props.layout] Grouped: the sidebar, panel and player as separate rounded panels (a layout idea).
+ * @param {boolean} [props.fresh] Just made with Create playlist: no clips yet.
+ * @param {string} [props.name] A new playlist's name, as given when it was created.
+ * @param {string} [props.matchId] The match (from the Matches page) a new playlist's clips come from.
  */
-export function PlaylistWorkspace({ layout = 'default' } = {}) {
+export function PlaylistWorkspace({ layout = 'default', fresh = false, name, matchId } = {}) {
+  // A new playlist's match goes first in the player's match picker, picked.
+  const chosen = useMemo(() => allMatches.find((m) => m.id === matchId), [matchId]);
+  const matchOptions = useMemo(() => (chosen ? [matchOption(chosen), ...matches] : matches), [chosen]);
   const { mode: theme, setMode: setTheme } = useMode();
   const { token } = antdTheme.useToken();
   // The player's bar colour and edge, for the column it sits in and the panel's edge beside it.
@@ -191,10 +191,11 @@ export function PlaylistWorkspace({ layout = 'default' } = {}) {
   // And it's the app's from then on: back on the lists the sidebar stays as it was left here (closed,
   // unless it was opened here), rather than springing open again.
   const { setCollapsed: setAppCollapsed } = useSidebarCollapsed();
+  const account = useAccount();
   useEffect(() => {
     setAppCollapsed(collapsed);
   }, [collapsed, setAppCollapsed]);
-  const [title, setTitle] = useState('New Playlist');
+  const [title, setTitle] = useState(name || 'New Playlist');
   // The playlist panel's width: its edge drags (or arrows) between these, double-click puts it back.
   const [panelWidth, setPanelWidth] = useState(PANEL_WIDTH);
   const [resizingPanel, setResizingPanel] = useState(false);
@@ -223,16 +224,19 @@ export function PlaylistWorkspace({ layout = 'default' } = {}) {
   // Renaming a clip (the playlist renames in place, in the panel): which, and the name so far.
   const [renaming, setRenaming] = useState(null);
   const { notifications, markRead, markAllRead } = useNotifications();
-  const [clips, setClips] = useState(seedClips);
+  const [clips, setClips] = useState(fresh ? [] : seedClips);
   // The clip open in clip mode (and in the panel), or null for the full match; the clip picked on the
   // timeline; and the clip last opened, which Clip in the header goes back to.
   const [openId, setOpenId] = useState(null);
   const [pickedId, setPickedId] = useState(null);
-  const [lastOpenId, setLastOpenId] = useState('c3');
+  const [lastOpenId, setLastOpenId] = useState(fresh ? null : 'c3');
   const [autoplay, setAutoplay] = useState(false);
-  const [exportJob, setExportJob] = useState(null);
+  // The export the toast follows: it's made, and kept, in the Files page's store, so it carries on if the
+  // playlist's closed. Dismissing the toast only stops following it.
+  const [exportId, setExportId] = useState(null);
+  const exportJob = useFile(exportId) ?? null;
   const [stream, setStream] = useState('s1');
-  const [matchKey, setMatchKey] = useState('m1');
+  const [matchKey, setMatchKey] = useState(chosen ? matchOption(chosen).key : 'm1');
 
   const open = clips.find((c) => c.id === openId) ?? null;
   // The clip whose details the panel shows (opened there), or null for the list.
@@ -298,12 +302,11 @@ export function PlaylistWorkspace({ layout = 'default' } = {}) {
     }, 0);
   };
 
-  // An export runs a file at a time until it's done.
-  useEffect(() => {
-    if (!exportJob?.files.some((file) => file.status === 'queued' || file.status === 'exporting')) return undefined;
-    const timer = setTimeout(() => setExportJob((job) => (job?.id === exportJob.id ? advance(job) : job)), 120);
-    return () => clearTimeout(timer);
-  }, [exportJob]);
+  // Exports the whole playlist, or the clips picked: named after it, and how many clips for a few.
+  const beginExport = (ids, details) => {
+    const name = ids.length === clips.length ? title : `${title}, ${countLabel(ids.length, 'clip')}`;
+    setExportId(fileStore.start({ name, playlist: title, ...startExport(clips, ids, details) }).id);
+  };
 
   const saveRename = () => {
     const name = renaming?.value.trim();
@@ -320,18 +323,17 @@ export function PlaylistWorkspace({ layout = 'default' } = {}) {
       sidebar={
         <Sidebar
           items={navigation}
+          bottomItems={bottomNavigation}
           theme={theme}
           onThemeChange={setTheme}
           collapsed={shownCollapsed}
           onCollapsedChange={setCollapsed}
-          datasetLabel="Dataset"
-          tenantName="ATP"
-          tenantLogo={<img src={tenantAtp.src} width={26.9692} height={8.00005} alt="" />}
-          tenantColor="#082f6f"
-          userName="John McGinn"
-          userMenu={userMenu}
+          {...account}
           notifications={notifications}
-          onNotificationOpen={markRead}
+          onNotificationOpen={(notification) => {
+            markRead(notification);
+            if (notification.href) router.push(notification.href);
+          }}
           onMarkAllNotificationsRead={markAllRead}
           menuProps={{ selectedKeys: ['playlists'] }}
         />
@@ -385,12 +387,9 @@ export function PlaylistWorkspace({ layout = 'default' } = {}) {
               onRenameClip={(clip) => setRenaming({ id: clip.id, value: clip.title })}
               onCaptionChange={(clip, caption) => setClips((all) => all.map((c) => (c.id === clip.id ? { ...c, caption: caption || undefined } : c)))}
               onExport={() =>
-                setExportJob(
-                  startExport(
-                    clips,
-                    clips.map((c) => c.id),
-                    { angles: {}, resolution: '1080p', bitrate: 'auto' },
-                  ),
+                beginExport(
+                  clips.map((c) => c.id),
+                  { angles: {}, resolution: '1080p', bitrate: 'auto' },
                 )
               }
               onShare={() =>
@@ -421,7 +420,7 @@ export function PlaylistWorkspace({ layout = 'default' } = {}) {
               }}
               onReorder={(ids) => setClips((all) => ids.map((id) => all.find((c) => c.id === id)))}
               onSelectionAction={(action, ids, details) => {
-                if (action === 'export') setExportJob(startExport(clips, ids, details));
+                if (action === 'export') beginExport(ids, details);
                 if (action !== 'move' && action !== 'delete') return undefined;
                 const before = clips;
                 setClips(before.filter((c) => !ids.includes(c.id)));
@@ -429,9 +428,14 @@ export function PlaylistWorkspace({ layout = 'default' } = {}) {
               }}
               playlists={playlists}
               exportJob={exportJob}
-              onExportCancel={() => setExportJob(null)}
-              onExportDismiss={() => setExportJob(null)}
-              onExportDownload={() => setExportJob(null)}
+              exportHref={exportJob ? fileHref(exportJob) : undefined}
+              onExportOpen={() => router.push(fileHref(exportJob))}
+              onExportCancel={() => {
+                fileStore.cancel(exportId);
+                setExportId(null);
+              }}
+              onExportDismiss={() => setExportId(null)}
+              onExportDownload={() => fileStore.downloaded(exportId)}
               autoplay={autoplay}
               onAutoplayChange={setAutoplay}
               user={user}
@@ -471,7 +475,7 @@ export function PlaylistWorkspace({ layout = 'default' } = {}) {
               mode={mode}
               onModeChange={(next) => (next === 'clip' ? openClip(picked ?? lastOpenId ?? clips[0]?.id) : closeClip())}
               clipDisabled={!clips.length}
-              matches={matches}
+              matches={matchOptions}
               match={matchKey}
               onMatchChange={setMatchKey}
               height={topLine * 2}
@@ -483,6 +487,8 @@ export function PlaylistWorkspace({ layout = 'default' } = {}) {
               {...player}
               onPause={onPause}
               mode={mode}
+              // The full match opens on the whole video, every clip on its timeline; zooming in narrows it.
+              span={Infinity}
               clip={open ? timelineClips.find((c) => c.id === open.id) : undefined}
               clips={timelineClips}
               selectedClipId={picked}

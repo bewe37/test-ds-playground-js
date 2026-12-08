@@ -35,14 +35,18 @@ const rows = [
 ];
 
 /**
- * @typedef {{ id: string, name: string, description: string }} TagType
- * @typedef {{ mode: 'exact' | 'range', min: number, max: number }} Count
- * @typedef {{ id: string, tagTypeId: string, parentId: string | null, count: Count }} StructureNode A tag type in a
- *   session: parentId null sits under the session itself.
- * @typedef {{ streamTargeting?: string, codingType?: string, location?: string }} AdvancedSettings
+ * A dataset as the new-dataset flow builds it (src/app/(code)/datasets/new/wizardData.js has the parts'
+ * shapes: TagType, MatchTag, StreamTag, Field), saved as is, so its Settings edit it with the same
+ * editors the flow uses.
+ * @typedef {{ streamTargeting?: string, codingType?: string, location?: string, integration?: string }} AdvancedSettings
  * @typedef {{
  *   id: string, name: string, description: string, type: string, updated: string,
- *   tagTypes: TagType[], structure: StructureNode[], streamTagTypes: string[], advanced: AdvancedSettings,
+ *   sessionName: string, field: string | null,
+ *   tagTypes: import('../app/(code)/datasets/new/wizardData').TagType[],
+ *   matchTags: import('../app/(code)/datasets/new/wizardData').MatchTag[],
+ *   streamTags: import('../app/(code)/datasets/new/wizardData').StreamTag[],
+ *   fields: import('../app/(code)/datasets/new/wizardData').Field[],
+ *   advanced: AdvancedSettings,
  * }} Dataset
  */
 
@@ -53,27 +57,66 @@ export const slug = (text) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-// Figma's sample configuration (Dataset Settings, 166:19490), given to every dataset to start with.
-const sampleConfig = () => ({
+// What each sport calls a session, and the field its Location coding draws on (none for motorsport).
+const sessionNames = { Basketball: 'Game', Hockey: 'Game', Motorsport: 'Race' };
+const fieldLayouts = { Tennis: 'tennis', Basketball: 'basketball', Soccer: 'soccer', Hockey: 'hockey', Rugby: 'rugby' };
+
+const detail = (id, name, type, { perMatch = false, inTable = false } = {}) => ({ id, name, type, perMatch, inTable });
+const tagType = (id, name, plural, details) => ({ id, name, plural, filteredBy: null, details });
+// On the session itself: a column and a filter on the Sessions list, and shareable; under another tag,
+// it goes with that one.
+const matchTag = (id, tagTypeId, parentId, rule, slots) => {
+  const top = parentId === null;
+  return {
+    id,
+    tagTypeId,
+    parentId,
+    rule,
+    slots: slots.map((name, i) => ({ id: `${id}-slot-${i}`, name, preset: null })),
+    column: top,
+    filter: top,
+    afterParent: false,
+    sharing: top,
+  };
+};
+
+// Figma's sample configuration (Dataset Settings, 166:19490), in the flow's shape, for every dataset to
+// start with.
+const sampleConfig = (type) => ({
+  sessionName: sessionNames[type] ?? 'Match',
+  field: fieldLayouts[type] ?? null,
   tagTypes: [
-    { id: 'team', name: 'Team', description: 'A team participating in a game' },
-    { id: 'player', name: 'Player', description: 'A player belonging to a team' },
-    { id: 'competition', name: 'Competition', description: 'The competition or league' },
-    { id: 'venue', name: 'Venue', description: 'Where the game takes place' },
-    { id: 'camera-angle', name: 'Camera Angle', description: 'The view used for a stream' },
-    { id: 'coach', name: 'Coach', description: 'A member of the coaching staff' },
+    tagType('team', 'Team', 'Teams', [detail('team-name', 'Name', 'text', { inTable: true }), detail('team-short', 'Short name', 'text', { inTable: true })]),
+    tagType('player', 'Player', 'Players', [
+      detail('player-first', 'First name', 'text', { inTable: true }),
+      detail('player-last', 'Last name', 'text', { inTable: true }),
+      detail('player-position', 'Position', 'list', { inTable: true }),
+      detail('player-number', 'Shirt number', 'whole', { perMatch: true, inTable: true }),
+    ]),
+    tagType('competition', 'Competition', 'Competitions', [
+      detail('competition-name', 'Name', 'text', { inTable: true }),
+      detail('competition-country', 'Country', 'text'),
+    ]),
+    tagType('venue', 'Venue', 'Venues', [detail('venue-name', 'Name', 'text', { inTable: true }), detail('venue-city', 'City', 'text')]),
+    tagType('camera-angle', 'Camera angle', 'Camera angles', [detail('camera-name', 'Name', 'text', { inTable: true })]),
+    tagType('coach', 'Coach', 'Coaches', [detail('coach-name', 'Name', 'text', { inTable: true }), detail('coach-role', 'Role', 'list')]),
   ],
-  structure: [
-    { id: 's-team', tagTypeId: 'team', parentId: null, count: { mode: 'exact', min: 2, max: 2 } },
-    { id: 's-player', tagTypeId: 'player', parentId: 's-team', count: { mode: 'range', min: 0, max: 15 } },
-    { id: 's-competition', tagTypeId: 'competition', parentId: null, count: { mode: 'exact', min: 1, max: 1 } },
-    { id: 's-coach', tagTypeId: 'coach', parentId: 's-competition', count: { mode: 'exact', min: 2, max: 2 } },
+  matchTags: [
+    matchTag('m-competition', 'competition', null, { mode: 'exactly', min: 1, max: 1 }, ['Competition']),
+    matchTag('m-venue', 'venue', null, { mode: 'exactly', min: 1, max: 1 }, ['Venue']),
+    matchTag('m-team', 'team', null, { mode: 'exactly', min: 2, max: 2 }, ['Home team', 'Away team']),
+    matchTag('m-player', 'player', 'm-team', { mode: 'upTo', min: 0, max: 15 }, []),
+    matchTag('m-coach', 'coach', 'm-team', { mode: 'exactly', min: 1, max: 1 }, ['Head coach']),
   ],
-  streamTagTypes: ['camera-angle'],
+  streamTags: [{ id: 's-camera', tagTypeId: 'camera-angle', values: ['Wide', 'Tight'] }],
+  fields: [
+    { id: 'f-weather', name: 'Weather', type: 'list', options: ['Dry', 'Wet'], required: false },
+    { id: 'f-attendance', name: 'Attendance', type: 'whole', options: [], required: false },
+  ],
   advanced: {},
 });
 
-export const seed = rows.map(([name, description, type, updated]) => ({ id: slug(name), name, description, type, updated, ...sampleConfig() }));
+export const seed = rows.map(([name, description, type, updated]) => ({ id: slug(name), name, description, type, updated, ...sampleConfig(type) }));
 
 /** The sample dataset with this id, for the server (a page's metadata). */
 export const seedDataset = (id) => seed.find((d) => d.id === id);

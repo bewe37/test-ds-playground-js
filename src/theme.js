@@ -5,6 +5,7 @@ import lightTokens from '../tokens/light.json';
 import './floating.css';
 import './segmented.css';
 import './selection.css';
+import './narrowActions.css';
 import './table.css';
 
 // Builds antd themes from the Figma variable exports in tokens/.
@@ -104,11 +105,18 @@ function applyFixes(token, components) {
   for (const name of ['Dropdown', 'Table', 'Transfer', 'Splitter']) {
     components[name] = { ...components[name], controlItemBgActiveHover: selectedBg };
   }
+  // Menus sit their items' content 12px in from their edge (4px around the list, then 8px inside each
+  // item), not antd's 16px, so a short menu is no wider than it needs to be.
+  components.Dropdown = { ...components.Dropdown, controlPaddingHorizontal: token.paddingXS };
   // Figma's table header text is the normal weight (500), not antd's fontWeightStrong (600).
   components.Table = { ...components.Table, rowSelectedHoverBg: selectedBg, fontWeightStrong: token.fontWeightNormal ?? components.Table.fontWeightNormal };
   for (const name of ['DatePicker', 'TimePicker']) {
     components[name] = { ...components[name], cellHoverWithRangeBg: token.controlItemBgHover, cellRangeBorderColor: token.colorBorder };
   }
+  // Prism's modal titles are the normal weight (500), as the page headings are, not antd's 600.
+  // Its header has a background of its own in Figma (#fafafa on light), which shows as a grey strip on
+  // the white dialog; it takes the dialog's instead.
+  components.Modal = { ...components.Modal, fontWeightStrong: token.fontWeightNormal ?? 500, headerBg: 'transparent' };
   components.Steps = { ...components.Steps, finishIconBorderColor: token.colorPrimary };
   components.Slider = { ...components.Slider, trackHoverBg: token.colorTextQuaternary };
 }
@@ -185,6 +193,10 @@ function applyAdjustments(token, components, mode) {
     // and light 2% black, which vanishes on white. 3% black steps about as far (~3 L*).
     components.Button = { ...components.Button, defaultShadow: '0 2px 0 rgba(0, 0, 0, 0.03)' };
   }
+
+  // The sidebar's rows: 38px with 2px between (42px a row), not Figma's 40 with 4 (48), so the
+  // navigation reads as a list rather than a stack of buttons.
+  components.Menu = { ...components.Menu, itemHeight: 38, itemMarginBlock: 2 };
 
   // Segmented: hovering only brightens the label; only the selected option gets a surface, and it's
   // clearly lighter than the track. Figma had a hover fill brighter than the selected thumb (dark

@@ -23,3 +23,167 @@
   background-color: currentColor;
   mask: var(--app-shell-icon) center / contain no-repeat;
 }
+
+/* A page's own panel beside the sidebar (AppShell's aside): its own width, full height, and its own
+   scrolling, so a long list in it doesn't move the page. Its scrollbar is the playlist panel's slim
+   one, 8px wide, and its room is always kept: the panel's content leaves no gap of its own at that
+   edge, so it sits 8px from both sides, scrolling or not. */
+.app-shell-aside {
+  flex: 0 0 280px;
+  min-width: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.app-shell-aside::-webkit-scrollbar {
+  width: 8px;
+}
+
+.app-shell-aside::-webkit-scrollbar-track,
+.app-shell-aside::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.app-shell-aside::-webkit-scrollbar-button {
+  display: none;
+}
+
+.app-shell-aside::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: var(--app-shell-scroll-thumb) padding-box;
+}
+
+.app-shell-aside::-webkit-scrollbar-thumb:hover {
+  background-color: var(--app-shell-scroll-thumb-hover);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .app-shell-aside {
+    scrollbar-width: thin;
+    scrollbar-color: var(--app-shell-scroll-thumb) transparent;
+  }
+}
+
+/* Which shell a screen gets, decided here so it's right in the first paint, before any script runs:
+   at md (768px) and up, the sidebar beside the page; below, a top bar over it, its toggle opening the
+   sidebar as a drawer. AppShell writes both shells' spacing; these pick one. */
+.app-shell {
+  --app-shell-gutter: var(--app-shell-gutter-wide);
+  --app-shell-back-top: var(--app-shell-back-top-wide);
+  --app-shell-title-top: var(--app-shell-title-top-wide);
+  --app-shell-back-inset: var(--app-shell-back-inset-wide);
+}
+
+.app-shell-sidebar {
+  display: contents;
+}
+
+/* The page header (PageHeader): Back on its own line, on the sidebar's logo line, then the title. */
+.app-shell-back {
+  padding-top: var(--app-shell-back-top);
+  padding-inline: var(--app-shell-back-inset);
+}
+
+/* (Through the header: antd's Flex style would otherwise take its padding away.) */
+.app-shell-header > .app-shell-title {
+  padding: var(--app-shell-title-top) var(--app-shell-gutter) var(--app-shell-gutter);
+}
+
+@media (min-width: 768px) {
+  .app-shell-topbar {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .app-shell {
+    --app-shell-gutter: var(--app-shell-gutter-narrow);
+    --app-shell-back-top: var(--app-shell-back-top-narrow);
+    --app-shell-title-top: var(--app-shell-title-top-narrow);
+    --app-shell-back-inset: var(--app-shell-back-inset-narrow);
+  }
+
+  /* antd lays a shell with a sider out in a row, its content 0 wide to start; stacked, it takes the width. */
+  .app-shell.ant-layout.ant-layout-has-sider {
+    flex-direction: column;
+  }
+
+  .app-shell.ant-layout.ant-layout-has-sider > .ant-layout-content {
+    width: auto;
+  }
+
+  .app-shell-sidebar {
+    display: none;
+  }
+
+  /* Back is its arrow at the start of the title's line, as in a phone's own nav bar: a square button
+     whose arrow sits on the gutter (the button's 8px either side of its 16px icon, pulled into the
+     gutter), the title 4px after it. Its word stays its name for screen readers. */
+  .app-shell-header:has(> .app-shell-back) {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: var(--app-shell-title-top) var(--app-shell-gutter) var(--app-shell-gutter);
+  }
+
+  .app-shell-header > .app-shell-back {
+    flex: none;
+    margin-inline-start: -8px;
+    padding: 0;
+  }
+
+  .app-shell-back > .ant-btn {
+    width: var(--ant-control-height, 32px);
+    padding-inline: 0;
+  }
+
+  .app-shell-back > .ant-btn > :not(.ant-btn-icon) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .app-shell-header:has(> .app-shell-back) > .app-shell-title {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+  }
+
+  /* A page's own panel, above the page rather than beside it, scrolling away with it: the shell scrolls,
+     not the page under the panel. */
+  .app-shell-aside {
+    flex: none;
+    overflow: visible;
+    padding-inline: var(--app-shell-gutter);
+    border-inline-end: none !important;
+  }
+
+  .app-shell.ant-layout:has(> .app-shell-aside):not([data-narrow-shows]) {
+    overflow-y: auto;
+  }
+
+  .app-shell.ant-layout:has(> .app-shell-aside):not([data-narrow-shows]) > .ant-layout-content {
+    flex: none;
+    overflow: visible !important;
+  }
+
+  /* A list and the item picked from it (narrowShows): one at a time, each the whole screen under the top
+     bar and scrolling on its own, the way a phone's own apps go from a list into an item and back. */
+  .app-shell[data-narrow-shows] > .app-shell-aside {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-gutter: auto;
+    padding-inline: 0;
+  }
+
+  /* (Important: the content's display is inline, a flex column.) */
+  .app-shell[data-narrow-shows='page'] > .app-shell-aside,
+  .app-shell[data-narrow-shows='aside'] > .ant-layout-content {
+    display: none !important;
+  }
+}

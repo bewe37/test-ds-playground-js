@@ -1,6 +1,8 @@
 import { CopyOutlined, DeleteOutlined, MoreOutlined, SettingOutlined } from '@ant-design/icons';
-import { Button, Dropdown, Tag } from 'antd';
+import { Button, Tag } from 'antd';
+import { ActionMenu } from '../components/ActionMenu';
 import Link from 'next/link';
+import { CellMeta } from '../components/InfiniteTable';
 import { Tip } from '../components/Tip';
 import { TruncatedText } from '../components/TruncatedText';
 import { datasetStore } from './datasetsStore';
@@ -21,7 +23,7 @@ export const datasetMenuItems = [
 ];
 
 /**
- * The Datasets table's columns: Name (with a filter), Type as a tag, Last Updated, Description last (it
+ * The Datasets table's columns: Name (no filter: the search above finds by name), Type as a tag, Last Updated, Description last (it
  * takes the room that's left), then each row's More menu.
  * @param {(key: string, dataset: object) => void} [onAction] Called with the menu item's key and the row.
  */
@@ -30,25 +32,33 @@ export function datasetColumns(onAction) {
     {
       title: 'Name',
       dataIndex: 'name',
-      filters: datasetStore.getAll().map(({ name }) => ({ text: name, value: name })),
-      filterSearch: true,
-      onFilter: (value, record) => record.name === value,
       ellipsis: { showTitle: false },
       // A link to its Settings page (the whole row opens it too; the link is for the keyboard and new tabs).
+      // On narrow screens, the hidden columns' type and date go under it.
       render: (name, record) => (
-        <Link href={datasetHref(record)} className="table-link" onClick={(e) => e.stopPropagation()}>
-          <TruncatedText>{name}</TruncatedText>
-        </Link>
+        <>
+          <Link href={datasetHref(record)} className="table-link" onClick={(e) => e.stopPropagation()}>
+            <TruncatedText>{name}</TruncatedText>
+          </Link>
+          <CellMeta parts={[record.type, dateFormat.format(new Date(record.updated))]} />
+        </>
       ),
     },
-    { title: 'Type', dataIndex: 'type', render: (type) => <Tag variant="outlined">{type}</Tag> },
+    { title: 'Type', dataIndex: 'type', responsive: ['md'], render: (type) => <Tag variant="outlined">{type}</Tag> },
     {
       title: 'Last Updated',
       dataIndex: 'updated',
+      responsive: ['md'],
       render: (updated) => dateFormat.format(new Date(updated)),
     },
     // Cut to one line; the whole of it in a tooltip when it's cut (antd's own native title is off).
-    { title: 'Description', dataIndex: 'description', ellipsis: { showTitle: false }, render: (text) => <TruncatedText>{text}</TruncatedText> },
+    {
+      title: 'Description',
+      dataIndex: 'description',
+      responsive: ['md'],
+      ellipsis: { showTitle: false },
+      render: (text) => <TruncatedText>{text}</TruncatedText>,
+    },
     {
       key: 'actions',
       // Named for screen readers; the column shows no heading.
@@ -61,11 +71,11 @@ export function datasetColumns(onAction) {
       // Its clicks (and its menu's, which bubble through React's portal) stay out of the row's own click.
       onCell: () => ({ style: { paddingBlock: 0 }, onClick: (e) => e.stopPropagation() }),
       render: (_, record) => (
-        <Dropdown trigger={['click']} placement="bottomRight" menu={{ items: datasetMenuItems, onClick: ({ key }) => onAction?.(key, record) }}>
+        <ActionMenu title={record.name} placement="bottomRight" menu={{ items: datasetMenuItems, onClick: ({ key }) => onAction?.(key, record) }}>
           <Tip title="More actions">
             <Button type="text" size="small" icon={<MoreOutlined />} aria-label={`More actions for ${record.name}`} />
           </Tip>
-        </Dropdown>
+        </ActionMenu>
       ),
     },
   ];

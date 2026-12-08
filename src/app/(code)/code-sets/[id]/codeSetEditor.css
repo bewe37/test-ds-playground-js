@@ -1,0 +1,229 @@
+/* A code set's page: its codes in the panel beside the sidebar, and the picked code's editor. */
+
+/* The panel, laid out as the sidebar's menu is: items 8px in from its edges and 4px apart, their text
+   12px in from theirs, so "Codes", the codes and Add code all start on one line, 20px in. At the end
+   edge the panel's 8px scrollbar room (kept by the aside) is the 8px, so no padding of its own there. */
+.code-set-codes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: var(--code-title-top) 8px 16px;
+}
+
+.app-shell-aside > .code-set-codes {
+  padding-inline-end: 0;
+}
+
+/* The codes' own Back and title, for a phone, where they're the page (AppShell's narrowShows). */
+.code-set-codes-head {
+  display: none;
+}
+
+.code-set-codes-title {
+  margin: 0;
+  padding-inline: var(--code-item-padding);
+  color: var(--code-title-color);
+  font-size: var(--code-title-size);
+  font-weight: var(--code-title-weight);
+  line-height: var(--code-title-line);
+}
+
+/* Cancel and Create code (a new code) or Save (a created one), at the end of the form, where filling it
+   in finishes. */
+.code-set-form-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* A code with changes not saved yet: a small dot after its name, in its text colour. */
+.code-set-item-unsaved {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-start: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: middle;
+}
+
+/* Add code: the primary button after the codes, a little apart from them, on the same edges as their rows. */
+.code-set-add {
+  padding-top: 8px;
+}
+
+.code-set-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.code-set-item {
+  position: relative;
+}
+
+/* A code: the sidebar's item, 14/22 at the normal weight, its colours by state. Hover and the picked
+   code change colour only, quickly: they're under the pointer all the time. */
+.code-set-item-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: var(--code-item-height);
+  padding: 0 var(--code-item-padding);
+  border: 0;
+  border-radius: var(--code-item-radius);
+  background: transparent;
+  color: var(--code-item-color);
+  font: inherit;
+  font-size: 14px;
+  font-weight: var(--code-item-weight);
+  line-height: 22px;
+  text-align: start;
+  cursor: pointer;
+  transition-property: background-color, color;
+  transition-duration: 120ms;
+  transition-timing-function: ease;
+}
+
+/* A long name is cut at the row's end. */
+.code-set-item > .code-set-item-button {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+  line-height: var(--code-item-height);
+}
+
+.code-set-item-button:focus-visible {
+  outline: 2px solid var(--ant-color-primary-border, currentColor);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .code-set-item-button:hover {
+    background: var(--code-item-hover-bg);
+    color: var(--code-item-hover-color);
+  }
+}
+
+.code-set-item[data-selected] > .code-set-item-button {
+  background: var(--code-item-selected-bg);
+  color: var(--code-item-selected-color);
+}
+
+/* No codes yet (an EmptyState: the keypad, what's missing, and the way to add it), in the middle of
+   what's left of the page, a little above centre. */
+.code-set-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+  padding-bottom: 64px;
+}
+
+.code-set-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* A detail's name beside its type, then what it's for under both. */
+.code-set-detail-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 12px;
+}
+
+/* Seconds before the press and after it, side by side. */
+.code-set-timing {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.code-set-draft-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* On a phone the codes are the page: under the set's name and Back, rows a thumb's height, their names on
+   the title's line (the gutter, less a row's own padding), and nothing shown picked: a code opens rather
+   than being picked beside them. "Codes" stays the list's name for screen readers; the title says it. */
+@media (max-width: 767px) {
+  .code-set-codes {
+    gap: 0;
+    padding: 0 0 32px;
+  }
+
+  .code-set-codes-head {
+    display: block;
+  }
+
+  .code-set-codes-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* (Set on the list: the panel's own values are inline on it.) Names in the text colour: here they're the page's content. */
+  .code-set-codes > .code-set-list {
+    --code-item-height: 48px;
+    --code-item-color: var(--code-item-selected-color);
+    padding-inline: calc(var(--app-shell-gutter) - var(--code-item-padding));
+  }
+
+  .code-set-add {
+    padding-inline: var(--code-item-padding);
+  }
+
+  .code-set-item[data-selected] > .code-set-item-button {
+    background: transparent;
+    color: var(--code-item-color);
+  }
+}
+
+/* An outcome detail's options, a row each: its name, whether it counts as success, and (for a code that
+   asks who received it) whose player that is. */
+.code-set-outcomes {
+  display: flex;
+  flex-direction: column;
+}
+
+.code-set-outcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  border-bottom: 1px solid var(--ant-color-split);
+}
+
+.code-set-outcomes[data-goes] .code-set-outcome {
+  grid-template-columns: minmax(0, 1fr) 120px 200px;
+}
+
+.code-set-outcome:last-child {
+  border-bottom: 0;
+}
+
+.code-set-outcomes-head {
+  min-height: 32px;
+  color: var(--ant-color-text-secondary);
+  font-size: var(--ant-font-size-sm);
+}
+
+.code-set-outcome-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

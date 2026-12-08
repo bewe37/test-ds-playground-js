@@ -1,4 +1,4 @@
-import { MailOutlined } from '@ant-design/icons';
+import { MailOutlined, QuestionCircleOutlined } from '@ant-design/icons';
 import { Flex } from 'antd';
 import { Sidebar } from '../components/Sidebar';
 import { StatefulSidebar, tenantArgs, useToolbarTheme } from './sidebarDemo';
@@ -20,12 +20,26 @@ const items = [
   { key: 'nav-4', icon: <MailOutlined />, label: 'Navigation Item' },
 ];
 
+// Kept above the footer; Help opens the help site in a new tab.
+const bottomItems = [
+  {
+    key: 'help',
+    icon: <QuestionCircleOutlined />,
+    label: (
+      <a href="https://help.example.com" target="_blank" rel="noopener noreferrer">
+        Help
+      </a>
+    ),
+  },
+];
+
 const meta = {
   title: 'Navigation/Sidebar',
   component: Sidebar,
   parameters: { layout: 'fullscreen' },
   args: {
     items,
+    bottomItems,
     collapsed: false,
     ...tenantArgs,
     menuProps: { defaultSelectedKeys: ['sub-2'], defaultOpenKeys: ['submenu'] },

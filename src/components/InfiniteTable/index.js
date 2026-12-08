@@ -1,1 +1,2 @@
-export { InfiniteTable, useInfiniteRows } from './InfiniteTable';
+export { InfiniteTable, LoadMoreMarker, useInfiniteRows } from './InfiniteTable';
+export { CellMeta } from './CellMeta';

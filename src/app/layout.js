@@ -1,10 +1,20 @@
 import { AntdRegistry } from '@ant-design/nextjs-registry';
 import { Providers } from './providers';
+import { themes } from '../theme';
 import './globals.css';
 
 export const metadata = {
   title: 'Code',
   description: 'Code: datasets, playlists and video review.',
+};
+
+// The app opens light; Canvas (providers.jsx) keeps theme-color in step when the Theme row switches it.
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  interactiveWidget: 'resizes-content',
+  themeColor: themes.light.components.Layout.bodyBg,
 };
 
 export default function RootLayout({ children }) {

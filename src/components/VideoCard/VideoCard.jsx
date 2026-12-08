@@ -2,7 +2,8 @@
 
 import { useId } from 'react';
 import { HolderOutlined, MoreOutlined } from '@ant-design/icons';
-import { Avatar, Button, Checkbox, Dropdown, theme as antdTheme } from 'antd';
+import { Avatar, Button, Checkbox, theme as antdTheme } from 'antd';
+import { ActionMenu } from '../ActionMenu';
 import { typography } from '../../theme';
 import { PlayingIcon } from '../icons/PlayingIcon';
 import { avatarColor } from '../people';
@@ -93,11 +94,11 @@ export function VideoCard({
   // Only for the pointer: keyboard and touch move clips from the More menu.
   const grip = draggable && <HolderOutlined className="video-card-grip video-card-raised" aria-hidden />;
   const more = menu && (
-    <Dropdown trigger={['click']} placement="bottomRight" menu={menu}>
+    <ActionMenu title={title} placement="bottomRight" menu={menu}>
       <Tip title="More actions">
         <Button type="text" size="small" icon={<MoreOutlined />} aria-label={`More actions for ${title}`} className="video-card-raised video-card-more" />
       </Tip>
-    </Dropdown>
+    </ActionMenu>
   );
 
   return (
