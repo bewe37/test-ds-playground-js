@@ -47,6 +47,8 @@ import { useMode } from '../../../providers';
 import { BlockSettings } from './BlockSettings';
 import { asksOf, fitsSide, missing, outcomeFor, sideOf, succeeded, withNext } from './chain';
 import { useGrid } from './useGrid';
+import { Field, FIELD_FIT, FIELD_ZOOMS, zoomAt } from './Field';
+import { PhoneCoding } from './PhoneCoding';
 import { wizardVars } from '../../datasets/new/wizardVars';
 import '../../datasets/new/wizard.css';
 import './coding.css';
@@ -100,6 +102,27 @@ const themeVars = (token) => ({
   // The blocks' slim scrollbar, as the app shell's: the thumb, and darker under the pointer.
   '--coding-scroll-thumb': token.colorFill,
   '--coding-scroll-thumb-hover': token.colorTextQuaternary,
+  // The phone layout's (PhoneCoding): its surfaces, the selected fill, and the type scale (12, 14 and 16).
+  '--ant-color-bg-elevated': token.colorBgElevated,
+  '--ant-color-fill': token.colorFill,
+  '--ant-control-item-bg-active': token.controlItemBgActive,
+  '--ant-color-text-light-solid': token.colorTextLightSolid,
+  '--coding-weight-light': token.fontWeightLight,
+  '--coding-weight': token.fontWeightNormal,
+  '--coding-weight-strong': token.fontWeightStrong,
+  ...Object.fromEntries(
+    [
+      ['sm', token.fontSizeSM, token.lineHeightSM],
+      ['', token.fontSize, token.lineHeight],
+      ['lg', token.fontSizeLG, token.lineHeightLG],
+    ].flatMap(([name, size, line]) => {
+      const suffix = name ? `-${name}` : '';
+      return [
+        [`--coding-text${suffix}`, `${size}px`],
+        [`--coding-leading${suffix}`, `${Math.round(size * line)}px`],
+      ];
+    }),
+  ),
 });
 const kindIcon = {
   video: <VideoCameraOutlined />,
@@ -109,7 +132,6 @@ const kindIcon = {
   location: <EnvironmentOutlined />,
   matrix: <TableOutlined />,
 };
-const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 
 /**
  * @typedef {{
@@ -249,11 +271,15 @@ export function CodingPage({ matchId }) {
     onResize: (id, rect) => templateStore.resizeBlock(page.id, id, rect),
   });
 
-  // The clock goes in the first Video block, or out of sight when the page has none (still playing, for
-  // its sound and the timeline). Moved in the same task as the render, so playback never stops.
+  // Which layout shows (CSS picks it; see coding.css): only so the clock moves when it changes.
+  const phone = useMediaQuery(`(max-width: ${token.screenSMMax}px)`);
+  // The clock goes in the first Video block, or, on a phone, the phone layout's video; out of sight when the
+  // page has none (still playing, for its sound and the timeline). The host that's showing wins: both
+  // layouts are on the page, one hidden. Moved in the same task as the render, so playback never stops.
   useLayoutEffect(() => {
     if (!clock) return;
-    const host = hostId && rootRef.current?.querySelector(`[data-clock-host="${hostId}"]`);
+    const hosts = [...(rootRef.current?.querySelectorAll(`[data-clock-host="${hostId}"], [data-clock-host="phone"]`) ?? [])];
+    const host = hosts.find((h) => h.getClientRects().length > 0);
     const place = host || parkRef.current;
     if (place && clock.parentNode !== place) place.appendChild(clock);
   });
@@ -311,6 +337,7 @@ export function CodingPage({ matchId }) {
     setEvents((list) => [event, ...list]);
     setTargetId(event.id);
     setEditing(false);
+    return event;
   };
   const change = (part) => target && setEvents((list) => list.map((e) => (e.id === target.id ? { ...e, ...part(e) } : e)));
   // A tag's team, and the team of the player on an event (who made the pass).
@@ -384,12 +411,19 @@ export function CodingPage({ matchId }) {
     });
   // Deletes an event (with Delete, the Events bar, or its row's menu), with Undo for a few seconds: it goes
   // back where it was.
-  const removeEvent = (id) => {
+  // Takes an event out, and gives back what puts it back where it was (for an Undo).
+  const deleteEvent = (id) => {
     const at = events.findIndex((e) => e.id === id);
     const gone = events[at];
-    if (!gone) return;
+    if (!gone) return null;
     setEvents((list) => list.filter((e) => e.id !== id));
     if (id === targetId) setTargetId(null);
+    return { event: gone, restore: () => setEvents((list) => [...list.slice(0, at), gone, ...list.slice(at)]) };
+  };
+  const removeEvent = (id) => {
+    const deleted = deleteEvent(id);
+    if (!deleted) return;
+    const { event: gone, restore } = deleted;
     const key = `deleted-${id}`;
     toast.open({
       key,
@@ -401,7 +435,7 @@ export function CodingPage({ matchId }) {
             type="link"
             size="small"
             onClick={() => {
-              setEvents((list) => [...list.slice(0, at), gone, ...list.slice(at)]);
+              restore();
               toast.destroy(key);
             }}
           >
@@ -753,6 +787,14 @@ export function CodingPage({ matchId }) {
     );
   };
 
+  // The phone layout's pad: every Codes block's codes on the page, in order, each once; and the players
+  // it offers, of the tag type a Tags block shows that has teams (the players), or else Players.
+  const phoneCodes = [...new Map(blocks.filter((b) => b.kind === 'codes').flatMap((b) => codesOf(b).map((c) => [c.id, c]))).values()];
+  // Its heading, the code sets those blocks show, each once.
+  const phoneSets = [...new Set(blocks.filter((b) => b.kind === 'codes').map((b) => codeSetStore.get(b.codeSetId)?.name))].filter(Boolean).join(' · ');
+  const whoType = tagTypes.find((type) => tagState.tags.some((t) => t.typeId === type.id && t.values.team))?.id ?? 'player';
+  const videoBlock = blocks.find((b) => b.kind === 'video');
+
   const addMenu = {
     className: 'coding-add-menu',
     items: blockKinds.map((k) => ({
@@ -793,6 +835,37 @@ export function CodingPage({ matchId }) {
       >
         {confirmHolder}
         {toastHolder}
+        {/* On a phone, this instead of the workspace (coding.css shows one or the other). */}
+        <PhoneCoding
+          active={phone}
+          title={match?.name ?? template.name}
+          subtitle={page?.name}
+          state={template.states[0]}
+          stateValue={template.states[0] && stateValues[template.states[0].id]}
+          onStateChange={(id, value) => setPicked((p) => ({ ...p, [id]: value }))}
+          angle={videoBlock?.name}
+          player={player}
+          codes={phoneCodes}
+          codeSet={phoneSets}
+          events={resolved}
+          target={target}
+          sides={sides}
+          players={tagState.tags.filter((t) => t.typeId === whoType)}
+          tags={tagState.tags}
+          field={field}
+          onBack={() => router.push('/matches')}
+          onRecord={record}
+          onTag={addTag}
+          onOutcome={pickOutcome}
+          onPlace={placeOnField}
+          onPick={pick}
+          onRelease={() => {
+            setTargetId(null);
+            setEditing(false);
+          }}
+          onRetime={retime}
+          onDelete={deleteEvent}
+        />
         <header className="coding-header">
           <Button type="text" icon={<ArrowLeftOutlined />} aria-label="Back to matches" onClick={() => router.push('/matches')} />
           <h1 className="coding-title">{match?.name ?? template.name}</h1>
@@ -1789,24 +1862,6 @@ function TagGroup({ type, sides, tags, keys, added, receiver, guessed, blocked, 
   );
 }
 
-// The field's zoom: from the whole field to a quarter of it across; the buttons step through these.
-const FIELD_ZOOMS = [1, 1.5, 2, 3, 4];
-const FIELD_FIT = { z: 1, x: 0, y: 0 };
-
-/** A view of the field: `z` its zoom, `x` and `y` its top left corner, as fractions of the field. Kept on the field. */
-function fieldView(z, x, y) {
-  const zoom = clamp(z, 1, FIELD_ZOOMS.at(-1));
-  return { z: zoom, x: clamp(x, 0, 1 - 1 / zoom), y: clamp(y, 0, 1 - 1 / zoom) };
-}
-
-/** Zoomed to `z`, the point at `at` (a fraction of the view across and down) staying where it is. */
-function zoomAt(view, z, at = { x: 0.5, y: 0.5 }) {
-  const next = clamp(z, 1, FIELD_ZOOMS.at(-1));
-  const px = view.x + at.x / view.z;
-  const py = view.y + at.y / view.z;
-  return fieldView(next, px - at.x / next, py - at.y / next);
-}
-
 /**
  * The Location block: the field, and in its header the zoom: out, how far in (which goes back to the whole
  * field), and in. A pinch or Ctrl-scroll zooms where the pointer is; scrolling a zoomed field moves round it.
@@ -1863,144 +1918,5 @@ function LocationWidget({ frame, head, field, ...pick }) {
         )}
       </div>
     </Widget>
-  );
-}
-
-/**
- * The dataset's field, seen from above, to scale, to tap where an event happened; the spot goes on the event picked, and
- * shows here. For an event that goes somewhere: where it started (a ring), then where it ended (a dot), a
- * line between them, dashed while the end is a guess. A drag gives both at once.
- *
- * Zoomed, it shows part of the field (`view`): its lines stay 1px and its spots their size, drawn for the part
- * shown rather than scaled. Two fingers pinch and move it; so do a trackpad's pinch and scroll, Ctrl-scroll with a
- * mouse, and a drag with the middle button.
- */
-function Field({ field, view, onView, location, to, guessed, live, label, onPick }) {
-  const area = useRef(null);
-  const start = useRef(null);
-  const pointers = useRef(new Map());
-  const pinch = useRef(null);
-  // Where a pointer is, as a fraction of the view, and as a point on the whole field.
-  const inView = (e) => {
-    const r = area.current.getBoundingClientRect();
-    return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
-  };
-  const onField = (e) => {
-    const p = inView(e);
-    const v = view;
-    return { x: clamp(v.x + p.x / v.z, 0, 1), y: clamp(v.y + p.y / v.z, 0, 1) };
-  };
-  // A move in pixels, as a move of the view. Each change builds on the last, however many come in a frame.
-  const pan = (dx, dy) => {
-    const r = area.current.getBoundingClientRect();
-    onView((v) => fieldView(v.z, v.x - dx / r.width / v.z, v.y - dy / r.height / v.z));
-  };
-
-  // The wheel: a pinch (Ctrl on), zoom; a scroll, move round a zoomed field. Unzoomed, a scroll is the page's.
-  useEffect(() => {
-    const el = area.current?.parentElement;
-    if (!el) return;
-    const wheel = (e) => {
-      // A trackpad's pinch comes in small steps; a mouse wheel's notch is capped at half again (or a third less).
-      if (e.ctrlKey || e.metaKey) {
-        e.preventDefault();
-        const at = inView(e);
-        onView((v) => zoomAt(v, v.z * Math.exp(-clamp(e.deltaY, -40, 40) * 0.01), at));
-      } else if (view.z > 1.001) {
-        e.preventDefault();
-        pan(-e.deltaX, -e.deltaY);
-      }
-    };
-    el.addEventListener('wheel', wheel, { passive: false });
-    return () => el.removeEventListener('wheel', wheel);
-  });
-
-  const toView = (p) => ({ x: (p.x - view.x) * view.z * 100, y: (p.y - view.y) * view.z * 100 });
-  const from = location && toView(location);
-  const end = to && toView(to);
-  return (
-    <button
-      type="button"
-      className="coding-field-pitch"
-      data-live={live || undefined}
-      data-zoomed={view.z > 1.001 || undefined}
-      style={{ '--coding-field-ratio': field.width / field.height }}
-      aria-label={label}
-      onPointerDown={(e) => {
-        if (e.pointerType === 'mouse' && e.button === 1 && view.z > 1.001) {
-          e.preventDefault();
-          e.currentTarget.setPointerCapture(e.pointerId);
-          pinch.current = { pan: { x: e.clientX, y: e.clientY } };
-          return;
-        }
-        if (e.button !== 0) return;
-        pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (pointers.current.size === 2) {
-          // A second finger: a pinch, not a tap; the first finger's tap is off.
-          start.current = null;
-          const [a, b] = [...pointers.current.values()];
-          pinch.current = { gap: Math.hypot(a.x - b.x, a.y - b.y), mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
-          return;
-        }
-        start.current = { x: e.clientX, y: e.clientY, point: onField(e) };
-      }}
-      onPointerMove={(e) => {
-        const p = pinch.current;
-        if (!p) return;
-        if (p.pan) {
-          pan(e.clientX - p.pan.x, e.clientY - p.pan.y);
-          p.pan = { x: e.clientX, y: e.clientY };
-          return;
-        }
-        if (!pointers.current.has(e.pointerId)) return;
-        pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        const [a, b] = [...pointers.current.values()];
-        const gap = Math.hypot(a.x - b.x, a.y - b.y);
-        const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-        const r = area.current.getBoundingClientRect();
-        onView((v) => {
-          const zoomed = zoomAt(v, (v.z * gap) / p.gap, { x: (mid.x - r.left) / r.width, y: (mid.y - r.top) / r.height });
-          return fieldView(zoomed.z, zoomed.x - (mid.x - p.mid.x) / r.width / zoomed.z, zoomed.y - (mid.y - p.mid.y) / r.height / zoomed.z);
-        });
-        pinch.current = { gap, mid };
-      }}
-      onPointerUp={(e) => {
-        pointers.current.delete(e.pointerId);
-        if (pinch.current) {
-          // The pinch ends when the last finger lifts; until then the other finger only waits.
-          if (pinch.current.pan || pointers.current.size === 0) pinch.current = null;
-          return;
-        }
-        const down = start.current;
-        start.current = null;
-        if (!down) return;
-        const dragged = Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8;
-        onPick(dragged ? { from: down.point, to: onField(e) } : { from: down.point });
-      }}
-      onPointerCancel={(e) => {
-        pointers.current.delete(e.pointerId);
-        start.current = null;
-        if (pointers.current.size === 0) pinch.current = null;
-      }}
-    >
-      <span ref={area} className="coding-field-area">
-        <svg
-          className="coding-field-lines"
-          viewBox={`${view.x * field.width} ${view.y * field.height} ${field.width / view.z} ${field.height / view.z}`}
-          preserveAspectRatio="none"
-          aria-hidden
-        >
-          <rect x={0} y={0} width={field.width} height={field.height} />
-          {field.draw()}
-        </svg>
-        {from && end && (
-          <svg className="coding-path" viewBox="0 0 100 100" preserveAspectRatio="none" data-guessed={guessed || undefined} aria-hidden>
-            <line x1={from.x} y1={from.y} x2={end.x} y2={end.y} />
-          </svg>
-        )}
-        {from && <span className="coding-spot" data-from={end ? true : undefined} style={{ left: `${from.x}%`, top: `${from.y}%` }} />}
-        {end && <span className="coding-spot" data-guessed={guessed || undefined} style={{ left: `${end.x}%`, top: `${end.y}%` }} />}
-      </span>
-    </button>
   );
 }

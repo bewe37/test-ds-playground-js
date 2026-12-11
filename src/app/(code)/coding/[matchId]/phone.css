@@ -1,0 +1,807 @@
+/* The coding page on a phone (PhoneCoding). Shown below md instead of the workspace (coding.css). Its type is the
+   theme's scale: 12 for second lines and hints, 14 for labels, values and lists, 16 for what's tapped (codes,
+   players, outcomes, as antd's large buttons) and for titles. One side margin, --coding-phone-pad, lines up
+   every row's edge; colours and radii are the theme's, through CodingPage's variables. */
+
+.coding-phone {
+  --coding-phone-pad: 16px;
+  display: none;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background: var(--ant-color-bg-layout);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Its own buttons (not antd's) take the text around them; their classes say otherwise. */
+.coding-phone :where(button:not(.ant-btn)) {
+  font: inherit;
+  color: inherit;
+}
+
+.coding-phone-quiet {
+  color: var(--ant-color-text-secondary);
+  font-weight: var(--coding-weight-light);
+}
+
+/* Header: Back, the match and the page, and the period. Its icon buttons through .coding-phone, to outweigh
+   antd's icon-only width (32), which is injected after this. */
+.coding-phone-head {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+  min-height: 48px;
+  padding: 0 var(--coding-phone-pad) 0 2px;
+}
+.coding-phone .coding-phone-icon.ant-btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+.coding-phone .coding-phone-icon-sm.ant-btn {
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+.coding-phone-heading {
+  flex: 1;
+  min-width: 0;
+}
+.coding-phone-title {
+  margin: 0;
+  font-size: var(--coding-text-lg);
+  line-height: var(--coding-leading-lg);
+  font-weight: var(--coding-weight-strong);
+  text-wrap: balance;
+}
+.coding-phone-subtitle {
+  margin: 0;
+  color: var(--ant-color-text-secondary);
+  font-size: var(--coding-text-sm);
+  line-height: var(--coding-leading-sm);
+}
+.coding-phone-pill {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+  height: 32px;
+  padding: 0 10px 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ant-color-fill-tertiary);
+  font-size: var(--coding-text);
+  line-height: var(--coding-leading);
+  font-weight: var(--coding-weight);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.coding-phone-pill-sm {
+  height: 28px;
+  padding: 0 10px;
+}
+.coding-phone-pill-caret {
+  font-size: 10px;
+  color: var(--ant-color-text-secondary);
+}
+.coding-phone-menu-blank {
+  display: inline-block;
+  width: 14px;
+}
+
+/* The video: the page's clock (its one video element) moves in here on a phone. */
+.coding-phone-video {
+  position: relative;
+  flex: none;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  overflow: hidden;
+}
+.coding-phone-angle {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  padding: 2px 8px;
+  border-radius: var(--ant-border-radius-sm);
+  background: rgb(0 0 0 / 55%);
+  color: #fff;
+  font-size: var(--coding-text-sm);
+  line-height: var(--coding-leading-sm);
+  font-weight: var(--coding-weight);
+  pointer-events: none;
+}
+
+/* The transport: the time, back ten, play, forward ten, and the speed. */
+.coding-phone-transport {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: 56px;
+  padding: 0 var(--coding-phone-pad);
+  background: var(--ant-color-bg-elevated);
+}
+.coding-phone-time,
+.coding-phone-rate {
+  flex: none;
+  width: 92px;
+  white-space: nowrap;
+}
+.coding-phone-time {
+  font-weight: var(--coding-weight);
+}
+.coding-phone-rate {
+  display: flex;
+  justify-content: flex-end;
+}
+.coding-phone-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 4px;
+}
+.coding-phone-jump,
+.coding-phone-play {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: var(--coding-weight);
+  cursor: pointer;
+}
+.coding-phone-play {
+  border-radius: 50%;
+  background: var(--ant-color-text);
+  color: var(--ant-color-text-light-solid);
+  font-size: 18px;
+  transition: transform 120ms ease-out;
+}
+.coding-phone-play:active {
+  transform: scale(0.96);
+}
+
+/* The match's timeline. */
+.coding-phone-scrub {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  flex: none;
+  height: 28px;
+  padding: 0 var(--coding-phone-pad) 12px;
+  background: var(--ant-color-bg-elevated);
+  touch-action: none;
+  cursor: pointer;
+  outline: none;
+}
+.coding-phone-scrub:focus-visible .coding-phone-track {
+  outline: 2px solid var(--ant-color-primary-border);
+  outline-offset: 2px;
+}
+.coding-phone-track {
+  position: relative;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--ant-color-fill-tertiary);
+}
+.coding-phone-played {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px 0 0 3px;
+  background: color-mix(in srgb, var(--coding-live) 14%, transparent);
+}
+.coding-phone-mark {
+  position: absolute;
+  top: 2px;
+  height: 8px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ant-color-text) 28%, transparent);
+}
+.coding-phone-mark[data-current] {
+  background: var(--ant-color-text);
+}
+.coding-phone-playhead {
+  position: absolute;
+  top: -4px;
+  width: 2px;
+  height: 20px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--ant-color-text);
+}
+
+/* Under the timeline: the pad or a step, the events bar, and the events sheet over them. */
+.coding-phone-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The pad. */
+.coding-phone-pad,
+.coding-phone-step {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 8px;
+  padding: var(--coding-phone-pad);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.coding-phone-padhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 0 4px;
+  color: var(--ant-color-text-secondary);
+  font-size: var(--coding-text);
+  line-height: var(--coding-leading);
+  font-weight: var(--coding-weight);
+}
+.coding-phone-padhead .coding-phone-quiet {
+  color: var(--ant-color-text-tertiary);
+}
+.coding-phone-codes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.coding-phone-code {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 52px;
+  padding: 4px 8px;
+  border: 1px solid var(--ant-color-fill-tertiary);
+  border-radius: var(--ant-border-radius-lg);
+  background: var(--ant-color-fill-quaternary);
+  font-size: var(--coding-text-lg);
+  line-height: var(--coding-leading-lg);
+  font-weight: var(--coding-weight);
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.coding-phone-code:active,
+.coding-phone-player:active,
+.coding-phone-outcome:active {
+  transform: scale(0.97);
+}
+.coding-phone-code[data-live] {
+  border-color: color-mix(in srgb, var(--coding-live) 55%, transparent);
+  background: color-mix(in srgb, var(--coding-live) 10%, transparent);
+}
+.coding-phone-code-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.coding-phone-live-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--coding-live);
+}
+.coding-phone-elapsed {
+  color: var(--coding-live-text);
+  font-size: var(--coding-text-sm);
+  line-height: 16px;
+}
+
+/* A step: its bar (close, the code, the steps, Next), then what it picks. */
+.coding-phone-stepbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+}
+.coding-phone-stepbar > .coding-phone-icon-sm {
+  margin-left: -10px;
+}
+.coding-phone-chip {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: var(--ant-border-radius-lg);
+  background: var(--ant-color-text);
+  color: var(--ant-color-text-light-solid);
+  font-weight: var(--coding-weight-strong);
+}
+.coding-phone-crumbs {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ant-color-text-tertiary);
+  font-size: var(--coding-text);
+  line-height: var(--coding-leading);
+  font-weight: var(--coding-weight);
+}
+.coding-phone-crumbs li + li::before {
+  content: '›';
+  margin: 0 5px;
+  color: var(--ant-color-text-quaternary);
+  font-weight: var(--coding-weight);
+}
+.coding-phone-crumbs [aria-current] {
+  color: var(--ant-color-text);
+  font-weight: var(--coding-weight-strong);
+}
+.coding-phone-next.ant-btn {
+  flex: none;
+  font-weight: var(--coding-weight-strong);
+}
+.coding-phone-done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 4px 0 12px;
+  border-radius: var(--ant-border-radius-lg);
+  background: var(--ant-color-fill-quaternary);
+}
+.coding-phone .coding-phone-done-check {
+  flex: none;
+  color: var(--coding-live);
+}
+.coding-phone-done-text {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--coding-weight);
+}
+.coding-phone-link {
+  flex: none;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--ant-color-text-secondary);
+  font-weight: var(--coding-weight);
+  cursor: pointer;
+}
+
+/* Who: the sides, then their players, two across. */
+.coding-phone-who {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.coding-phone-sides .ant-segmented-item-label {
+  min-height: 36px;
+  line-height: 36px;
+}
+.coding-phone-players {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.coding-phone-player {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--ant-border-radius-lg);
+  background: var(--ant-color-fill-tertiary);
+  font-size: var(--coding-text-lg);
+  line-height: var(--coding-leading-lg);
+  font-weight: var(--coding-weight);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.coding-phone-player[aria-pressed='true'],
+.coding-phone-outcome[aria-pressed='true'] {
+  background: var(--ant-color-fill-secondary);
+  box-shadow: inset 0 0 0 1.5px var(--ant-color-text);
+}
+.coding-phone-player[data-guessed] {
+  box-shadow: none;
+  outline: 1.5px dashed var(--ant-color-text-tertiary);
+  outline-offset: -1.5px;
+}
+.coding-phone-player .coding-phone-quiet {
+  margin-right: 4px;
+}
+
+/* How: its outcomes, a row each. */
+.coding-phone-outcomes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.coding-phone-outcome {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--ant-border-radius-lg);
+  background: var(--ant-color-fill-tertiary);
+  font-size: var(--coding-text-lg);
+  line-height: var(--coding-leading-lg);
+  font-weight: var(--coding-weight);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.coding-phone-dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--coding-live);
+}
+.coding-phone-dot[data-tone='bad'] {
+  background: var(--ant-color-error);
+}
+
+/* Where: the field, green, its lines light, and the spot large enough to see under a thumb. */
+.coding-phone-where {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.coding-phone-where .coding-field-pitch {
+  width: 100%;
+  border: 0;
+  border-radius: var(--ant-border-radius-lg);
+  background: color-mix(in srgb, var(--coding-live) 12%, var(--ant-color-bg-container));
+}
+.coding-phone-where .coding-field-lines * {
+  stroke: color-mix(in srgb, var(--ant-color-text) 30%, transparent);
+}
+.coding-phone-where .coding-field-lines [fill]:not([fill='none']) {
+  fill: color-mix(in srgb, var(--ant-color-text) 30%, transparent);
+}
+.coding-phone-where .coding-spot {
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border: 0;
+  background: var(--ant-color-text);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--ant-color-text) 22%, transparent);
+}
+.coding-phone-where .coding-spot[data-from] {
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--ant-color-text);
+}
+.coding-phone-hint {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px;
+  color: var(--ant-color-text-secondary);
+  font-size: var(--coding-text-sm);
+  line-height: var(--coding-leading-sm);
+  font-weight: var(--coding-weight);
+}
+
+/* The events bar: how many, and the last (or what's being coded); it opens the sheet. */
+.coding-phone-bar {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px var(--coding-phone-pad) calc(10px + env(safe-area-inset-bottom));
+  border: 0;
+  border-top: 1px solid var(--ant-color-split);
+  background: var(--ant-color-bg-container);
+  text-align: left;
+  cursor: pointer;
+}
+.coding-phone-bar-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.coding-phone-bar-title {
+  font-size: var(--coding-text-lg);
+  line-height: var(--coding-leading-lg);
+  font-weight: var(--coding-weight-strong);
+}
+.coding-phone-count {
+  color: var(--ant-color-text-tertiary);
+  font-weight: var(--coding-weight);
+}
+.coding-phone-bar-status {
+  color: var(--ant-color-text-secondary);
+  font-size: var(--coding-text-sm);
+  line-height: var(--coding-leading-sm);
+  font-weight: var(--coding-weight-light);
+}
+.coding-phone-round {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--ant-color-fill-tertiary);
+}
+.coding-phone .coding-phone-round-btn.ant-btn {
+  flex: none;
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+}
+
+/* What was just saved (or deleted), with Undo: just above the events bar, which stays in reach. */
+.coding-phone-dock {
+  position: relative;
+  flex: none;
+}
+.coding-phone-dock > .coding-phone-bar {
+  width: 100%;
+}
+.coding-phone-toast {
+  position: absolute;
+  left: var(--coding-phone-pad);
+  right: var(--coding-phone-pad);
+  bottom: calc(100% + 8px);
+  /* Over the events sheet too (antd's drawers are 1000), where Delete leaves it. */
+  z-index: 1001;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 6px 6px 14px;
+  border: 1px solid var(--ant-color-fill-secondary);
+  border-radius: var(--ant-border-radius-lg);
+  background: var(--ant-color-bg-elevated);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 35%);
+  font-weight: var(--coding-weight);
+  transition:
+    transform 200ms var(--coding-ease-out),
+    opacity 200ms var(--coding-ease-out);
+}
+@starting-style {
+  .coding-phone-toast {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+.coding-phone-toast-text {
+  flex: 1;
+  min-width: 0;
+}
+.coding-phone-undo.ant-btn {
+  flex: none;
+  height: 40px;
+  font-weight: var(--coding-weight-strong);
+}
+
+/* The events sheet, in the room under the timeline. */
+.coding-phone-sheet.ant-drawer {
+  position: absolute;
+  inset: 0;
+}
+.coding-phone-handle {
+  flex: none;
+  width: 36px;
+  height: 5px;
+  margin: 8px auto 4px;
+  border-radius: 999px;
+  background: var(--ant-color-fill);
+}
+.coding-phone-sheethead {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+  padding: 4px var(--coding-phone-pad) 10px;
+}
+.coding-phone-sheettitle {
+  flex: 1;
+  margin: 0;
+  font-size: var(--coding-text-lg);
+  line-height: var(--coding-leading-lg);
+  font-weight: var(--coding-weight-strong);
+}
+.coding-phone-rows {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ant-color-split);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.coding-phone-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px var(--coding-phone-pad);
+  border: 0;
+  border-bottom: 1px solid var(--ant-color-split);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.coding-phone-row[aria-current] {
+  background: var(--ant-color-fill-tertiary);
+}
+.coding-phone-row-time {
+  flex: none;
+  width: 44px;
+  color: var(--ant-color-text-secondary);
+  font-weight: var(--coding-weight-light);
+}
+.coding-phone-row[aria-current] .coding-phone-row-time {
+  color: var(--ant-color-text);
+  font-weight: var(--coding-weight-strong);
+}
+.coding-phone-row-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.coding-phone-row-code {
+  font-size: var(--coding-text);
+  line-height: var(--coding-leading);
+  font-weight: var(--coding-weight);
+}
+.coding-phone-row[aria-current] .coding-phone-row-code {
+  font-weight: var(--coding-weight-strong);
+}
+.coding-phone-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 6px;
+  color: var(--ant-color-text-secondary);
+  font-size: var(--coding-text-sm);
+  line-height: var(--coding-leading-sm);
+  font-weight: var(--coding-weight-light);
+}
+.coding-phone-row-meta .coding-phone-dot {
+  width: 6px;
+  height: 6px;
+}
+.coding-phone-live {
+  color: var(--coding-live-text);
+}
+.coding-phone-chevron {
+  flex: none;
+  color: var(--ant-color-text-tertiary);
+  font-size: 12px;
+}
+.coding-phone-empty {
+  padding: 16px;
+}
+
+/* One event, opened from the sheet. */
+.coding-phone-edit {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.coding-phone-edithead {
+  display: grid;
+  grid-template-columns: 36px 1fr 36px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px var(--coding-phone-pad) 8px;
+}
+.coding-phone-edithead > .coding-phone-icon-sm:first-child {
+  margin-left: -10px;
+}
+.coding-phone-edittitle {
+  margin: 0;
+  text-align: center;
+  font-size: var(--coding-text-lg);
+  line-height: var(--coding-leading-lg);
+  font-weight: var(--coding-weight-strong);
+}
+.coding-phone-fields {
+  flex: 1;
+  min-height: 0;
+  border-top: 1px solid var(--ant-color-split);
+  overflow-y: auto;
+}
+.coding-phone-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px var(--coding-phone-pad);
+  border: 0;
+  border-bottom: 1px solid var(--ant-color-split);
+  background: none;
+  text-align: left;
+}
+button.coding-phone-field {
+  cursor: pointer;
+}
+.coding-phone-field-time {
+  min-height: 64px;
+}
+.coding-phone-field-label {
+  flex: none;
+  width: 64px;
+  color: var(--ant-color-text-secondary);
+}
+.coding-phone-field-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 8px;
+  flex: 1;
+  min-width: 0;
+  font-size: var(--coding-text);
+  line-height: var(--coding-leading);
+  font-weight: var(--coding-weight);
+}
+.coding-phone-nudges {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+.coding-phone-nudge.ant-btn {
+  min-width: 44px;
+  height: 40px;
+}
+.coding-phone-editfoot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  flex: none;
+  gap: 8px;
+  padding: 12px var(--coding-phone-pad) calc(12px + env(safe-area-inset-bottom));
+}
+.coding-phone-editfoot .ant-btn {
+  height: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coding-phone-toast,
+  .coding-phone-code,
+  .coding-phone-player,
+  .coding-phone-outcome,
+  .coding-phone-play {
+    transition: none;
+  }
+}
+
+/* Below md, the phone layout instead of the workspace; the page is the screen, so the app's top bar goes
+   too (Back, in the header, leads out). */
+@media (max-width: 767px) {
+  .coding-phone {
+    display: flex;
+  }
+  .coding > .coding-header,
+  .coding > .coding-grid,
+  .coding > .coding-player {
+    display: none;
+  }
+  .app-shell:has(.coding-phone) > .app-shell-topbar {
+    display: none;
+  }
+}
