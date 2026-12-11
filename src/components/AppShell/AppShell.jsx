@@ -117,6 +117,8 @@ export function AppShell({ sidebar, title, description, onBack, actions, maxWidt
           onClose={closeSidebar}
           closable={false}
           size={overlayWidth}
+          // A sheet opened from it (the notifications) rises over it; antd would otherwise push it aside.
+          push={false}
           styles={{ body: { padding: 0 }, section: { overflow: 'hidden' } }}
         >
           <SidebarOverlayContext.Provider value={{ width: overlayWidth, onClose: closeSidebar }}>{sidebar}</SidebarOverlayContext.Provider>

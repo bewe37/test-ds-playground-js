@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BellOutlined, BgColorsOutlined, MoonOutlined, MoreOutlined, SunOutlined } from '@ant-design/icons';
-import { Button, ConfigProvider, Dropdown, Flex, Menu, Popover, Segmented, theme as antdTheme } from 'antd';
+import { Button, ConfigProvider, Drawer, Dropdown, Flex, Menu, Popover, Segmented, theme as antdTheme } from 'antd';
 import { Chevron, submenuArrow } from '../icons/Chevron';
 import { floatingConfigs, themes, typography } from '../../theme';
 import { useComponentTokens } from '../useComponentTokens';
@@ -12,6 +12,7 @@ import lockupLight from './assets/code-product-lockup-light.svg';
 import symbol from './assets/code-product-symbol.svg';
 import { Tooltip } from '../Tooltip';
 import { NotificationPanel } from './Notifications';
+import '../OverflowMenu/OverflowMenu.css';
 import './Sidebar.css';
 
 // Prism "Menu" sidebar (Figma node 1213:28650): logo header, inline antd Menu, and a
@@ -179,6 +180,16 @@ export function Sidebar({
         : iconButtonTheme,
     [collapsed, iconButtonTheme],
   );
+  // The footer menu as a sheet (phone): OverflowMenu's rows, 48px and edge to edge, in the sheet's own colours.
+  // Its words in the mode's main text colour: the theme's Menu colour is the sidebar's quieter nav one.
+  const accountSheetTheme = useMemo(() => {
+    const { colorText, marginSM } = antdTheme.getDesignToken(themes[theme]);
+    return {
+      components: {
+        Menu: { itemHeight: 48, itemMarginBlock: 0, itemBg: 'transparent', itemColor: colorText, itemHoverColor: colorText, iconMarginInlineEnd: marginSM },
+      },
+    };
+  }, [theme]);
   // The unread dot's green, as antd derives it in the sidebar's mode (the same as the panel's dots).
   const sidebarSuccess = useMemo(() => antdTheme.getDesignToken(themes[theme]).colorSuccess, [theme]);
   const footerSecondaryText = dark ? menu.darkFooterSecondaryTextColor : menu.footerSecondaryTextColor;
@@ -202,10 +213,10 @@ export function Sidebar({
   // Over the page, the footer menu's submenu it has drilled into, and which way it last moved.
   const [drill, setDrill] = useState(null);
   // The focused item leaves with the list it was in, so focus follows the drill: onto the back row
-  // going in, back onto the submenu's row coming out.
+  // going in, back onto the submenu's row coming out. Drilling only happens over the page, in the sheet.
   useEffect(() => {
     if (!drill) return;
-    const list = document.querySelector('.sidebar-account-menu:not(.ant-dropdown-hidden) .ant-dropdown-menu-root');
+    const list = document.querySelector('.sidebar-account-sheet .ant-menu-root');
     const key = drill.key ? backKey : drill.from;
     list?.querySelector(`[data-menu-id$="-${key}"]`)?.focus();
   }, [drill]);
@@ -337,7 +348,17 @@ export function Sidebar({
         if (e.key === 'Enter' || e.key === ' ') setFocusMenuOnOpen(true);
       }}
       onPointerDown={() => setFocusMenuOnOpen(false)}
-      aria-haspopup={userMenu ? 'menu' : undefined}
+      // On a phone there's no Dropdown around it to do the opening, so the row does (one surface at a time).
+      onClick={
+        overlay && userMenu
+          ? () => {
+              if (userMenuOpen) return closeUserMenu();
+              closeNotifications();
+              setUserMenuOpen(true);
+            }
+          : undefined
+      }
+      aria-haspopup={userMenu ? (overlay ? 'dialog' : 'menu') : undefined}
       aria-expanded={userMenu ? userMenuOpen : undefined}
       data-open={userMenuOpen || undefined}
       style={{
@@ -378,88 +399,126 @@ export function Sidebar({
     </button>
   );
 
-  // Collapsed, it rises onto the rail item above the avatar, riding the closing edge across to the
-  // icon column as it goes. The panel is in the sidebar's mode too.
-  const bell = notifications && (
-    <ConfigProvider theme={bellTheme} {...floatingConfigs[theme]}>
-      <Popover
-        content={
-          <NotificationPanel
-            notifications={notifications}
-            panelRef={panelRef}
-            onMarkAllRead={onMarkAllNotificationsRead}
-            onOpen={(notification) => {
-              closeNotifications();
-              onNotificationOpen?.(notification);
-              overlay?.onClose();
-            }}
-            onKeyDown={(e) => {
-              if (e.key !== 'Escape') return;
-              // Not the overlay's Escape too: this closes the panel, and focus goes back to the bell.
-              e.stopPropagation();
-              closeNotifications();
-              focusBell();
-            }}
-          />
-        }
-        arrow={false}
-        // Expanded, above the bell and centred on it, so it grows out of it; clear of the row, the
-        // usual 4px above it. Collapsed, beside the rail like the footer menu, level with the bell.
-        placement={collapsed ? 'rightBottom' : 'top'}
-        align={{
-          offset: collapsed ? [token.marginXS + bellInset + borderWidth + token.marginXXS, 0] : [0, -((52 - iconButton) / 2 + token.marginXXS)],
-        }}
-        trigger="click"
-        open={notificationsOpen}
-        onOpenChange={(open) => {
-          // One floating surface at a time: it takes over from the footer menu.
-          if (open && userMenuOpen) closeUserMenu();
-          setNotificationsOpen(open);
-        }}
-        afterOpenChange={(open) => {
-          if (open && focusPanelOnOpen.current) panelRef.current?.focus();
-        }}
-        getPopupContainer={overlay ? (node) => node.closest('[role="dialog"]') ?? document.body : undefined}
-        styles={{ container: { padding: 0 } }}
-      >
-        {/* Not while its panel is open; collapsed, beside the rail like the rest of it. */}
-        <Tooltip title={notificationsOpen ? null : 'Notifications'} placement={collapsed ? 'right' : 'top'}>
-          <Button
-            type="text"
-            shape="circle"
-            className="sidebar-bell"
-            aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
-            aria-haspopup="dialog"
-            aria-expanded={notificationsOpen}
-            data-open={notificationsOpen || undefined}
-            icon={
-              <>
-                {/* A rail item's size, measured from inside the button's 1px border. */}
-                <span
-                  className="sidebar-bell-plate"
-                  style={{ inset: -((railItem - iconButton) / 2 + token.lineWidth), borderRadius: Number(menu.itemBorderRadius) }}
-                />
-                <span className="sidebar-bell-icon">
-                  <BellOutlined />
-                  {unread > 0 && <span className="sidebar-bell-dot" />}
-                </span>
-              </>
-            }
-            // As with the footer menu: opened from the keyboard, focus moves into the panel.
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') focusPanelOnOpen.current = true;
-              if (e.key === 'Escape' && notificationsOpen) closeNotifications();
-            }}
-            onPointerDown={() => {
-              focusPanelOnOpen.current = false;
-            }}
-            // Anchored to the row's end, it lands on the icon column as the row narrows to the rail.
-            style={{ position: 'absolute', insetInlineEnd: bellInset, top: (52 - iconButton) / 2, translate: collapsed ? `0 ${-bellLift}px` : undefined }}
-          />
-        </Tooltip>
-      </Popover>
-    </ConfigProvider>
+  const notificationPanel = notifications && (
+    <NotificationPanel
+      notifications={notifications}
+      panelRef={panelRef}
+      onMarkAllRead={onMarkAllNotificationsRead}
+      onOpen={(notification) => {
+        closeNotifications();
+        onNotificationOpen?.(notification);
+        overlay?.onClose();
+      }}
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape') return;
+        // Not the overlay's Escape too: this closes the panel, and focus goes back to the bell.
+        e.stopPropagation();
+        closeNotifications();
+        focusBell();
+      }}
+    />
   );
+
+  // One floating surface at a time: the panel takes over from the footer menu.
+  const toggleNotifications = (open) => {
+    if (open && userMenuOpen) closeUserMenu();
+    setNotificationsOpen(open);
+  };
+
+  // Collapsed, it rises onto the rail item above the avatar, riding the closing edge across to the
+  // icon column as it goes.
+  const bellButton = notifications && (
+    // Not while its panel is open; collapsed, beside the rail like the rest of it.
+    <Tooltip title={notificationsOpen ? null : 'Notifications'} placement={collapsed ? 'right' : 'top'}>
+      <Button
+        type="text"
+        shape="circle"
+        className="sidebar-bell"
+        aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
+        aria-haspopup="dialog"
+        aria-expanded={notificationsOpen}
+        data-open={notificationsOpen || undefined}
+        icon={
+          <>
+            {/* A rail item's size, measured from inside the button's 1px border. */}
+            <span
+              className="sidebar-bell-plate"
+              style={{ inset: -((railItem - iconButton) / 2 + token.lineWidth), borderRadius: Number(menu.itemBorderRadius) }}
+            />
+            <span className="sidebar-bell-icon">
+              <BellOutlined />
+              {unread > 0 && <span className="sidebar-bell-dot" />}
+            </span>
+          </>
+        }
+        // As with the footer menu: opened from the keyboard, focus moves into the panel.
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') focusPanelOnOpen.current = true;
+          if (e.key === 'Escape' && notificationsOpen) closeNotifications();
+        }}
+        onPointerDown={() => {
+          focusPanelOnOpen.current = false;
+        }}
+        // On a phone there's no Popover around it to do the opening, so the bell does.
+        onClick={overlay ? () => toggleNotifications(!notificationsOpen) : undefined}
+        // Anchored to the row's end, it lands on the icon column as the row narrows to the rail.
+        style={{ position: 'absolute', insetInlineEnd: bellInset, top: (52 - iconButton) / 2, translate: collapsed ? `0 ${-bellLift}px` : undefined }}
+      />
+    </Tooltip>
+  );
+
+  // The panel is in the sidebar's mode too. On wider screens it opens beside the bell. On a phone (the
+  // sidebar over the page) it's a sheet up from the bottom, the screen's width: a popover there is wider
+  // than the sidebar it opens from, and was cut off at the screen's edge. A fixed height, as the
+  // popover's list has, so switching tabs doesn't resize it.
+  const bell =
+    notifications &&
+    (overlay ? (
+      <ConfigProvider theme={bellTheme} {...floatingConfigs[theme]}>
+        {bellButton}
+        <Drawer
+          placement="bottom"
+          size="min(640px, 85dvh)"
+          open={notificationsOpen}
+          onClose={closeNotifications}
+          afterOpenChange={(open) => {
+            if (open && focusPanelOnOpen.current) panelRef.current?.focus();
+          }}
+          closable={false}
+          aria-label="Notifications"
+          rootClassName="sidebar-notifications-sheet"
+          styles={{
+            section: { borderStartStartRadius: token.borderRadiusLG, borderStartEndRadius: token.borderRadiusLG },
+            body: { padding: 0, display: 'flex', flexDirection: 'column', minHeight: 0 },
+          }}
+        >
+          <span className="sidebar-sheet-handle" aria-hidden />
+          {notificationPanel}
+        </Drawer>
+      </ConfigProvider>
+    ) : (
+      <ConfigProvider theme={bellTheme} {...floatingConfigs[theme]}>
+        <Popover
+          content={notificationPanel}
+          arrow={false}
+          // Expanded, above the bell and centred on it, so it grows out of it; clear of the row, the
+          // usual 4px above it. Collapsed, beside the rail like the footer menu, level with the bell.
+          placement={collapsed ? 'rightBottom' : 'top'}
+          align={{
+            offset: collapsed ? [token.marginXS + bellInset + borderWidth + token.marginXXS, 0] : [0, -((52 - iconButton) / 2 + token.marginXXS)],
+          }}
+          trigger="click"
+          open={notificationsOpen}
+          onOpenChange={toggleNotifications}
+          afterOpenChange={(open) => {
+            if (open && focusPanelOnOpen.current) panelRef.current?.focus();
+          }}
+          styles={{ container: { padding: 0 } }}
+        >
+          {bellButton}
+        </Popover>
+      </ConfigProvider>
+    ));
 
   // keepUserMenuOpen is only set in the menu's onClick handlers below, which antd calls on click.
   // react-hooks/refs can't tell they're event handlers inside a menu config object (rather than an
@@ -685,7 +744,46 @@ export function Sidebar({
           style={{ borderRadius: Number(menu.itemBorderRadius) }}
         >
           {/* eslint-disable-next-line react-hooks/refs -- the same click handlers (see above). */}
-          {accountMenu ? (
+          {accountMenu && overlay ? (
+            // On a phone, a sheet up from the bottom, as the notifications and every ⋯ menu are: the
+            // screen's width, 48px rows in reach of the thumb. Switch dataset drills in inside it.
+            <>
+              {account}
+              <ConfigProvider {...floatingConfigs[theme]}>
+                <Drawer
+                  placement="bottom"
+                  size="auto"
+                  open={userMenuOpen}
+                  onClose={closeUserMenu}
+                  closable={false}
+                  aria-label="Account"
+                  // The drill class slides a drilled-in (or backed-out) list in from the side it came from.
+                  rootClassName={`action-sheet sidebar-account-sheet${drill ? ` sidebar-drill-${drill.direction}` : ''}`}
+                  styles={{
+                    section: { borderStartStartRadius: token.borderRadiusLG, borderStartEndRadius: token.borderRadiusLG },
+                    body: { display: 'flex', flexDirection: 'column', padding: `0 ${token.paddingXXS}px ${token.paddingXS}px` },
+                  }}
+                >
+                  <span className="sidebar-sheet-handle" aria-hidden />
+                  <ConfigProvider theme={accountSheetTheme}>
+                    <Menu
+                      mode="vertical"
+                      selectable={false}
+                      items={accountMenu.items}
+                      style={{ border: 'none', marginTop: token.marginXS, fontSize: token.fontSizeLG, background: 'transparent' }}
+                      onClick={(info) => {
+                        accountMenu.onClick?.(info);
+                        // The Theme row and drilling in or out keep it open; anything else is done with it.
+                        if (keepUserMenuOpen.current) keepUserMenuOpen.current = false;
+                        else closeUserMenu();
+                      }}
+                    />
+                  </ConfigProvider>
+                </Drawer>
+              </ConfigProvider>
+            </>
+          ) : // eslint-disable-next-line react-hooks/refs -- the same click handlers (see above).
+          accountMenu ? (
             // Opens above the row, ending at its right edge.
             <Dropdown
               // Our chevron on its submenus (Switch dataset), not antd's.
