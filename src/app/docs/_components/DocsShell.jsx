@@ -234,21 +234,15 @@ function NavGroup({ label, children }) {
 function Brand() {
   return (
     <Link href="/docs" className="docs-brand">
-      <svg
-        width="18"
-        height="18"
-        viewBox="0 0 24 24"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path
-          d="M12 3 21.5 20h-19L12 3Z"
-          stroke="var(--docs-brand)"
-          strokeWidth="2"
-          strokeLinejoin="round"
-        />
-        <path d="M12 3v17" stroke="var(--docs-text)" strokeWidth="2" />
-      </svg>
+      {/* White on dark; docs.css inverts it to black in light mode. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        className="docs-brand-mark"
+        src="/hairline/prism-symbol-dark.svg"
+        width="20"
+        height="20"
+        alt=""
+      />
       <span>Prism</span>
       <span className="docs-version">Docs</span>
     </Link>

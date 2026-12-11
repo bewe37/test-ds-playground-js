@@ -111,7 +111,7 @@ const entry = {
       when: "The value tooltip over a dragged handle is antd’s Tooltip.",
     },
     {
-      slug: "antd-input",
+      slug: "input-field",
       when: "The exact figure matters, or the scale has no sensible ends.",
     },
   ],

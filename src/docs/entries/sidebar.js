@@ -770,10 +770,6 @@ const entry = {
       slug: "overflow-menu",
       when: "A row’s own actions, rather than the person’s.",
     },
-    {
-      slug: "antd-menu",
-      when: "What its pages are built on. Use Sidebar for the app’s navigation.",
-    },
   ],
 
   sources: [

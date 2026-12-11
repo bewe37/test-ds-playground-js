@@ -17,7 +17,6 @@ export const entries = {
   "overflow-menu": () => import("./overflow-menu"),
   "confirm-dialog": () => import("./confirm-dialog"),
   "antd-button": () => import("./antd-button"),
-  "antd-input": () => import("./antd-input"),
   "antd-select": () => import("./antd-select"),
   "antd-auto-complete": () => import("./antd-auto-complete"),
   "antd-checkbox": () => import("./antd-checkbox"),
@@ -40,9 +39,7 @@ export const entries = {
   "antd-message": () => import("./antd-message"),
   "antd-tour": () => import("./antd-tour"),
   "antd-table": () => import("./antd-table"),
-  "antd-menu": () => import("./antd-menu"),
   "antd-segmented": () => import("./antd-segmented"),
-  "antd-layout": () => import("./antd-layout"),
   "antd-splitter": () => import("./antd-splitter"),
   "antd-badge": () => import("./antd-badge"),
 };

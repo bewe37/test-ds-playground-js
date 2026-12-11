@@ -225,7 +225,7 @@ const entry = {
       when: "A time of day with no date.",
     },
     {
-      slug: "antd-input",
+      slug: "input-field",
       when: "Free text; it shares the field’s padding and ground.",
     },
   ],

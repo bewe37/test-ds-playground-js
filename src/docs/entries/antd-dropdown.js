@@ -235,10 +235,6 @@ const entry = {
       when: "Picking a value for a form field.",
     },
     {
-      slug: "antd-menu",
-      when: "The sidebar’s navigation, always on screen.",
-    },
-    {
       slug: "antd-popover",
       when: "Details or controls rather than a list.",
     },

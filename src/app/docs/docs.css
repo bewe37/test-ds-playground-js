@@ -91,6 +91,15 @@
   border-radius: var(--docs-radius-sm);
 }
 
+.docs-brand-mark {
+  display: block;
+  flex-shrink: 0;
+}
+
+.docs[data-mode="light"] .docs-brand-mark {
+  filter: invert(1);
+}
+
 .docs-version {
   padding: 0 6px;
   border-radius: var(--docs-radius-sm);
@@ -458,6 +467,7 @@
   grid-template-columns: minmax(0, 760px) 192px;
   gap: 64px;
   max-width: 1120px;
+  margin-inline: auto;
   padding: 40px 56px 96px 64px;
 }
 
@@ -851,6 +861,30 @@
 .docs-stage-inner {
   width: 100%;
   max-width: 720px;
+}
+
+/* An example sits in the middle of the stage, whatever its root: a box of its own width (a form 320
+   wide) by its margins; a row of controls by its items; a stack by its width, its content's. One that
+   fills the stage (a table, a card) is as wide as it either way. Not where the example says otherwise.
+   Through the stage, to outweigh antd's own reset of its Flex's margin. */
+.docs-stage .docs-stage-inner > * {
+  margin-inline: auto;
+}
+
+.docs-stage .docs-stage-inner > .ant-flex:not(.ant-flex-vertical):not([class*='ant-flex-justify']) {
+  justify-content: center;
+}
+
+/* A stack whose items line up on the left (antd's default, stretch, or start) takes its widest item's
+   width; a lone button (what a tooltip, popover or menu opens from) becomes a box of its own width. */
+.docs-stage .docs-stage-inner > .ant-flex-vertical:is(.ant-flex-align-stretch, .ant-flex-align-start),
+.docs-stage .docs-stage-inner > :is(.ant-btn, .ant-transfer) {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.docs-stage .docs-stage-inner > .ant-btn {
+  display: flex;
 }
 
 .docs-preview-code {

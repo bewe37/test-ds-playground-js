@@ -463,10 +463,6 @@ const entry = {
       when: "The sections of a settings page’s content.",
     },
     { slug: "data-table", when: "The list under a Page Toolbar." },
-    {
-      slug: "antd-layout",
-      when: "What it’s built on. Use App Shell for a page of the app.",
-    },
   ],
 
   sources: [

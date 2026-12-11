@@ -17,12 +17,6 @@ export const summaries = {
     "Sets a day, a day and a time, or a range of days, picked from a calendar or typed.",
   "antd-dropdown":
     "Opens a short menu of actions, or of choices, from the button it belongs to.",
-  "antd-input":
-    "Takes a short piece of text, such as a name, a link or a search, or a few lines of description in its TextArea.",
-  "antd-layout":
-    "Frames a page: the ground everything sits on, with the navigation beside the content.",
-  "antd-menu":
-    "Lists the places or actions someone can pick from, and marks the one they’re on.",
   "antd-message":
     "Confirms that what the person just did worked, or didn’t, in a short line at the top of the screen that goes by itself.",
   "antd-modal":

@@ -108,7 +108,7 @@ const entry = {
       when: "The value has to be one of the list.",
     },
     {
-      slug: "antd-input",
+      slug: "input-field",
       when: "Free text with nothing to suggest, or a search over a list already on the page.",
     },
   ],

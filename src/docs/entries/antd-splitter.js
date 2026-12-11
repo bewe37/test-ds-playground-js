@@ -112,10 +112,6 @@ const entry = {
 
   related: [
     {
-      slug: "antd-layout",
-      when: "A fixed frame: the navigation beside the content, not resized by dragging.",
-    },
-    {
       slug: "app-shell",
       when: "The app’s page frame. Its aside (a code set’s list) is a fixed column, not a Splitter.",
     },

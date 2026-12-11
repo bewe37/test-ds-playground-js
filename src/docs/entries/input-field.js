@@ -2,6 +2,8 @@ import Basic from "../examples/input-field/Basic";
 import WithNote from "../examples/input-field/WithNote";
 import LabelledBy from "../examples/input-field/LabelledBy";
 import InACard from "../examples/input-field/InACard";
+import Search from "../examples/input-field/Search";
+import Sizes from "../examples/input-field/Sizes";
 
 const entry = {
   slug: "input-field",
@@ -41,6 +43,65 @@ const entry = {
       title: "In a Section Card",
       caption:
         "Fields in `.section-form-fields`, inside the card: two to a row once the form is 720px wide; in this stage they stack. The disabled Dataset’s tooltip says why it can’t change.",
+    },
+    {
+      component: Search,
+      file: "input-field/Search.jsx",
+      title: "Search",
+      caption:
+        "Outlined over a list, filled in the playlist panel, and small in a coding page’s head. In light mode the filled one takes Prism’s firmer 5% grey.",
+    },
+    {
+      component: Sizes,
+      file: "input-field/Sizes.jsx",
+      title: "Sizes",
+      caption:
+        "Small, middle (the default) and large. Middle and large lose the 1px border from their side padding; small keeps antd’s 7px.",
+    },
+  ],
+
+  adjustments: [
+    {
+      what: "Side padding",
+      change:
+        "`paddingInline` and `paddingInlineLG` are 11: Figma’s 12, less the 1px border. `paddingInlineSM` stays antd’s 7.",
+      why: "Figma measures padding from the outer edge, with the stroke inside; antd adds it inside the border. Small is still antd’s own value, already measured inside the border, so it’s left alone.",
+      source: "theme.js:87–88, 92–96",
+    },
+    {
+      what: "Field ground (dark)",
+      change:
+        "`colorBgContainer` is `#161617`, down from Figma’s `#181819`. Input’s `hoverBg` and `activeBg` keep `#181819` (see Defects).",
+      why: "Cards, tables and fields sit a step closer to the page (`#101012`), so they sit in it rather than on it.",
+      source: "theme.js:223–233",
+    },
+    {
+      what: "Filled ground (light)",
+      change:
+        "`colorFillTertiary`, a filled input’s ground, is 5% black (`#f2f2f2` on white), up from Figma’s 4%. Its hover stays `colorFillSecondary`, 6%.",
+      why: "Greys at 4% faded into white. 5% reads, and stays a step under the 6% hover, so the pair stays apart.",
+      source: "theme.js:202–211",
+    },
+    {
+      what: "Focus ring",
+      change:
+        "`controlOutline` is the primary colour at 10% (light) or 15% (dark): `rgba(21, 21, 21, 0.1)` and `rgba(238, 238, 238, 0.15)`, a 2px ring round the focused field.",
+      why: "Figma exports the ring as a reference to another variable. The theme reads that variable as the primary colour.",
+      source: "theme.js:14–19",
+    },
+    {
+      what: "Text size on iPhone and iPad (shared)",
+      change:
+        "Where `-webkit-touch-callout` is supported (iOS Safari only), inputs and text areas are 16px. Everywhere else they keep the theme’s 14px.",
+      why: "iOS zooms into a field whose text is under 16px, and doesn’t zoom back out.",
+      source: "globals.css:44–59",
+    },
+    {
+      what: "Selected text (shared)",
+      change:
+        "Selected text is black on white in dark mode, and white on the text colour (`#151515`) in light. The app’s rename fields select their whole name on focus.",
+      why: "So a selection reads as a block of light (or of ink) rather than the browser’s blue.",
+      source: "selection.css:1–7, providers.jsx:87–89",
     },
   ],
 
@@ -232,7 +293,7 @@ const entry = {
       },
       {
         text: "It’s a search box in a page’s toolbar, named by its placeholder and its icon.",
-        instead: "antd-input",
+        instead: "antd Input",
       },
       {
         text: "The form keeps its state in antd’s Form, with named fields and rules.",

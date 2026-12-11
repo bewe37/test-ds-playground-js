@@ -181,6 +181,7 @@ const GROUPS = [
         controls: "Step titles in a flow.",
       },
       { name: "lineHeight", kind: "global", controls: "Body text’s line." },
+      { name: "fontWeightLight", kind: "global", controls: "Quiet second lines (400)." },
       { name: "fontWeightNormal", kind: "global", controls: "Most text." },
       { name: "fontWeightStrong", kind: "global", controls: "Emphasis." },
     ],
