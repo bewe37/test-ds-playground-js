@@ -62,7 +62,7 @@ function ShellDemo({ collapsed, showBack, toolbarTheme, content = <Slot />, ...a
 }
 
 const meta = {
-  title: 'Layout/App Shell',
+  title: 'Prism/Shell/App Shell',
   component: AppShell,
   parameters: { layout: 'fullscreen' },
   args: {
@@ -120,11 +120,13 @@ export const AllVariants = {
 };
 
 // Code-V1 166:19176, for any page whose content is a table: PageToolbar (search, then the page's action)
-// and an InfiniteTable, which loads more rows as it's scrolled. Search filters by name, description and
+// and an DataTable, which loads more rows as it's scrolled. Search filters by name, description and
 // type. Each row's More menu reports the item and the row in the Actions panel.
 const onAction = fn();
 
 export const WithTable = {
+  // DatasetsTable opens a dataset with Next's app router (useRouter), which needs mounting here.
+  parameters: { nextjs: { appDirectory: true } },
   args: {
     title: 'Datasets',
     description: 'Manage datasets used across sessions, including their sport type, tag structure, and configuration.',

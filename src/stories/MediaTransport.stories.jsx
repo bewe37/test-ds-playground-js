@@ -8,7 +8,7 @@ import { formatTime } from '../components/time';
 // It reports presses (onPlayPause, onSkip, onStep); the app moves the video and owns the keys.
 
 const meta = {
-  title: 'Media/Transport',
+  title: 'Prism/Media/Transport',
   component: Transport,
   parameters: { layout: 'centered' },
   args: { onSkip: fn(), onStep: fn(), onPlayPause: fn(), secondSteps: true, disabled: false },

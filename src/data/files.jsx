@@ -3,11 +3,11 @@
 import { useSyncExternalStore } from 'react';
 import { DeleteOutlined, DownloadOutlined, LinkOutlined, MoreOutlined, PlaySquareOutlined, ReloadOutlined, StopOutlined } from '@ant-design/icons';
 import { Button } from 'antd';
-import { ActionMenu } from '../components/ActionMenu';
-import { CellMeta } from '../components/InfiniteTable';
+import { OverflowMenu } from '../components/OverflowMenu';
+import { CellMeta } from '../components/DataTable';
 import { countLabel } from '../components/PlaylistPanel/labels';
-import { StatusTag } from '../components/StatusTag';
-import { Tip } from '../components/Tip';
+import { Tag } from '../components/Tag';
+import { Tooltip } from '../components/Tooltip';
 import { TruncatedText } from '../components/TruncatedText';
 
 // The Files page's data: every export made from a playlist (the whole playlist, or the clips picked in
@@ -309,7 +309,7 @@ export function fileColumns(onAction, { statuses = [], owners = [] } = {}) {
       responsive: ['md'],
       filters: statusFilters,
       filteredValue: statuses.length ? statuses : null,
-      render: (_, x) => <StatusTag tone={tones[statusOf(x)]}>{statusText(x)}</StatusTag>,
+      render: (_, x) => <Tag tone={tones[statusOf(x)]}>{statusText(x)}</Tag>,
     },
     {
       title: 'Files',
@@ -341,11 +341,11 @@ export function fileColumns(onAction, { statuses = [], owners = [] } = {}) {
       // Its clicks (and its menu's, which bubble through React's portal) don't open or close the row.
       onCell: () => ({ style: { paddingBlock: 0 }, onClick: (e) => e.stopPropagation() }),
       render: (_, x) => (
-        <ActionMenu title={x.name} placement="bottomRight" menu={{ items: fileMenuItems(x), onClick: ({ key }) => onAction?.(key, x) }}>
-          <Tip title="More actions">
+        <OverflowMenu title={x.name} placement="bottomRight" menu={{ items: fileMenuItems(x), onClick: ({ key }) => onAction?.(key, x) }}>
+          <Tooltip title="More actions">
             <Button type="text" size="small" icon={<MoreOutlined />} aria-label={`More actions for ${x.name}`} />
-          </Tip>
-        </ActionMenu>
+          </Tooltip>
+        </OverflowMenu>
       ),
     },
   ];

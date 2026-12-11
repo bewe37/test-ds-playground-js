@@ -5,6 +5,8 @@ import { MatchesPage } from '../app/(code)/matches/MatchesPage';
 
 const meta = {
   title: 'Code/Matches',
+  // Code's screens are put away for now: left out of the sidebar (and still here to bring back).
+  tags: ['!dev'],
   component: MatchesPage,
   parameters: { layout: 'fullscreen', nextjs: { appDirectory: true, navigation: { pathname: '/matches' } } },
 };

@@ -5,7 +5,7 @@ const { Header, Sider, Content, Footer } = Layout;
 const navItems = ['Home', 'Projects', 'Settings'].map((label) => ({ key: label, label }));
 
 const meta = {
-  title: 'Layout/Layout',
+  title: 'Ant Design/Layout/Layout',
   component: Layout,
   parameters: { layout: 'fullscreen' },
 };

@@ -5,13 +5,13 @@ import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, Flex, message, Result, Tabs, theme as antdTheme } from 'antd';
 import { useRouter } from 'next/navigation';
 import { useConfirm } from '../../../../components/ConfirmDialog';
-import { SettingsCard, useDraft, useUnsavedChanges } from '../../../../components/SettingsCard';
+import { SectionCard, useDraft, useUnsavedChanges } from '../../../../components/SectionCard';
 import { notifyNextPage, useNotice } from '../../../../data/datasetsStore';
 import { TagItemsTable } from '../../../../data/TagItemsTable';
 import { tagStore, useTags } from '../../../../data/tags';
 import { addDetail, TagTypeDetails, TagTypeNames } from '../../datasets/new/TagTypesStep';
 import { wizardVars } from '../../datasets/new/wizardVars';
-import { AppFrame } from '../../AppFrame';
+import { AppFrame, SETTINGS_WIDTH } from '../../AppFrame';
 import '../../datasets/new/wizard.css';
 
 // A tag type's page (Figma: Tags · Players · v1), with Back to the Tags page, titled with the type's
@@ -94,6 +94,9 @@ export function TagTypePage({ typeId, tab: initialTab = 'tags' }) {
     <AppFrame
       title={type.plural}
       onBack={() => leave(back)}
+      // A settings page's width, as a dataset's, a match's or a tag's: on both tabs, so the title, tabs and
+      // Delete don't jump sideways between them. The tags table fits it (a name, a few details, Matches).
+      maxWidth={SETTINGS_WIDTH}
       // Delete at the end of the title's line, as on every settings page: on its Settings.
       actions={
         tab === 'settings' && (
@@ -122,15 +125,15 @@ export function TagTypePage({ typeId, tab: initialTab = 'tags' }) {
             label: 'Settings',
             children: (
               // The new-dataset flow's editors take the theme's type and colours from here, as they do there.
-              <div className="wizard-embed settings-stack" style={wizardVars(token)}>
-                <SettingsCard
+              <div className="wizard-embed section-stack" style={wizardVars(token)}>
+                <SectionCard
                   title="Tag type"
                   description="What one of its tags is called, and many, and the tag type that narrows it."
                   save={{ dirty: names.dirty, invalid: !named, onSave: saveNames, onCancel: names.reset }}
                 >
                   <TagTypeNames tagType={{ ...type, ...names.value }} tagTypes={types} onChange={(part) => names.set((n) => ({ ...n, ...part }))} />
-                </SettingsCard>
-                <SettingsCard
+                </SectionCard>
+                <SectionCard
                   title="Details"
                   description={`What’s kept about each ${type.name.toLowerCase()}, like a name. Those in the table are columns on its Tags.`}
                   extra={
@@ -141,7 +144,7 @@ export function TagTypePage({ typeId, tab: initialTab = 'tags' }) {
                   save={{ dirty: details.dirty, onSave: saveDetails, onCancel: details.reset }}
                 >
                   <TagTypeDetails bare tagType={{ ...type, details: details.value }} onChange={(part) => details.set(part.details)} />
-                </SettingsCard>
+                </SectionCard>
               </div>
             ),
           },

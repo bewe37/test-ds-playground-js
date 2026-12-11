@@ -1,7 +1,7 @@
 import { Button, Flex, Popconfirm } from 'antd';
 
 const meta = {
-  title: 'Feedback/Popconfirm',
+  title: 'Ant Design/Feedback/Popconfirm',
   component: Popconfirm,
   args: { title: 'Delete this item?', description: 'This cannot be undone.', okText: 'Delete', cancelText: 'Cancel' },
   render: (args) => (

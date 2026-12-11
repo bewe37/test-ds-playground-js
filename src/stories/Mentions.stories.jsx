@@ -3,7 +3,7 @@ import { Flex, Mentions } from 'antd';
 const options = ['alex', 'sam', 'jordan'].map((value) => ({ value, label: value }));
 
 const meta = {
-  title: 'Data Entry/Mentions',
+  title: 'Ant Design/Data Entry/Mentions',
   component: Mentions,
   args: { options, placeholder: 'Type @ to mention someone', style: { width: 320 } },
 };

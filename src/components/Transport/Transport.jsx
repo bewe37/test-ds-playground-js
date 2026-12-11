@@ -2,15 +2,15 @@
 
 import { CaretRightFilled, PauseOutlined, StepBackwardOutlined, StepForwardOutlined } from '@ant-design/icons';
 import { Button } from 'antd';
-import { ShortcutLabel } from '../ShortcutLabel';
-import { Tip } from '../Tip';
+import { KeyboardShortcut } from '../KeyboardShortcut';
+import { Tooltip } from '../Tooltip';
 import './Transport.css';
 
 // Prism "Player / Transport": the playback buttons, centred on Play. −10s and +10s either side, then
 // −1s and +1s (dropped where room is short), then a frame back and on beside Play. It only reports
 // presses: the app (or PlayerControls) moves the video, and owns the keys the labels name.
 
-const tip = (title, keys) => <ShortcutLabel keys={keys}>{title}</ShortcutLabel>;
+const tip = (title, keys) => <KeyboardShortcut keys={keys}>{title}</KeyboardShortcut>;
 
 /**
  * @param {object} props
@@ -33,7 +33,7 @@ export function Transport({ playing, onPlayPause, onSkip, onStep, secondSteps = 
     );
   const step = (direction) =>
     onStep && (
-      <Tip title={tip(direction < 0 ? 'Previous frame' : 'Next frame', direction < 0 ? ',' : '.')}>
+      <Tooltip title={tip(direction < 0 ? 'Previous frame' : 'Next frame', direction < 0 ? ',' : '.')}>
         <Button
           type="text"
           icon={direction < 0 ? <StepBackwardOutlined /> : <StepForwardOutlined />}
@@ -41,7 +41,7 @@ export function Transport({ playing, onPlayPause, onSkip, onStep, secondSteps = 
           aria-keyshortcuts={direction < 0 ? ',' : '.'}
           onClick={() => onStep(direction)}
         />
-      </Tip>
+      </Tooltip>
     );
 
   return (
@@ -49,7 +49,7 @@ export function Transport({ playing, onPlayPause, onSkip, onStep, secondSteps = 
       {skip(-10, 'Back 10 seconds', 'Shift+ArrowLeft')}
       {secondSteps && skip(-1, 'Back 1 second', 'ArrowLeft')}
       {step(-1)}
-      <Tip title={disabled && disabledReason ? disabledReason : tip(playing ? 'Pause' : 'Play', 'Space')}>
+      <Tooltip title={disabled && disabledReason ? disabledReason : tip(playing ? 'Pause' : 'Play', 'Space')}>
         <Button
           type="primary"
           shape="circle"
@@ -61,7 +61,7 @@ export function Transport({ playing, onPlayPause, onSkip, onStep, secondSteps = 
           disabled={disabled}
           onClick={onPlayPause}
         />
-      </Tip>
+      </Tooltip>
       {step(1)}
       {secondSteps && skip(1, 'Forward 1 second', 'ArrowRight')}
       {skip(10, 'Forward 10 seconds', 'Shift+ArrowRight')}

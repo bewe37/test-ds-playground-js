@@ -1,9 +1,9 @@
 import { CopyOutlined, DeleteOutlined, ExpandAltOutlined, MoreOutlined, ShareAltOutlined } from '@ant-design/icons';
 import { Button } from 'antd';
-import { ActionMenu } from '../components/ActionMenu';
+import { OverflowMenu } from '../components/OverflowMenu';
 import Link from 'next/link';
-import { CellMeta } from '../components/InfiniteTable';
-import { Tip } from '../components/Tip';
+import { CellMeta } from '../components/DataTable';
+import { Tooltip } from '../components/Tooltip';
 import { TruncatedText } from '../components/TruncatedText';
 import breakdown from '../stories/assets/clips/breakdown.jpg';
 import lineout from '../stories/assets/clips/lineout.jpg';
@@ -167,11 +167,11 @@ export function playlistColumns(onAction, { owners = [] } = {}) {
       // Its clicks (and its menu's, which bubble through React's portal) stay out of the row's own click.
       onCell: () => ({ style: { paddingBlock: 0 }, onClick: (e) => e.stopPropagation() }),
       render: (_, record) => (
-        <ActionMenu title={record.name} placement="bottomRight" menu={{ items: playlistMenuItems(record), onClick: ({ key }) => onAction?.(key, record) }}>
-          <Tip title="More actions">
+        <OverflowMenu title={record.name} placement="bottomRight" menu={{ items: playlistMenuItems(record), onClick: ({ key }) => onAction?.(key, record) }}>
+          <Tooltip title="More actions">
             <Button type="text" size="small" icon={<MoreOutlined />} aria-label={`More actions for ${record.name}`} />
-          </Tip>
-        </ActionMenu>
+          </Tooltip>
+        </OverflowMenu>
       ),
     },
   ];

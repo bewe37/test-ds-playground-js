@@ -4,7 +4,7 @@ import { expect } from 'storybook/test';
 const { Title, Text, Paragraph, Link } = Typography;
 
 const meta = {
-  title: 'General/Typography',
+  title: 'Ant Design/General/Typography',
   component: Text,
   args: { children: 'The quick brown fox jumps over the lazy dog' },
 };

@@ -20,7 +20,7 @@ function Cell({ label }) {
 const cell = (label) => <Cell label={label} />;
 
 const meta = {
-  title: 'Layout/Grid',
+  title: 'Ant Design/Layout/Grid',
   component: Row,
   args: { gutter: 16 },
   render: (args) => (

@@ -1,8 +1,44 @@
+// Docs pages that were renamed when the components were made generic, and the product-only pages
+// that were taken out of the docs. Old links and open tabs land on the page that replaced them.
+const RENAMED_DOCS = {
+  tip: 'tooltip',
+  'action-menu': 'overflow-menu',
+  'infinite-table': 'data-table',
+  'structure-tree': 'tree',
+  'status-tag': 'tag',
+  'settings-card': 'section-card',
+  'settings-field': 'input-field',
+  'video-card': 'media-card',
+  'playlist-card': 'collection-card',
+};
+const REMOVED_DOCS = [
+  'player-controls',
+  'timeline',
+  'transport',
+  'annotation-card',
+  'playlist-panel',
+  'truncated-text',
+  'keyboard-shortcut',
+  'shortcut-label',
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // No cacheComponents (or partialPrefetching, which needs it): antd's style registry seeds its
   // cache with Math.random() while rendering, which Cache Components refuses to prerender. The
   // fix it suggests, <Suspense> around the registry, would make every page fully dynamic.
+
+  // Temporary (307) rather than permanent, so browsers don't cache them while the docs settle.
+  async redirects() {
+    return [
+      ...Object.entries(RENAMED_DOCS).map(([from, to]) => ({
+        source: `/docs/${from}`,
+        destination: `/docs/${to}`,
+        permanent: false,
+      })),
+      ...REMOVED_DOCS.map((slug) => ({ source: `/docs/${slug}`, destination: '/docs', permanent: false })),
+    ];
+  },
 };
 
 export default nextConfig;

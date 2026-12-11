@@ -1,7 +1,7 @@
 import { Button, Space } from 'antd';
 
 const meta = {
-  title: 'General/Button',
+  title: 'Ant Design/General/Button',
   component: Button,
   args: { children: 'Button' },
 };

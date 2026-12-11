@@ -1,0 +1,85 @@
+/* Input Field: antd's Form.Item with Prism's spacing. Its name 8px over the control, a note or error 4px
+   under it in the small size; no margin of its own, so the form around it (.section-form-fields, a flow's
+   panel) sets the gap between fields. Every size and colour is antd's own token variable. */
+.ant-form-item.input-field {
+  margin-bottom: 0;
+}
+
+.input-field .ant-form-item-label {
+  padding-bottom: var(--ant-margin-xs);
+  line-height: var(--ant-line-height);
+}
+
+.input-field .ant-form-item-label > label {
+  height: auto;
+  color: var(--ant-color-text);
+  font-size: var(--ant-font-size);
+}
+
+/* The name, its ⓘ and "(Optional)", 4px apart on one line. */
+.input-field-label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ant-margin-xxs);
+}
+
+.input-field-optional {
+  color: var(--ant-color-text-secondary);
+  font-size: var(--ant-font-size-sm);
+}
+
+/* The ⓘ: secondary, a step smaller than the name, centred on it; the text colour while it's hovered or
+   focused, as its tooltip opens. */
+.input-field-help {
+  display: inline-flex;
+  align-self: center;
+  border-radius: 50%;
+  color: var(--ant-color-text-secondary);
+  font-size: var(--ant-font-size-sm);
+  cursor: help;
+  outline: none;
+  transition: color 120ms ease;
+}
+
+.input-field-help:focus-visible {
+  color: var(--ant-color-text);
+  box-shadow: 0 0 0 2px var(--ant-color-primary-border);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .input-field-help:hover {
+    color: var(--ant-color-text);
+  }
+}
+
+/* A control and what goes with it (a preview), stacked 8px apart. */
+.input-field-control {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ant-margin-xs);
+  min-width: 0;
+}
+
+/* An error (help) or a note (extra): 12/20, 4px under the control. */
+.input-field .ant-form-item-explain,
+.input-field .ant-form-item-extra {
+  margin-top: var(--ant-margin-xxs);
+  font-size: var(--ant-font-size-sm);
+  line-height: 20px;
+  text-wrap: pretty;
+}
+
+.input-field .ant-form-item-extra {
+  color: var(--ant-color-text-secondary);
+}
+
+/* The tooltip's words, for the control's aria-describedby: read, not shown. */
+.input-field-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

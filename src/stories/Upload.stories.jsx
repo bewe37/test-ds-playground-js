@@ -8,7 +8,7 @@ const fileList = [
 
 // beforeUpload returning false keeps files local instead of POSTing them anywhere.
 const meta = {
-  title: 'Data Entry/Upload',
+  title: 'Ant Design/Data Entry/Upload',
   component: Upload,
   args: { beforeUpload: () => false },
   render: (args) => (

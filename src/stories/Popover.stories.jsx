@@ -1,7 +1,7 @@
 import { Button, Flex, Popover } from 'antd';
 
 const meta = {
-  title: 'Data Display/Popover',
+  title: 'Ant Design/Data Display/Popover',
   component: Popover,
   args: { title: 'Title', content: 'Popover content' },
   render: (args) => (

@@ -8,18 +8,19 @@ export const metadata = {
   description: 'Code: datasets, playlists and video review.',
 };
 
-// The app opens light; Canvas (providers.jsx) keeps theme-color in step when the Theme row switches it.
+// The app opens dark; Canvas (providers.jsx) keeps theme-color in step when the Theme row switches it.
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
   interactiveWidget: 'resizes-content',
-  themeColor: themes.light.components.Layout.bodyBg,
+  themeColor: themes.dark.components.Layout.bodyBg,
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    // Dark from the first paint, before Canvas (providers.jsx) takes over on the client: no white flash.
+    <html lang="en" style={{ colorScheme: 'dark', backgroundColor: themes.dark.token.colorBgContainer }}>
       <head>
         {/* Fonts named in tokens/*.json (fontFamily, fontFamilyCode), as Storybook's preview-head.html loads them. */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />

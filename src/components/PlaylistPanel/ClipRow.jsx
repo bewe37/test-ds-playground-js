@@ -3,8 +3,8 @@
 import { memo } from 'react';
 import { ArrowDownOutlined, ArrowUpOutlined, ExpandAltOutlined, VerticalAlignTopOutlined } from '@ant-design/icons';
 import { submenuArrow } from '../icons/Chevron';
-import { isApplePlatform, ShortcutLabel } from '../ShortcutLabel';
-import { VideoCard } from '../VideoCard';
+import { isApplePlatform, KeyboardShortcut } from '../KeyboardShortcut';
+import { MediaCard } from '../MediaCard';
 
 // Prism "Playlist / Clip row" (Figma 26211:67692): Default, Hovered and Playing. The whole row plays
 // the clip; the checkbox, commenters and More menu sit above that and keep their own actions.
@@ -21,8 +21,8 @@ function moveItems(canMove, first, last) {
   const alt = isApplePlatform() ? '⌥' : 'Alt';
   return [
     { key: 'move:top', icon: <VerticalAlignTopOutlined />, label: 'Move to top', disabled: !canMove || first },
-    { key: 'move:up', icon: <ArrowUpOutlined />, label: 'Move up', extra: <ShortcutLabel keys={[alt, '↑']} />, disabled: !canMove || first },
-    { key: 'move:down', icon: <ArrowDownOutlined />, label: 'Move down', extra: <ShortcutLabel keys={[alt, '↓']} />, disabled: !canMove || last },
+    { key: 'move:up', icon: <ArrowUpOutlined />, label: 'Move up', extra: <KeyboardShortcut keys={[alt, '↑']} />, disabled: !canMove || first },
+    { key: 'move:down', icon: <ArrowDownOutlined />, label: 'Move down', extra: <KeyboardShortcut keys={[alt, '↓']} />, disabled: !canMove || last },
     { type: 'divider' },
   ];
 }
@@ -97,7 +97,7 @@ export const ClipRow = memo(function ClipRow({
   };
 
   return (
-    <VideoCard
+    <MediaCard
       as="li"
       className="playlist-clip"
       title={clip.title}
@@ -127,7 +127,7 @@ export const ClipRow = memo(function ClipRow({
       onKeyDown={onKeyDown}
       // Not from the checkbox, commenters or More: they have their own clicks.
       onDoubleClick={(e) => {
-        if (!e.target.closest('.video-card-raised')) onOpen(clip);
+        if (!e.target.closest('.media-card-raised')) onOpen(clip);
       }}
       {...(draggable && {
         onDragStart: (e) => drag.start(e, clip),

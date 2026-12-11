@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { ArrowLeftOutlined, DeleteOutlined, DownloadOutlined, EditOutlined, SearchOutlined, ShareAltOutlined } from '@ant-design/icons';
 import { Button, Input, Select, theme as antdTheme } from 'antd';
 import { EmptyState } from '../EmptyState';
-import { Tip } from '../Tip';
+import { Tooltip } from '../Tooltip';
 import { typography } from '../../theme';
 import { usePlaylistTokens } from '../playlistTokens';
 import { useMediaQuery } from '../useMediaQuery';
@@ -344,7 +344,7 @@ export function PlaylistPanel({
     if (!fx || !list) return;
     moveFx.current = null;
     const row = rowOf(list, fx.id);
-    row?.querySelector('.video-card-title')?.focus({ preventScroll: true });
+    row?.querySelector('.media-card-title')?.focus({ preventScroll: true });
     if (fx.via === 'drag') {
       if (reducedMotion) return;
       for (const [id, top] of rowTops(list)) {
@@ -565,7 +565,7 @@ export function PlaylistPanel({
     if (!back || !listRef.current) return;
     listReturn.current = null;
     listRef.current.scrollTop = back.scrollTop;
-    rowOf(listRef.current, back.id)?.querySelector('.video-card-title')?.focus({ preventScroll: true });
+    rowOf(listRef.current, back.id)?.querySelector('.media-card-title')?.focus({ preventScroll: true });
     // Keyed by the open clip only: a re-render of the same view doesn't move focus.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openClip?.id]);
@@ -660,10 +660,10 @@ export function PlaylistPanel({
       <div className="playlist-view" hidden={Boolean(openClip)} style={{ gap: token.margin }}>
         <header className="playlist-panel-header" style={{ gap: token.marginXS }}>
           {onBack && (
-            <Tip title="Back">
+            <Tooltip title="Back">
               {/* 14px, as the pencil beside the title: a full 16px arrow reads bigger than the header's other icons. */}
               <Button type="text" icon={<ArrowLeftOutlined style={{ fontSize: token.fontSize }} />} aria-label="Back" onClick={onBack} />
-            </Tip>
+            </Tooltip>
           )}
           <div className="playlist-panel-title" style={{ gap: token.marginXXS }}>
             {/* Figma's Text LG/Normal. */}
@@ -683,7 +683,7 @@ export function PlaylistPanel({
               }}
             />
             {(onTitleChange || onRename) && !editingTitle && (
-              <Tip title="Rename">
+              <Tooltip title="Rename">
                 {/* A link button: no fill on hover, only its colour, as an inline edit's pencil beside a title. */}
                 <Button
                   color="default"
@@ -693,12 +693,12 @@ export function PlaylistPanel({
                   aria-label="Rename playlist"
                   onClick={onTitleChange ? () => setEditingTitle(true) : onRename}
                 />
-              </Tip>
+              </Tooltip>
             )}
           </div>
           <div className="playlist-panel-actions" style={{ gap: token.marginXXS }}>
             {onAutoplayChange && (
-              <Tip title={autoplay ? 'Autoplay is on' : 'Autoplay is off'}>
+              <Tooltip title={autoplay ? 'Autoplay is on' : 'Autoplay is off'}>
                 <Button
                   type="text"
                   icon={<AutoplayIcon on={autoplay} />}
@@ -706,17 +706,17 @@ export function PlaylistPanel({
                   aria-pressed={autoplay}
                   onClick={() => onAutoplayChange(!autoplay)}
                 />
-              </Tip>
+              </Tooltip>
             )}
             {onExport && (
-              <Tip title="Export playlist">
+              <Tooltip title="Export playlist">
                 <Button type="text" icon={<DownloadOutlined />} aria-label="Export playlist" onClick={onExport} />
-              </Tip>
+              </Tooltip>
             )}
             {onShare && (
-              <Tip title="Share playlist">
+              <Tooltip title="Share playlist">
                 <Button type="text" icon={<ShareAltOutlined />} aria-label="Share playlist" onClick={onShare} />
-              </Tip>
+              </Tooltip>
             )}
           </div>
         </header>

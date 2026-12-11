@@ -1,7 +1,7 @@
 import { Checkbox, Flex } from 'antd';
 
 const meta = {
-  title: 'Data Entry/Checkbox',
+  title: 'Ant Design/Data Entry/Checkbox',
   component: Checkbox,
   args: { children: 'Checkbox' },
 };

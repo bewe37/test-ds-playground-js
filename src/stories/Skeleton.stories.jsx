@@ -1,7 +1,7 @@
 import { Flex, Skeleton } from 'antd';
 
 const meta = {
-  title: 'Feedback/Skeleton',
+  title: 'Ant Design/Feedback/Skeleton',
   component: Skeleton,
   args: { active: true, avatar: true, paragraph: { rows: 3 } },
 };

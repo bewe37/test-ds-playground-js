@@ -277,7 +277,7 @@ function StatefulPanel({
 }
 
 const meta = {
-  title: 'Media/Playlist Panel',
+  title: 'Prism/Media/Playlist Panel',
   component: PlaylistPanel,
   parameters: { layout: 'fullscreen' },
   args: {

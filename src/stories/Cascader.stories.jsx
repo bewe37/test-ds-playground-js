@@ -18,7 +18,7 @@ const options = [
 ];
 
 const meta = {
-  title: 'Data Entry/Cascader',
+  title: 'Ant Design/Data Entry/Cascader',
   component: Cascader,
   args: { options, placeholder: 'Select a location', style: { width: 240 } },
 };

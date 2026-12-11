@@ -1,7 +1,7 @@
 import { Flex, Tag } from 'antd';
 
 const meta = {
-  title: 'Data Display/Tag',
+  title: 'Ant Design/Data Display/Tag',
   component: Tag,
   args: { children: 'Tag' },
 };

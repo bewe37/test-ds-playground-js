@@ -1,7 +1,7 @@
 import { Alert, Flex } from 'antd';
 
 const meta = {
-  title: 'Feedback/Alert',
+  title: 'Ant Design/Feedback/Alert',
   component: Alert,
   args: { title: 'Alert message', type: 'info' },
 };

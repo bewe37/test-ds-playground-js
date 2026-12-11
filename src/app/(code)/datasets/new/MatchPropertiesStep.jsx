@@ -2,10 +2,11 @@
 
 import { memo, useId, useMemo } from 'react';
 import { DownOutlined, HolderOutlined, PlusOutlined } from '@ant-design/icons';
-import { Button, Input, Select, Switch, Tag } from 'antd';
-import { ActionMenu } from '../../../../components/ActionMenu';
-import { SettingsField } from '../../../../components/SettingsField';
-import { StructureTree } from '../../../../components/StructureTree';
+import { Button, Input, Select, Switch } from 'antd';
+import { Tag } from '../../../../components/Tag';
+import { OverflowMenu } from '../../../../components/OverflowMenu';
+import { InputField } from '../../../../components/InputField';
+import { Tree } from '../../../../components/Tree';
 import { deleteItem, MoreActions } from './MoreActions';
 import { MatchTagEditor } from './MatchTagEditor';
 import { Reveal } from './Reveal';
@@ -131,13 +132,13 @@ export function MatchPropertiesStep({
           title="Tags"
           hint="Picked from your tag types. Put one under another to link them, like players under a team."
           action={
-            <ActionMenu title="Add a tag" placement="bottomRight" menu={addMenu(addMatchTag)}>
+            <OverflowMenu title="Add a tag" placement="bottomRight" menu={addMenu(addMatchTag)}>
               <Button icon={<PlusOutlined />}>Add tag</Button>
-            </ActionMenu>
+            </OverflowMenu>
           }
         >
           <div className="wizard-structure">
-            <Tree
+            <MemoTree
               label={`${session.title} tags`}
               rootLabel={session.title}
               items={items}
@@ -161,13 +162,13 @@ export function MatchPropertiesStep({
           title="Stream tags"
           hint="Picked for each video stream, like the camera angle."
           action={
-            <ActionMenu
+            <OverflowMenu
               title="Add a stream tag"
               placement="bottomRight"
               menu={addMenu((tagTypeId) => onChange({ streamTags: [...streamTags, { id: newId('s'), tagTypeId, values: [] }] }))}
             >
               <Button icon={<PlusOutlined />}>Add stream tag</Button>
-            </ActionMenu>
+            </OverflowMenu>
           }
         >
           {streamTags.map((stream) => (
@@ -234,7 +235,7 @@ function WizardPanel({ part, title, hint, action, children }) {
 }
 
 // The tree and the editor, memoized: they only re-render when what they show changes.
-const Tree = memo(StructureTree);
+const MemoTree = memo(Tree);
 const Editor = memo(MatchTagEditor);
 const treeMenu = () => [deleteItem];
 
@@ -301,14 +302,14 @@ function FieldEditor({ field, onChange }) {
   const id = useId();
   return (
     <>
-      <SettingsField className="wizard-field" style={{ flex: 1 }} label="Name" htmlFor={`${id}-name`}>
+      <InputField className="wizard-field" style={{ flex: 1 }} label="Name" htmlFor={`${id}-name`}>
         <Input id={`${id}-name`} autoFocus={!field.name} placeholder="Attendance" value={field.name} onChange={(e) => onChange({ name: e.target.value })} />
-      </SettingsField>
-      <SettingsField className="wizard-field" style={{ width: 180 }} label="Type" htmlFor={`${id}-type`}>
+      </InputField>
+      <InputField className="wizard-field" style={{ width: 180 }} label="Type" htmlFor={`${id}-type`}>
         <Select id={`${id}-type`} value={field.type} options={fieldTypes} onChange={(type) => onChange({ type })} />
-      </SettingsField>
+      </InputField>
       {field.type === 'list' && (
-        <SettingsField className="wizard-field" style={{ flex: 1 }} label="Options" htmlFor={`${id}-options`}>
+        <InputField className="wizard-field" style={{ flex: 1 }} label="Options" htmlFor={`${id}-options`}>
           <Select
             id={`${id}-options`}
             mode="tags"
@@ -316,16 +317,16 @@ function FieldEditor({ field, onChange }) {
             value={field.options}
             onChange={(options) => onChange({ options })}
           />
-        </SettingsField>
+        </InputField>
       )}
-      <SettingsField className="wizard-field" label="Required" htmlFor={`${id}-required`}>
+      <InputField className="wizard-field" label="Required" htmlFor={`${id}-required`}>
         <Switch
           id={`${id}-required`}
           checked={field.required}
           onChange={(required) => onChange({ required })}
           style={{ alignSelf: 'flex-start', marginTop: 5 }}
         />
-      </SettingsField>
+      </InputField>
     </>
   );
 }

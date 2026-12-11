@@ -1,7 +1,7 @@
 import { Button, Flex, Tooltip } from 'antd';
 
 const meta = {
-  title: 'Data Display/Tooltip',
+  title: 'Ant Design/Data Display/Tooltip',
   component: Tooltip,
   args: { title: 'Tooltip text' },
   render: (args) => (

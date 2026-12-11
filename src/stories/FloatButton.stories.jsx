@@ -1,7 +1,7 @@
 import { FloatButton } from 'antd';
 
 const meta = {
-  title: 'General/FloatButton',
+  title: 'Ant Design/General/FloatButton',
   component: FloatButton,
   args: { type: 'primary', tooltip: 'Help' },
 };

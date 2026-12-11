@@ -25,7 +25,7 @@ const slides = [1, 2, 3, 4].map((n) => (
 ));
 
 const meta = {
-  title: 'Data Display/Carousel',
+  title: 'Ant Design/Data Display/Carousel',
   component: Carousel,
   args: { children: slides },
   decorators: [(Story) => <div style={{ maxWidth: 480 }}><Story /></div>],

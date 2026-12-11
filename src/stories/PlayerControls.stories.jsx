@@ -62,7 +62,7 @@ const annotationsAt = (colors, times) => [
 ];
 
 const meta = {
-  title: 'Media/Player Controls',
+  title: 'Prism/Media/Player Controls',
   component: PlayerControls,
   parameters: { layout: 'fullscreen' },
   args: {

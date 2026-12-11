@@ -5,7 +5,7 @@ import { PlusOutlined } from '@ant-design/icons';
 import { Button, Input, message, Modal, theme as antdTheme } from 'antd';
 import { PageToolbar } from '../components/AppShell';
 import { useConfirm } from '../components/ConfirmDialog';
-import { InfiniteTable, useInfiniteRows } from '../components/InfiniteTable';
+import { DataTable, useInfiniteRows } from '../components/DataTable';
 import { useRouter } from 'next/navigation';
 import { notifyNextPage, useNotice } from './datasetsStore';
 import { codeSetColumns, codeSetHref, codesLabel, codeSetStore, fetchCodeSets, searchCodeSets, useCodeSets } from './codeSets';
@@ -97,7 +97,7 @@ export function CodeSetsTable() {
           </Button>
         }
       />
-      <InfiniteTable
+      <DataTable
         bordered
         rowKey="id"
         columns={columns}

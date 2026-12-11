@@ -14,7 +14,7 @@ function MessageDemo({ type, content }) {
 }
 
 const meta = {
-  title: 'Feedback/Message',
+  title: 'Ant Design/Feedback/Message',
   args: { type: 'success', content: 'Changes saved' },
   argTypes: { type: { control: 'select', options: ['info', 'success', 'error', 'warning', 'loading'] } },
   render: (args) => <MessageDemo {...args} />,

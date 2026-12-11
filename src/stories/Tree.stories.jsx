@@ -20,7 +20,7 @@ const treeData = [
 ];
 
 const meta = {
-  title: 'Data Display/Tree',
+  title: 'Ant Design/Data Display/Tree',
   component: Tree,
   args: { treeData, defaultExpandAll: true },
 };

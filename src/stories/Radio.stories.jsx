@@ -8,7 +8,7 @@ const options = [
 ];
 
 const meta = {
-  title: 'Data Entry/Radio',
+  title: 'Ant Design/Data Entry/Radio',
   component: Radio,
   args: { children: 'Radio' },
 };

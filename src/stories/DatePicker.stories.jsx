@@ -1,7 +1,7 @@
 import { DatePicker, Flex } from 'antd';
 
 const meta = {
-  title: 'Data Entry/DatePicker',
+  title: 'Ant Design/Data Entry/DatePicker',
   component: DatePicker,
 };
 export default meta;

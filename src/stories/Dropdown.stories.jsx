@@ -9,7 +9,7 @@ const items = [
 ];
 
 const meta = {
-  title: 'Navigation/Dropdown',
+  title: 'Ant Design/Navigation/Dropdown',
   component: Dropdown,
   args: { menu: { items }, trigger: ['click'] },
   render: (args) => (

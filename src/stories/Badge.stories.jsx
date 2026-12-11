@@ -1,7 +1,7 @@
 import { Avatar, Badge, Card, Flex } from 'antd';
 
 const meta = {
-  title: 'Data Display/Badge',
+  title: 'Ant Design/Data Display/Badge',
   component: Badge,
   args: { count: 5 },
   render: (args) => (

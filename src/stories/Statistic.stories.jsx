@@ -1,7 +1,7 @@
 import { Card, Flex, Statistic } from 'antd';
 
 const meta = {
-  title: 'Data Display/Statistic',
+  title: 'Ant Design/Data Display/Statistic',
   component: Statistic,
   args: { title: 'Active users', value: 112893 },
 };

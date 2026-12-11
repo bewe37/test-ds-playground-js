@@ -30,12 +30,13 @@ import { useRouter } from 'next/navigation';
 import { useConfirm } from '../../../../components/ConfirmDialog';
 import { PlayerControls, usePlayer } from '../../../../components/Player';
 import { sidebarTopLine } from '../../../../components/Sidebar';
-import { Tip } from '../../../../components/Tip';
+import { Tooltip } from '../../../../components/Tooltip';
 import { formatTime } from '../../../../components/time';
 import { useComponentTokens } from '../../../../components/useComponentTokens';
 import { useMediaQuery } from '../../../../components/useMediaQuery';
 import { codeSetStore, timingOf, useCodeSets } from '../../../../data/codeSets';
 import { blockKinds, fit, newBlock, OUTCOME_KEYS, placeNew, templateStore, useTemplate } from '../../../../data/codingTemplate';
+import { codingBlockVars, useCodingBlockTokens } from './codingBlockTokens';
 import { useDataset } from '../../../../data/datasetsStore';
 import { useMatch } from '../../../../data/matches';
 import { fieldLayouts } from '../../datasets/new/fieldLayouts';
@@ -185,6 +186,8 @@ export function CodingPage({ matchId }) {
   const { token } = antdTheme.useToken();
   const { mode } = useMode();
   const playerTokens = useComponentTokens('Player');
+  const layoutTokens = useComponentTokens('Layout');
+  const blockTokens = useCodingBlockTokens(token);
   const router = useRouter();
   const template = useTemplate();
   const codeSets = useCodeSets();
@@ -202,7 +205,7 @@ export function CodingPage({ matchId }) {
   // The events with what the one after each fills in (who a pass went to, whether it worked, where it ended).
   const resolved = useMemo(() => withNext(events, tagState.tags), [events, tagState.tags]);
   // The event tags, outcomes and the field add to: none at first; the one just coded, or the one picked in
-  // Events, on the timeline or in a Matrix, until it's let go (picked again, Esc, or the empty track).
+  // Events, on the timeline or in a Matrix, until it's let go (picked again, Done, Enter, Esc, or the empty track).
   const [targetId, setTargetId] = useState(null);
   // Picked to change it (in Events, on the timeline, in a Matrix), rather than just coded: then a code
   // changes its code, instead of recording the next event.
@@ -437,6 +440,17 @@ export function CodingPage({ matchId }) {
       // settings, is still open: Esc closes that first).
       if (arranging) {
         if (e.key === 'Escape' && !settingsId && !document.querySelector('.ant-popover:not(.ant-popover-hidden)')) setArranging(false);
+        return;
+      }
+      // Enter: done with the picked event, as Done is, so tagging one ends without reaching for the mouse.
+      // Also on a code, outcome or tag button (where focus is left after a click): Enter would press it
+      // again and take off what was just added. Not on any other control, which Enter presses (Delete, a
+      // tab, a menu, a row in Events), nor once the player's used it (saving a clip).
+      if (target && e.key === 'Enter' && !e.defaultPrevented) {
+        const control = e.target.closest?.('button, a[href], [role="button"], [role="menuitem"], [role="tab"], [role="option"], [role="row"]');
+        if (control && !control.matches('.coding-code, .coding-tag')) return;
+        e.preventDefault();
+        setTargetId(null);
         return;
       }
       // Delete (or Backspace): the picked event goes, with Undo.
@@ -763,14 +777,18 @@ export function CodingPage({ matchId }) {
         style={{
           ...wizardVars(token),
           ...themeVars(token),
+          // The blocks' header tints (Coding Block's headerBg, headerArrangingBg).
+          ...codingBlockVars(blockTokens),
           '--coding-live': token.colorSuccess,
           // As text (a prompt, a running clock): darker on light, where the bright green reads at 2.3:1; ~5.4:1 here.
           '--coding-live-text': mode === 'dark' ? token.colorSuccess : `color-mix(in srgb, ${token.colorSuccess} 62%, #000)`,
           '--coding-live-bg': token.colorSuccessBg,
           '--coding-top-line': `${sidebarTopLine(token)}px`,
           // Light: the layout grey lifted toward white, so white blocks sit on it without borders and the
-          // period's grey track still reads. Dark: the layout colour as it is.
-          '--coding-page-bg': mode === 'dark' ? token.colorBgLayout : `color-mix(in srgb, ${token.colorBgLayout} 60%, ${token.colorBgContainer})`,
+          // period's grey track still reads. Dark: every page's ground (theme.js, Layout's bodyBg), a step
+          // lighter than the sidebar.
+          '--coding-page-bg':
+            mode === 'dark' ? (layoutTokens.bodyBg ?? token.colorBgLayout) : `color-mix(in srgb, ${token.colorBgLayout} 60%, ${token.colorBgContainer})`,
         }}
       >
         {confirmHolder}
@@ -839,15 +857,23 @@ export function CodingPage({ matchId }) {
               {grid.moving.place.blocked && <span className="coding-pill">No room</span>}
             </div>
           )}
+          {/* An empty page offers the kinds of block right there, one press to add one, rather than a menu
+              that drops from a button in the middle of the page over the player bar. */}
           {!blocks.length && (
             <div className="coding-empty">
               <p className="coding-strong">This page is empty</p>
-              <p className="coding-quiet">Add the blocks coders need here: a video angle, codes, tags or the events.</p>
-              <Dropdown trigger={['click']} placement="bottom" menu={addMenu}>
-                <Button type="primary" icon={<PlusOutlined />}>
-                  Block
-                </Button>
-              </Dropdown>
+              <p className="coding-quiet">Pick a block to start it with. Add more any time with + Block.</p>
+              <div className="coding-empty-kinds">
+                {blockKinds.map((k) => (
+                  <button key={k.kind} type="button" className="coding-empty-kind" onClick={() => addBlock(k.kind)}>
+                    <span className="coding-empty-kind-name">
+                      {kindIcon[k.kind]}
+                      <span className="coding-strong">{k.name}</span>
+                    </span>
+                    <span className="coding-quiet">{k.description}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           )}
         </main>
@@ -942,14 +968,14 @@ function States({ states, values, editable, onChange, vars }) {
                   <div key={s.id} className="coding-state-edit">
                     <div className="coding-state-edit-head">
                       <Input aria-label="State name" value={s.name} onChange={(e) => update(s.id, { name: e.target.value })} />
-                      <Tip title={`Delete ${s.name || 'state'}`}>
+                      <Tooltip title={`Delete ${s.name || 'state'}`}>
                         <Button
                           type="text"
                           icon={<DeleteOutlined />}
                           aria-label={`Delete ${s.name || 'state'}`}
                           onClick={() => templateStore.setStates(states.filter((x) => x.id !== s.id))}
                         />
-                      </Tip>
+                      </Tooltip>
                     </div>
                     <Select
                       aria-label={`${s.name} options`}
@@ -974,9 +1000,9 @@ function States({ states, values, editable, onChange, vars }) {
               </div>
             }
           >
-            <Tip title="Edit states">
+            <Tooltip title="Edit states">
               <Button type="text" className="coding-states-pencil" icon={<EditOutlined />} aria-label="Edit states" />
-            </Tip>
+            </Tooltip>
           </Popover>
         </span>
       </span>
@@ -1035,9 +1061,9 @@ function PageTabs({ pages, activeId, renamingId, onSelect, onRename, onAction, o
           </Dropdown>
         );
       })}
-      <Tip title="Add page">
+      <Tooltip title="Add page">
         <Button type="text" size="small" icon={<PlusOutlined />} aria-label="Add page" onClick={onAdd} />
-      </Tip>
+      </Tooltip>
     </div>
   );
 }
@@ -1263,12 +1289,13 @@ function EventsWidget({ frame, events, now, targetId, editing, tagTypes, states,
   const outcomes = events.some((e) => e.asks.outcome);
   // Codes are short and players long ("Marcus Hale → Marcus Pereira"): the players get the most room.
   const columns = `52px minmax(88px, 0.8fr) repeat(${tagTypes.length}, minmax(140px, 1.8fr))${outcomes ? ' minmax(112px, 1fr)' : ''} repeat(${states.length}, minmax(80px, 0.6fr)) 28px 32px`;
-  // A guess from the next event: quieter, and says where it came from.
+  // A guess from the next event: quieter, and says where it came from, in the app's tooltip (placed clear
+  // of the block's and the window's edges) rather than the browser's own, which sits wherever it likes.
   const guess = (e, part, children) =>
     e.guessed[part] ? (
-      <span className="coding-guess" title={`Guessed from ${e.next.code} at ${formatTime(e.next.time)}`}>
-        {children}
-      </span>
+      <Tooltip title={`Guessed from ${e.next.code} at ${formatTime(e.next.time)}`}>
+        <span className="coding-guess">{children}</span>
+      </Tooltip>
     ) : (
       children
     );
@@ -1315,14 +1342,14 @@ function EventsWidget({ frame, events, now, targetId, editing, tagTypes, states,
             </span>
           )}
           {/* The event picked, at the bar's end: being edited (a code changes it), or just coded; Delete
-            (or the Delete key), and Done to let go of it (or Esc). */}
+            (or the Delete key), and Done to let go of it (or Enter, or Esc). */}
           {picked && (
             <span className="coding-picked">
               <span className="coding-ellipsis">
                 {editing && <span className="coding-picked-verb">Editing </span>}
                 <span className="coding-strong">{picked.code}</span> at {formatTime(picked.time)}
               </span>
-              <Tip title="Delete event (Delete)">
+              <Tooltip title="Delete event (Delete)">
                 <Button
                   type="text"
                   size="small"
@@ -1331,10 +1358,12 @@ function EventsWidget({ frame, events, now, targetId, editing, tagTypes, states,
                   aria-label={`Delete ${picked.code} at ${formatTime(picked.time)}`}
                   onClick={() => onDelete(picked.id)}
                 />
-              </Tip>
-              <Button size="small" onClick={onDone}>
-                Done
-              </Button>
+              </Tooltip>
+              <Tooltip title="Done (Enter)">
+                <Button size="small" aria-keyshortcuts="Enter" onClick={onDone}>
+                  Done
+                </Button>
+              </Tooltip>
             </span>
           )}
           <Input
@@ -1370,7 +1399,7 @@ function EventsWidget({ frame, events, now, targetId, editing, tagTypes, states,
               {s.name}
             </span>
           ))}
-          <span role="columnheader" className="coding-th" aria-label="Location">
+          <span role="columnheader" className="coding-th coding-th-where" aria-label="Location">
             <EnvironmentOutlined aria-hidden />
           </span>
           <span role="columnheader" aria-label="Actions" />
@@ -1797,10 +1826,10 @@ function LocationWidget({ frame, head, field, ...pick }) {
       extra={
         field && (
           <span className="coding-zoom" role="group" aria-label="Zoom">
-            <Tip title="Zoom out">
+            <Tooltip title="Zoom out">
               <Button type="text" size="small" icon={<ZoomOutOutlined />} aria-label="Zoom out" disabled={!zoomed} onClick={() => step(-1)} />
-            </Tip>
-            <Tip title={zoomed ? 'Show the whole field' : undefined}>
+            </Tooltip>
+            <Tooltip title={zoomed ? 'Show the whole field' : undefined}>
               <Button
                 type="text"
                 size="small"
@@ -1811,8 +1840,8 @@ function LocationWidget({ frame, head, field, ...pick }) {
               >
                 {Math.round(view.z * 100)}%
               </Button>
-            </Tip>
-            <Tip title="Zoom in">
+            </Tooltip>
+            <Tooltip title="Zoom in">
               <Button
                 type="text"
                 size="small"
@@ -1821,7 +1850,7 @@ function LocationWidget({ frame, head, field, ...pick }) {
                 disabled={view.z >= FIELD_ZOOMS.at(-1) - 0.001}
                 onClick={() => step(1)}
               />
-            </Tip>
+            </Tooltip>
           </span>
         )
       }

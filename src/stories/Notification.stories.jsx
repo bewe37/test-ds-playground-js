@@ -14,7 +14,7 @@ function NotificationDemo({ type, title, description }) {
 }
 
 const meta = {
-  title: 'Feedback/Notification',
+  title: 'Ant Design/Feedback/Notification',
   args: { type: 'info', title: 'Notification title', description: 'Notification description' },
   argTypes: { type: { control: 'select', options: ['info', 'success', 'error', 'warning'] } },
   render: (args) => <NotificationDemo {...args} />,

@@ -1,7 +1,7 @@
 import { Calendar, Flex } from 'antd';
 
 const meta = {
-  title: 'Data Display/Calendar',
+  title: 'Ant Design/Data Display/Calendar',
   component: Calendar,
   args: { fullscreen: false, style: { width: 320 } },
 };

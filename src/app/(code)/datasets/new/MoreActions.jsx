@@ -2,8 +2,8 @@
 
 import { DeleteOutlined, MoreOutlined } from '@ant-design/icons';
 import { Button } from 'antd';
-import { ActionMenu } from '../../../../components/ActionMenu';
-import { Tip } from '../../../../components/Tip';
+import { OverflowMenu } from '../../../../components/OverflowMenu';
+import { Tooltip } from '../../../../components/Tooltip';
 
 // A row's actions, as everywhere else in the app (the tables, the playlist, the dataset's tag types):
 // the vertical ⋯ at the end of the row, "More actions" on hover, and a menu whose last item is Delete,
@@ -17,10 +17,10 @@ export const deleteItem = { key: 'delete', icon: <DeleteOutlined />, label: 'Del
  */
 export function MoreActions({ name, items = [deleteItem], onAction, className }) {
   return (
-    <ActionMenu title={name} placement="bottomRight" menu={{ items, onClick: ({ key }) => onAction(key) }}>
-      <Tip title="More actions">
+    <OverflowMenu title={name} placement="bottomRight" menu={{ items, onClick: ({ key }) => onAction(key) }}>
+      <Tooltip title="More actions">
         <Button className={className} type="text" size="small" icon={<MoreOutlined />} aria-label={`More actions for ${name}`} />
-      </Tip>
-    </ActionMenu>
+      </Tooltip>
+    </OverflowMenu>
   );
 }

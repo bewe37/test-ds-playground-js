@@ -15,10 +15,10 @@ import {
 } from '@ant-design/icons';
 import { Button, Dropdown } from 'antd';
 import { Chevron, submenuArrow } from '../icons/Chevron';
-import { Tip } from '../Tip';
+import { Tooltip } from '../Tooltip';
 import { typography } from '../../theme';
 import { formatTime } from '../time';
-import { ShortcutLabel } from '../ShortcutLabel';
+import { KeyboardShortcut } from '../KeyboardShortcut';
 import { AnnotationView } from './AnnotationDrawing';
 import { AnnotationSession } from './Annotator';
 import { CentredAnchor } from './CentredAnchor';
@@ -645,16 +645,16 @@ export function PlayerControls({
   // A clip being marked as it plays: from its start to the playhead (or back to it, if seeked back).
   const marking = markedIn !== null && { start: Math.min(markedIn, currentTime), end: Math.max(markedIn, currentTime) };
 
-  const tip = (title, keysLabel) => (keysLabel ? <ShortcutLabel keys={keysLabel}>{title}</ShortcutLabel> : title);
+  const tip = (title, keysLabel) => (keysLabel ? <KeyboardShortcut keys={keysLabel}>{title}</KeyboardShortcut> : title);
   // A tool: its name and key on the button, or, compact, an icon with them in its tooltip.
   const tool = ({ name, keys, icon, onClick, ...rest }) =>
     compact ? (
-      <Tip title={tip(name, keys)}>
+      <Tooltip title={tip(name, keys)}>
         <Button icon={icon} aria-label={name} aria-keyshortcuts={keys} onClick={onClick} {...rest} />
-      </Tip>
+      </Tooltip>
     ) : (
       <Button icon={icon} aria-keyshortcuts={keys} onClick={onClick} {...rest}>
-        <ShortcutLabel keys={keys}>{name}</ShortcutLabel>
+        <KeyboardShortcut keys={keys}>{name}</KeyboardShortcut>
       </Button>
     );
 
@@ -718,17 +718,17 @@ export function PlayerControls({
         <div className="player-row-end">
           {!inClip && showZoom && (
             <>
-              <Tip title={tip('Zoom out', '-')}>
+              <Tooltip title={tip('Zoom out', '-')}>
                 <Button type="text" icon={<ZoomOutOutlined />} aria-label="Zoom out" aria-keyshortcuts="-" disabled={!canZoomOut} onClick={() => zoomBy(-1)} />
-              </Tip>
-              <Tip title={tip('Zoom in', '=')}>
+              </Tooltip>
+              <Tooltip title={tip('Zoom in', '=')}>
                 <Button type="text" icon={<ZoomInOutlined />} aria-label="Zoom in" aria-keyshortcuts="=" disabled={!canZoomIn} onClick={() => zoomBy(1)} />
-              </Tip>
+              </Tooltip>
               <span className="player-divider player-divider-options" aria-hidden />
             </>
           )}
           {onMutedChange && (
-            <Tip title={tip(muted ? 'Unmute' : 'Mute', 'M')}>
+            <Tooltip title={tip(muted ? 'Unmute' : 'Mute', 'M')}>
               <Button
                 type="text"
                 icon={muted ? <MutedOutlined /> : <SoundOutlined />}
@@ -737,7 +737,7 @@ export function PlayerControls({
                 aria-keyshortcuts="M"
                 onClick={() => onMutedChange(!muted)}
               />
-            </Tip>
+            </Tooltip>
           )}
           {onRateChange && (
             <Dropdown
@@ -749,18 +749,18 @@ export function PlayerControls({
                 onClick: ({ key }) => onRateChange(Number(key)),
               }}
             >
-              <Tip title="Playback speed">
+              <Tooltip title="Playback speed">
                 <Button type="text" aria-label={`Playback speed, ${rate}×`} className="player-rate">
                   {rate}×
                 </Button>
-              </Tip>
+              </Tooltip>
             </Dropdown>
           )}
           {settingsMenu && (
             <Dropdown trigger={['click']} menu={{ expandIcon: submenuArrow, ...settingsMenu }}>
-              <Tip title="Settings">
+              <Tooltip title="Settings">
                 <Button type="text" icon={<SettingOutlined />} aria-label="Settings" />
-              </Tip>
+              </Tooltip>
             </Dropdown>
           )}
           {streams?.length > 1 && (
@@ -780,7 +780,7 @@ export function PlayerControls({
             </Dropdown>
           )}
           {onFullscreenChange && (
-            <Tip title={tip(fullscreen ? 'Exit full screen' : 'Full screen', 'F')}>
+            <Tooltip title={tip(fullscreen ? 'Exit full screen' : 'Full screen', 'F')}>
               <Button
                 type="text"
                 icon={fullscreen ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
@@ -788,7 +788,7 @@ export function PlayerControls({
                 aria-keyshortcuts="F"
                 onClick={onFullscreenChange}
               />
-            </Tip>
+            </Tooltip>
           )}
         </div>
       </div>

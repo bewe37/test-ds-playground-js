@@ -10,7 +10,7 @@ const items = [
 ];
 
 const meta = {
-  title: 'Data Display/Descriptions',
+  title: 'Ant Design/Data Display/Descriptions',
   component: Descriptions,
   args: { title: 'Project info', items },
 };

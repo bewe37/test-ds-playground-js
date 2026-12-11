@@ -1,7 +1,7 @@
 import { Divider } from 'antd';
 
 const meta = {
-  title: 'Layout/Divider',
+  title: 'Ant Design/Layout/Divider',
   component: Divider,
   args: { children: 'Text' },
 };

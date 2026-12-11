@@ -1,7 +1,7 @@
 import { Flex, TimePicker } from 'antd';
 
 const meta = {
-  title: 'Data Entry/TimePicker',
+  title: 'Ant Design/Data Entry/TimePicker',
   component: TimePicker,
 };
 export default meta;

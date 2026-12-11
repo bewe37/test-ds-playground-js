@@ -9,7 +9,7 @@ const panel = (label) => (
 const frame = { height: 200, border: '1px solid #d9d9d9' };
 
 const meta = {
-  title: 'Layout/Splitter',
+  title: 'Ant Design/Layout/Splitter',
   component: Splitter,
   render: (args) => (
     <Splitter {...args} style={frame}>

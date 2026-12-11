@@ -6,7 +6,7 @@ import { Button, Input, message, Modal, Segmented, Select, theme as antdTheme } 
 import { useRouter } from 'next/navigation';
 import { PageToolbar } from '../components/AppShell';
 import { useConfirm } from '../components/ConfirmDialog';
-import { InfiniteTable, useInfiniteRows } from '../components/InfiniteTable';
+import { DataTable, useInfiniteRows } from '../components/DataTable';
 import { fetchPlaylists, ownerOf, playlistColumns, playlistHref, playlists as seed } from './playlists';
 import { PlaylistsGrid } from './PlaylistsGrid';
 import { matches as allMatches } from './matches';
@@ -116,7 +116,7 @@ export function PlaylistsTable({ onAction, defaultView = 'table' }) {
       {view === 'grid' ? (
         <PlaylistsGrid playlists={current} loading={loading} hasMore={hasMore} onLoadMore={loadMore} onAction={act} />
       ) : (
-        <InfiniteTable
+        <DataTable
           bordered
           rowKey="id"
           columns={columns}

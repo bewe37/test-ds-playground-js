@@ -1,7 +1,7 @@
 import { Flex, Input } from 'antd';
 
 const meta = {
-  title: 'Data Entry/Input',
+  title: 'Ant Design/Data Entry/Input',
   component: Input,
   args: { placeholder: 'Enter text' },
 };

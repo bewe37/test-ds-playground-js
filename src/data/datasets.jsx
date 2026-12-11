@@ -1,9 +1,10 @@
 import { CopyOutlined, DeleteOutlined, MoreOutlined, SettingOutlined } from '@ant-design/icons';
-import { Button, Tag } from 'antd';
-import { ActionMenu } from '../components/ActionMenu';
+import { Button } from 'antd';
+import { Tag } from '../components/Tag';
+import { OverflowMenu } from '../components/OverflowMenu';
 import Link from 'next/link';
-import { CellMeta } from '../components/InfiniteTable';
-import { Tip } from '../components/Tip';
+import { CellMeta } from '../components/DataTable';
+import { Tooltip } from '../components/Tooltip';
 import { TruncatedText } from '../components/TruncatedText';
 import { datasetStore } from './datasetsStore';
 
@@ -71,11 +72,11 @@ export function datasetColumns(onAction) {
       // Its clicks (and its menu's, which bubble through React's portal) stay out of the row's own click.
       onCell: () => ({ style: { paddingBlock: 0 }, onClick: (e) => e.stopPropagation() }),
       render: (_, record) => (
-        <ActionMenu title={record.name} placement="bottomRight" menu={{ items: datasetMenuItems, onClick: ({ key }) => onAction?.(key, record) }}>
-          <Tip title="More actions">
+        <OverflowMenu title={record.name} placement="bottomRight" menu={{ items: datasetMenuItems, onClick: ({ key }) => onAction?.(key, record) }}>
+          <Tooltip title="More actions">
             <Button type="text" size="small" icon={<MoreOutlined />} aria-label={`More actions for ${record.name}`} />
-          </Tip>
-        </ActionMenu>
+          </Tooltip>
+        </OverflowMenu>
       ),
     },
   ];

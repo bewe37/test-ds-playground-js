@@ -3,7 +3,7 @@ import { AutoComplete, Flex } from 'antd';
 const options = ['Amsterdam', 'Auckland', 'Austin', 'Athens'].map((value) => ({ value }));
 
 const meta = {
-  title: 'Data Entry/AutoComplete',
+  title: 'Ant Design/Data Entry/AutoComplete',
   component: AutoComplete,
   args: { options, placeholder: 'Type a city', style: { width: 240 } },
 };

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { CaretRightFilled, PauseOutlined } from '@ant-design/icons';
 import { Button, theme as antdTheme } from 'antd';
-import { Tip } from '../Tip';
+import { Tooltip } from '../Tooltip';
 import { formatTime } from './labels';
 import './VoiceNote.css';
 
@@ -214,7 +214,7 @@ export function VoicePlayer({ voice, size = 'small' }) {
           setPosition(0);
         }}
       />
-      <Tip title={playing ? 'Pause' : 'Play'}>
+      <Tooltip title={playing ? 'Pause' : 'Play'}>
         <Button
           type="text"
           size={size}
@@ -222,7 +222,7 @@ export function VoicePlayer({ voice, size = 'small' }) {
           aria-label={playing ? 'Pause voice note' : `Play voice note, ${formatTime(voice.duration)}`}
           onClick={toggle}
         />
-      </Tip>
+      </Tooltip>
       <Waveform levels={voice.levels} progress={progress} />
       <span className="playlist-voice-time" style={{ fontSize: token.fontSizeSM, lineHeight: token.lineHeightSM, fontWeight: token.fontWeightNormal }}>
         {formatTime(playing || position ? position : voice.duration)}

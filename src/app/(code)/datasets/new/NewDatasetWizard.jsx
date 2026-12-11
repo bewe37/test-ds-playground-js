@@ -5,7 +5,8 @@ import { CloseOutlined, EyeOutlined } from '@ant-design/icons';
 import { Button, Modal, theme as antdTheme } from 'antd';
 import { useRouter } from 'next/navigation';
 import { useConfirm } from '../../../../components/ConfirmDialog';
-import { Tip } from '../../../../components/Tip';
+import { Tooltip } from '../../../../components/Tooltip';
+import { useComponentTokens } from '../../../../components/useComponentTokens';
 import { slug } from '../../../../data/datasetsSeed';
 import { datasetStore, notifyNextPage } from '../../../../data/datasetsStore';
 import { AdvancedStep } from './AdvancedStep';
@@ -35,6 +36,8 @@ const stepsFor = ({ one }) => [
 export function NewDatasetWizard() {
   const router = useRouter();
   const { token } = antdTheme.useToken();
+  // The page's colour, as every page's (Layout's bodyBg): the wizard's cards sit on it, as theirs do.
+  const layoutTokens = useComponentTokens('Layout');
   const [confirm, confirmHolder] = useConfirm();
   const [setup, setSetup] = useState(startingSetup);
   const [step, setStep] = useState(0);
@@ -129,10 +132,10 @@ export function NewDatasetWizard() {
 
   return (
     <SessionContext.Provider value={words}>
-      <div className="wizard" style={wizardVars(token)}>
-        <Tip title="Close">
+      <div className="wizard" style={wizardVars(token, layoutTokens.bodyBg)}>
+        <Tooltip title="Close">
           <Button className="wizard-close" shape="circle" size="large" icon={<CloseOutlined />} aria-label="Close" onClick={close} />
-        </Tip>
+        </Tooltip>
 
         <main className="wizard-main">
           <header className="wizard-head">

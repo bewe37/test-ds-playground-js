@@ -29,6 +29,13 @@ function hexToRgba(hex, alpha) {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
+/** Two hex colours mixed, `amount` of the second (0 to 1), as a hex: for a ground between two tokens. */
+function mixHex(from, to, amount) {
+  const parse = (hex) => [0, 2, 4].map((i) => parseInt(hex.replace('#', '').slice(i, i + 2), 16));
+  const [a, b] = [parse(from), parse(to)];
+  return `#${a.map((v, i) => Math.round(v + (b[i] - v) * amount).toString(16).padStart(2, '0')).join('')}`;
+}
+
 function resolve(key, value, file) {
   // Unset variables export as null; leave them to antd's default.
   if (value === null) return undefined;
@@ -192,11 +199,38 @@ function applyAdjustments(token, components, mode) {
     // Default buttons' 2px lip, as dark's: antd gives dark 4% white, a visible edge under the button,
     // and light 2% black, which vanishes on white. 3% black steps about as far (~3 L*).
     components.Button = { ...components.Button, defaultShadow: '0 2px 0 rgba(0, 0, 0, 0.03)' };
+    // The tertiary fill a step firmer, 4% black to 5% (#f5f5f5 to #f2f2f2): the tables' header and
+    // everything else in that grey (playlist rows and thumbnails, the player's track and clips, hovers)
+    // read on white rather than fading into it. Still a step under the secondary fill (6%), so the pairs
+    // built from the two (a filled input and its hover) stay apart. The components the export gives their
+    // own copy of the 4% take the new value too.
+    const fillTertiary = 'rgba(0, 0, 0, 0.05)';
+    for (const tokens of Object.values(components)) {
+      if (tokens.colorFillTertiary === token.colorFillTertiary) tokens.colorFillTertiary = fillTertiary;
+    }
+    token.colorFillTertiary = fillTertiary;
   }
 
   // The sidebar's rows: 38px with 2px between (42px a row), not Figma's 40 with 4 (48), so the
   // navigation reads as a list rather than a stack of buttons.
   components.Menu = { ...components.Menu, itemHeight: 38, itemMarginBlock: 2 };
+
+  // Dark: the sidebar a step under the page beside it, the layout colour a quarter of the way to black
+  // (#101012 to #0c0c0e), as the page takes the layout colour itself (Layout's bodyBg, below). The bars that
+  // sit on the sidebar's colour (Player's barBg) follow it.
+  if (mode === 'dark') components.Menu = { ...components.Menu, darkItemBg: mixHex(token.colorBgLayout, '#000000', 0.25) };
+
+  // Dark: the cards, tables, blocks and inputs a step darker, #181819 to #161617, closer to the page
+  // (#101012) so they sit in it rather than on it. Their heads (a Section Card's, a table's) are tints
+  // over this colour, so they darken with it and stay the same step above it. The components the
+  // export gives their own copy of #181819 take the new value too.
+  if (mode === 'dark') {
+    const container = '#161617';
+    for (const tokens of Object.values(components)) {
+      if (tokens.colorBgContainer?.toLowerCase() === token.colorBgContainer.toLowerCase()) tokens.colorBgContainer = container;
+    }
+    token.colorBgContainer = container;
+  }
 
   // Segmented: hovering only brightens the label; only the selected option gets a surface, and it's
   // clearly lighter than the track. Figma had a hover fill brighter than the selected thumb (dark
@@ -214,15 +248,16 @@ function applyAdjustments(token, components, mode) {
     boxShadowTertiary: `inset 0 0 0 1px ${floating[mode].outline}, 0 1px 2px ${floating[mode].contact}`,
   };
 
-  // The app shell's base colour behind pages (Code-V1 Application Shell, where it's colorBgElevated):
-  // #fafafa light, #181819 dark. Figma's Layout bodyBg is colorBgLayout, #f4f4f4 / #101012.
-  components.Layout = { ...components.Layout, bodyBg: mode === 'light' ? token.neutral2 : token.neutral3 };
+  // The app shell's base colour behind pages: #fafafa light (Code-V1 Application Shell's colorBgElevated).
+  // Dark: the layout colour, #101012: a step lighter than the sidebar (Menu's darkItemBg, above), never
+  // darker, and a step under the cards, tables and blocks (#161617) so they stand off it.
+  components.Layout = { ...components.Layout, bodyBg: mode === 'light' ? token.neutral2 : token.colorBgLayout };
 
-  // Tables in light mode, to read as dark's do. Dark's table is the page's colour (#181819), its header
+  // Tables in light mode, to read as dark's do. Dark's table is the cards' colour (#161617), its header
   // a 4% step up, its lines #27272a, clear of both. Light's header was 2% black on white, #fafafa: the
   // very colour of the page behind it, so it vanished into it; and its lines, #f4f4f4, barely showed.
-  // Now the header takes dark's 4% step (fillTertiary, #f5f5f5: under the page's #fafafa, over the white
-  // rows), and the lines #ebebeb: there, short of the inputs' #d9d9d9, which would grid the table.
+  // Now the header takes the tertiary fill (5%, #f2f2f2: under the page's #fafafa, over the white rows),
+  // and the lines #ebebeb: there, short of the inputs' #d9d9d9, which would grid the table.
   if (mode === 'light') {
     const line = '#ebebeb';
     components.Table = { ...components.Table, headerBg: token.colorFillTertiary, borderColor: line, headerSplitColor: line };
@@ -251,7 +286,8 @@ function applyCustomComponents(token, components, mode) {
     // Light: the bars on the sidebar's and the playlist's white rather than the layout grey (a dull slab
     // between two white columns), lined with the sidebar's soft edge rather than a solid grey; and on
     // white, the track and clips a step firmer so they read (track 4%, clips 6%, playing or picked 10%).
-    // Dark's bars already sit on the sidebar's own colour.
+    // Dark's bars sit on the sidebar's own colour.
+    ...(mode === 'dark' && { barBg: components.Menu.darkItemBg }),
     ...(mode === 'light' && {
       barBg: token.colorBgContainer,
       barBorderColor: 'rgba(0, 0, 0, 0.08)',

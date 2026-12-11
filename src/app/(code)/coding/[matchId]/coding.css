@@ -265,8 +265,26 @@
   color: var(--ant-color-text-tertiary);
 }
 
-.coding-page-rename {
+/* A page being renamed: the open tab, made editable where it is. Its height, type and inset (10px, less
+   the 1px border) are the tab's, so neither the name nor the tabs after it move; it grows with the name.
+   (Scoped to the tabs so it outranks the Input's own size, which antd adds after this.) */
+.coding-pages .coding-page-rename {
   width: 140px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: var(--ant-border-radius-sm);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 26px;
+}
+
+@supports (field-sizing: content) {
+  .coding-pages .coding-page-rename {
+    field-sizing: content;
+    width: auto;
+    min-width: 64px;
+    max-width: 240px;
+  }
 }
 
 /* The page: a grid of 12 columns and 12 rows sharing its width and height, so it never scrolls; blocks
@@ -318,8 +336,61 @@
   text-wrap: balance;
 }
 
-.coding-empty .ant-btn {
-  margin-top: 12px;
+/* The kinds of block, laid out under it: each a card with its name and what it's for. */
+.coding-empty-kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(176px, 1fr));
+  gap: 8px;
+  width: min(100%, 960px);
+  margin-top: 16px;
+  padding-inline: 16px;
+}
+
+.coding-empty-kind {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: var(--ant-border-radius-lg);
+  background: var(--ant-color-bg-container);
+  color: var(--ant-color-text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease,
+    transform 100ms ease-out;
+}
+
+.coding-empty-kind-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.coding-empty-kind-name .anticon {
+  color: var(--ant-color-text-secondary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .coding-empty-kind:hover {
+    border-color: var(--ant-color-border);
+    background: var(--ant-color-fill-quaternary);
+  }
+}
+
+.coding-empty-kind:active {
+  transform: scale(0.98);
+}
+
+.coding-empty-kind:focus-visible {
+  outline: 2px solid var(--ant-color-primary-border);
+  outline-offset: 1px;
 }
 
 /* A block: a card with a slim header (its name, a chevron for its settings), then what it shows. */
@@ -521,12 +592,16 @@
   height: 40px;
   padding: 8px var(--coding-inset) 8px calc(var(--coding-inset) - 8px);
   flex-shrink: 0;
+  /* A faint tint across it (Coding Block's headerBg), so each block reads as a header over its content
+     (as a settings card's does); inside the block's border, its top corners rounded to match. */
+  border-radius: calc(var(--coding-radius) - 1px) calc(var(--coding-radius) - 1px) 0 0;
+  background: var(--coding-block-head-bg);
 }
 
-/* Edit mode: the header is the block's handle, a faint fill across it, and the content waits, dimmed. */
+/* Edit mode: the header is the block's handle, its tint a step stronger (headerArrangingBg), and the
+   content waits, dimmed. */
 .coding-widget[data-arranging] .coding-widget-head {
-  border-radius: calc(var(--coding-radius) - 1px) calc(var(--coding-radius) - 1px) 0 0;
-  background: var(--ant-color-fill-quaternary);
+  background: var(--coding-block-head-arranging-bg);
   cursor: grab;
   touch-action: none;
 }
@@ -793,11 +868,13 @@
 }
 
 /* The pad's blocks: Segments, Codes, Tags, Location. */
+/* Inset on every side: under the tinted header, its edge is a line the content needs room from, as from
+   the block's other edges. */
 .coding-pad-body {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 0 var(--coding-inset) var(--coding-inset);
+  padding: var(--coding-inset);
 }
 
 /* The field's room: measured, so the field can keep its proportions in a wide, short block too. */
@@ -1205,9 +1282,13 @@
   box-shadow: var(--ant-box-shadow-secondary);
 }
 
-.coding-filter-pop .ant-dropdown-menu {
+/* The list is part of the surface, not a card of its own on it: no ring or shadow (antd's, added after
+   this, needs the extra class to outrank), and square under it, where Reset's divider runs edge to edge. */
+.coding-filter-pop .ant-dropdown-menu.ant-dropdown-menu {
   max-height: 280px;
   overflow: auto;
+  border-radius: var(--ant-border-radius-lg) var(--ant-border-radius-lg) 0 0;
+  background: none;
   box-shadow: none;
 }
 
@@ -1293,6 +1374,13 @@
   color: var(--ant-color-text-secondary);
 }
 
+/* Its header's pin: centred in the column, and the rows' size (not the header text's 12px), so it sits
+   right over theirs. */
+.coding-th-where {
+  justify-content: center;
+  font-size: 14px;
+}
+
 /* What a Matrix narrowed Events to, beside the search: a chip that clears it. */
 .coding-filter {
   display: inline-flex;
@@ -1328,23 +1416,27 @@
 }
 
 /* The Matrix block: codes down the side, the tags (or a state's options) across, counts shaded by how
-   many; the code column stays put as it scrolls across. */
+   many; the code column stays put as it scrolls across.
+   That column covers what scrolls under it edge to edge, so nothing may be see-through beside it: the
+   block's inset is its own padding (not the scroller's, which it would stick inside of, leaving a strip
+   the counts show through), and the 2px between counts is each cell's 1px padding, not border-spacing
+   (whose gaps show through too). */
 .coding-matrix-scroll {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 0 var(--coding-inset) var(--coding-inset);
+  padding: 0 var(--coding-inset) var(--coding-inset) 0;
 }
 
 .coding-matrix {
   border-collapse: separate;
-  border-spacing: 2px;
+  border-spacing: 0;
   font-variant-numeric: tabular-nums;
 }
 
 .coding-matrix th {
-  max-width: 120px;
-  padding: 0 6px;
+  max-width: 122px;
+  padding: 1px 7px;
   color: var(--ant-color-text-secondary);
   font-size: 12px;
   font-weight: 400;
@@ -1360,18 +1452,20 @@
   position: sticky;
   left: 0;
   z-index: 1;
-  max-width: 140px;
-  padding-inline: 0 10px;
+  max-width: calc(141px + var(--coding-inset));
+  padding-inline: var(--coding-inset) 11px;
   background: var(--ant-color-bg-container);
   color: var(--ant-color-text);
   font-size: 14px;
   text-align: start;
 }
 
-.coding-matrix-corner {
+/* "Code", over the codes: starts where they do. */
+.coding-matrix .coding-matrix-corner {
   position: sticky;
   left: 0;
   z-index: 1;
+  padding-inline: var(--coding-inset) 11px;
   background: var(--ant-color-bg-container);
   text-align: start !important;
 }
@@ -1379,7 +1473,7 @@
 .coding-matrix td {
   min-width: 44px;
   height: 32px;
-  padding: 0;
+  padding: 1px;
   text-align: center;
 }
 
@@ -1538,6 +1632,7 @@
 @media (max-height: 800px) {
   .coding-pad-body {
     gap: 8px;
+    padding-top: 8px;
   }
 
   .coding-codes,

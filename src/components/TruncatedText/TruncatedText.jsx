@@ -1,7 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useRef, useState } from 'react';
-import { Tip } from '../Tip';
+import { Tooltip } from '../Tooltip';
 
 // One line of text, cut with an ellipsis when it doesn't fit, with the whole of it in a tooltip on
 // hover (or keyboard focus within). Only when it's actually cut: text that fits gets no tooltip.
@@ -28,10 +28,10 @@ export function TruncatedText({ children, placement = 'top', style }) {
   }, [children]);
 
   return (
-    <Tip title={truncated ? children : null} placement={placement}>
+    <Tooltip title={truncated ? children : null} placement={placement}>
       <span ref={ref} style={{ display: 'block', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', ...style }}>
         {children}
       </span>
-    </Tip>
+    </Tooltip>
   );
 }

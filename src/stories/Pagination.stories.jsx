@@ -1,7 +1,7 @@
 import { Flex, Pagination } from 'antd';
 
 const meta = {
-  title: 'Navigation/Pagination',
+  title: 'Ant Design/Navigation/Pagination',
   component: Pagination,
   args: { total: 50, defaultCurrent: 1 },
 };

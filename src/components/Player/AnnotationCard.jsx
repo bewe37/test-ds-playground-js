@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon, { ArrowUpOutlined, AudioOutlined, BorderOutlined, DeleteOutlined, EditOutlined, FontSizeOutlined, LineOutlined } from '@ant-design/icons';
 import { Avatar, Button, Input, theme as antdTheme } from 'antd';
-import { Tip } from '../Tip';
+import { Tooltip } from '../Tooltip';
 import { avatarColor, formatTime, initials } from '../PlaylistPanel/labels';
 import { useCanRecord, useRecorder, VoicePlayer, Waveform } from '../PlaylistPanel/VoiceNote';
 import { ColorPicker } from '../ColorPicker';
-import { ShortcutLabel } from '../ShortcutLabel';
+import { KeyboardShortcut } from '../KeyboardShortcut';
 import { HoldControl, MAX_HOLD } from './HoldControl';
 import { SizeControl } from './SizeControl';
 
@@ -186,7 +186,7 @@ export function AnnotationCard({
     focusAfter.current = inputRef;
   };
 
-  const tip = (label, keys) => <ShortcutLabel keys={keys}>{label}</ShortcutLabel>;
+  const tip = (label, keys) => <KeyboardShortcut keys={keys}>{label}</KeyboardShortcut>;
 
   return (
     <div
@@ -250,12 +250,12 @@ export function AnnotationCard({
         <span className="player-annotation-note-end">
           <span className="player-annotation-time">{time}</span>
           {mode === 'text' && canRecord && (
-            <Tip title="Record a voice note">
+            <Tooltip title="Record a voice note">
               <Button type="text" icon={<AudioOutlined />} aria-label="Record a voice note" onClick={record} />
-            </Tip>
+            </Tooltip>
           )}
           {mode === 'recording' && (
-            <Tip title="Stop recording">
+            <Tooltip title="Stop recording">
               <Button
                 ref={stopRef}
                 type="text"
@@ -264,12 +264,12 @@ export function AnnotationCard({
                 className="player-annotation-stop"
                 onClick={stop}
               />
-            </Tip>
+            </Tooltip>
           )}
           {mode === 'voice' && (
-            <Tip title="Delete voice note">
+            <Tooltip title="Delete voice note">
               <Button type="text" icon={<DeleteOutlined />} aria-label="Delete voice note" onClick={dropVoice} />
-            </Tip>
+            </Tooltip>
           )}
         </span>
       </div>
@@ -282,7 +282,7 @@ export function AnnotationCard({
       <div className="player-annotation-toolbar">
         <div className="player-annotation-tools">
           {drawTools.map((t) => (
-            <Tip key={t.key} title={tip(t.label, t.keys)}>
+            <Tooltip key={t.key} title={tip(t.label, t.keys)}>
               <Button
                 type="text"
                 icon={t.icon}
@@ -292,7 +292,7 @@ export function AnnotationCard({
                 className="player-draw-tool"
                 onClick={() => onToolChange(t.key)}
               />
-            </Tip>
+            </Tooltip>
           ))}
           <span className="player-divider player-annotation-divider" aria-hidden />
           <ColorPicker value={color} onChange={onColorChange} />

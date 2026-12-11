@@ -27,7 +27,7 @@ function TourDemo(props) {
 }
 
 const meta = {
-  title: 'Data Display/Tour',
+  title: 'Ant Design/Data Display/Tour',
   component: Tour,
   args: { type: 'default' },
   render: (args) => <TourDemo {...args} />,

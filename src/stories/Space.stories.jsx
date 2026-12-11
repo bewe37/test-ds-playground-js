@@ -1,7 +1,7 @@
 import { Button, Divider, Flex, Input, Space } from 'antd';
 
 const meta = {
-  title: 'Layout/Space',
+  title: 'Ant Design/Layout/Space',
   component: Space,
   args: {
     size: 'middle',

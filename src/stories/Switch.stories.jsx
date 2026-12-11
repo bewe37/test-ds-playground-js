@@ -1,7 +1,7 @@
 import { Space, Switch } from 'antd';
 
 const meta = {
-  title: 'Data Entry/Switch',
+  title: 'Ant Design/Data Entry/Switch',
   component: Switch,
   args: { defaultChecked: true },
 };

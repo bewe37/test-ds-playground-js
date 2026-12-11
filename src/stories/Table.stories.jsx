@@ -17,7 +17,7 @@ const dataSource = [
 ];
 
 const meta = {
-  title: 'Data Display/Table',
+  title: 'Ant Design/Data Display/Table',
   component: Table,
   args: { columns, dataSource },
 };

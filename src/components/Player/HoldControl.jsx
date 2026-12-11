@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Button, Dropdown } from 'antd';
 import { Chevron } from '../icons/Chevron';
-import { Tip } from '../Tip';
+import { Tooltip } from '../Tooltip';
 
 // How long the frame holds when the drawing shows, or no hold (it plays straight on). In the
 // annotation card's toolbar, a plain dropdown: the length (or "No hold") and a chevron. While a voice
@@ -45,7 +45,7 @@ export function HoldControl({ hold, onChange, fitted, voice, recording }) {
       }}
     >
       {/* The tooltip only when it's closed: open, the menu says what it is. */}
-      <Tip title={open ? null : 'Hold the frame'}>
+      <Tooltip title={open ? null : 'Hold the frame'}>
         <Button
           type="text"
           className="player-hold"
@@ -56,7 +56,7 @@ export function HoldControl({ hold, onChange, fitted, voice, recording }) {
           <span className="player-hold-value">{recording != null ? `${Math.max(1, Math.ceil(recording))} s` : holding ? `${hold.seconds} s` : 'No hold'}</span>
           <Chevron className="player-hold-chevron" />
         </Button>
-      </Tip>
+      </Tooltip>
     </Dropdown>
   );
 }

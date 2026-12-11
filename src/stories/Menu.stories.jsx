@@ -33,7 +33,7 @@ const items = [
 ];
 
 const meta = {
-  title: 'Navigation/Menu',
+  title: 'Ant Design/Navigation/Menu',
   component: Menu,
   args: { items, mode: 'inline', theme: 'light', defaultSelectedKeys: ['mail'], style: { width: 256 } },
   argTypes: {

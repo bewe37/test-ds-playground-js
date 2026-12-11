@@ -15,7 +15,7 @@ const items = [
 ];
 
 const meta = {
-  title: 'Navigation/Anchor',
+  title: 'Ant Design/Navigation/Anchor',
   component: Anchor,
   args: { items, affix: false },
 };

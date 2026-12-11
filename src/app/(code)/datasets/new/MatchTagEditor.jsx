@@ -3,8 +3,8 @@
 import { useId, useState } from 'react';
 import { CloseOutlined, DownOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, Input, InputNumber, Select, Switch } from 'antd';
-import { Tip } from '../../../../components/Tip';
-import { SettingsField } from '../../../../components/SettingsField';
+import { Tooltip } from '../../../../components/Tooltip';
+import { InputField } from '../../../../components/InputField';
 import { Reveal } from './Reveal';
 import { descendantsOf, fitSlots, newId, ruleBounds, ruleModes, useSession } from './wizardData';
 
@@ -86,20 +86,20 @@ export function MatchTagEditor({ tag, matchTags, tagTypes, onChange }) {
 
   return (
     <aside className="wizard-editor" aria-label={`${name} settings`}>
-      <SettingsField label="Tag type" htmlFor={`${id}-type`}>
+      <InputField label="Tag type" htmlFor={`${id}-type`}>
         <Select
           id={`${id}-type`}
           value={tag.tagTypeId}
           onChange={(tagTypeId) => onChange({ tagTypeId })}
           options={tagTypes.map((t) => ({ value: t.id, label: t.name, disabled: used.has(t.id) }))}
         />
-      </SettingsField>
+      </InputField>
 
       {/* The note answers the choice (what picking a parent does), so it stays in view. */}
-      <SettingsField
+      <InputField
         label="Belongs to"
         htmlFor={`${id}-parent`}
-        note={parentName && `Choosing a ${lower(parentName)} narrows the ${lower(name)} options to theirs, everywhere you tag.`}
+        extra={parentName && `Choosing a ${lower(parentName)} narrows the ${lower(name)} options to theirs, everywhere you tag.`}
       >
         <Select
           id={`${id}-parent`}
@@ -107,9 +107,9 @@ export function MatchTagEditor({ tag, matchTags, tagTypes, onChange }) {
           options={parents}
           onChange={(value) => onChange({ parentId: value === 'match' ? null : value, afterParent: false })}
         />
-      </SettingsField>
+      </InputField>
 
-      <SettingsField label="How many" labelId={`${id}-rule`}>
+      <InputField label="How many" labelId={`${id}-rule`}>
         <div className="wizard-rule" role="group" aria-labelledby={`${id}-rule`}>
           <Select
             aria-label="Rule"
@@ -143,7 +143,7 @@ export function MatchTagEditor({ tag, matchTags, tagTypes, onChange }) {
             )
           )}
         </div>
-      </SettingsField>
+      </InputField>
 
       <div className="wizard-section">
         <div className="wizard-section-head">
@@ -170,7 +170,7 @@ export function MatchTagEditor({ tag, matchTags, tagTypes, onChange }) {
               />
             )}
             {tag.slots.length > min && (
-              <Tip title="Remove slot">
+              <Tooltip title="Remove slot">
                 <Button
                   type="text"
                   size="small"
@@ -178,7 +178,7 @@ export function MatchTagEditor({ tag, matchTags, tagTypes, onChange }) {
                   aria-label={`Remove ${slot.name || `slot ${i + 1}`}`}
                   onClick={() => onChange({ slots: tag.slots.filter((s) => s.id !== slot.id) })}
                 />
-              </Tip>
+              </Tooltip>
             )}
           </div>
         ))}

@@ -2,7 +2,7 @@
 
 import { useId } from 'react';
 import { Input, Select } from 'antd';
-import { SettingsField } from '../../../../components/SettingsField';
+import { InputField } from '../../../../components/InputField';
 import { FieldPreview } from './FieldPreview';
 import { fieldLayouts } from './wizardData';
 
@@ -21,8 +21,8 @@ export function BasicsStep({ basics, onChange, showErrors, bare = false }) {
   const sessionMissing = showErrors && !basics.sessionName.trim();
 
   return (
-    <div className={bare ? 'settings-form-fields' : 'wizard-panel'}>
-      <SettingsField label="Dataset name" htmlFor={`${id}-name`} error={nameMissing && 'Give the dataset a name to continue.'}>
+    <div className={bare ? 'section-form-fields' : 'wizard-panel'}>
+      <InputField label="Dataset name" htmlFor={`${id}-name`} validateStatus={nameMissing ? 'error' : undefined} help={nameMissing && 'Give the dataset a name to continue.'}>
         <Input
           id={`${id}-name`}
           autoFocus={!bare}
@@ -32,8 +32,8 @@ export function BasicsStep({ basics, onChange, showErrors, bare = false }) {
           aria-invalid={nameMissing || undefined}
           onChange={(e) => onChange({ name: e.target.value })}
         />
-      </SettingsField>
-      <SettingsField label="Session name" htmlFor={`${id}-session`} error={sessionMissing && 'Say what each session is called, like Match or Game.'}>
+      </InputField>
+      <InputField label="Session name" htmlFor={`${id}-session`} validateStatus={sessionMissing ? 'error' : undefined} help={sessionMissing && 'Say what each session is called, like Match or Game.'}>
         <Input
           id={`${id}-session`}
           placeholder="Match"
@@ -42,8 +42,8 @@ export function BasicsStep({ basics, onChange, showErrors, bare = false }) {
           aria-invalid={sessionMissing || undefined}
           onChange={(e) => onChange({ sessionName: e.target.value })}
         />
-      </SettingsField>
-      <SettingsField label="Description" htmlFor={`${id}-description`} optional>
+      </InputField>
+      <InputField label="Description" htmlFor={`${id}-description`} optional>
         <Input.TextArea
           id={`${id}-description`}
           placeholder="What it’s for, and who codes it"
@@ -51,12 +51,12 @@ export function BasicsStep({ basics, onChange, showErrors, bare = false }) {
           value={basics.description}
           onChange={(e) => onChange({ description: e.target.value })}
         />
-      </SettingsField>
-      <SettingsField
+      </InputField>
+      <InputField
         label="Field position layout"
         htmlFor={`${id}-field`}
         optional
-        help="The field a Location section draws on. Leave empty if sessions don’t code positions."
+        tooltip="The field a Location section draws on. Leave empty if sessions don’t code positions."
       >
         <Select
           id={`${id}-field`}
@@ -71,7 +71,7 @@ export function BasicsStep({ basics, onChange, showErrors, bare = false }) {
             <FieldPreview layout={basics.field} />
           </div>
         )}
-      </SettingsField>
+      </InputField>
     </div>
   );
 }

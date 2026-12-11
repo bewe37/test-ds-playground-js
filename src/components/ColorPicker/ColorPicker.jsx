@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { Button, Popover, theme as antdTheme } from 'antd';
 import { Chevron } from '../icons/Chevron';
-import { Tip, tipStore } from '../Tip';
+import { Tooltip, tooltipStore } from '../Tooltip';
 import './ColorPicker.css';
 
 // A colour, picked from a dropdown: the trigger shows the colour with a chevron; it opens a grid of
@@ -107,7 +107,7 @@ export function ColorPicker({ value, onChange, colors = presetColors, columns = 
         // the grid: above the top row, below the bottom one, so it never covers another colour.
         const side = Math.floor(i / columns) < rows / 2 ? 'top' : 'bottom';
         return (
-          <Tip key={c.value} title={c.label} placement={side}>
+          <Tooltip key={c.value} title={c.label} placement={side}>
             <button
               type="button"
               role="radio"
@@ -119,7 +119,7 @@ export function ColorPicker({ value, onChange, colors = presetColors, columns = 
               style={{ '--swatch': c.value }}
               onClick={() => pick(c.value)}
             />
-          </Tip>
+          </Tooltip>
         );
       })}
     </div>
@@ -136,7 +136,7 @@ export function ColorPicker({ value, onChange, colors = presetColors, columns = 
         onOpenChange={(next) => {
           setOpen(next);
           // A swatch's name goes with the grid.
-          if (!next) tipStore.hide();
+          if (!next) tooltipStore.hide();
         }}
         afterOpenChange={(visible) => {
           // Next frame: not from inside the popover's own update.
@@ -144,7 +144,7 @@ export function ColorPicker({ value, onChange, colors = presetColors, columns = 
         }}
       >
         {/* The tooltip only when it's closed: open, the grid says what it is. */}
-        <Tip title={open ? null : label}>
+        <Tooltip title={open ? null : label}>
           <Button
             type="text"
             className="color-picker-trigger"
@@ -162,7 +162,7 @@ export function ColorPicker({ value, onChange, colors = presetColors, columns = 
             <span className="color-picker-current" aria-hidden />
             <Chevron className="color-picker-chevron" />
           </Button>
-        </Tip>
+        </Tooltip>
       </Popover>
     </span>
   );

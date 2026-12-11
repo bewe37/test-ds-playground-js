@@ -1,7 +1,7 @@
 import { Flex, Rate } from 'antd';
 
 const meta = {
-  title: 'Data Entry/Rate',
+  title: 'Ant Design/Data Entry/Rate',
   component: Rate,
   args: { defaultValue: 3 },
 };

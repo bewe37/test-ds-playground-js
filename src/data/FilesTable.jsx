@@ -6,10 +6,10 @@ import { Button, Input, message, Table } from 'antd';
 import { useRouter } from 'next/navigation';
 import { PageToolbar } from '../components/AppShell';
 import { useConfirm } from '../components/ConfirmDialog';
-import { InfiniteTable, useInfiniteRows } from '../components/InfiniteTable';
+import { DataTable, useInfiniteRows } from '../components/DataTable';
 import { formatSize, saveWithBrowser } from '../components/PlaylistPanel/ExportToast';
 import { countLabel } from '../components/PlaylistPanel/labels';
-import { Tip } from '../components/Tip';
+import { Tooltip } from '../components/Tooltip';
 import { dayFormat, downloadable, fetchFiles, fileColumns, fileHref, fileStore, KEEP_DAYS, sizeOf, statusOf, useFiles } from './files';
 import { playlistHref } from './playlists';
 import './files.css';
@@ -111,7 +111,7 @@ export function FilesTable({ openId, onAction }) {
   return (
     <>
       <PageToolbar search={{ placeholder: 'Search files', value: query, onChange: (e) => setQuery(e.target.value) }} />
-      <InfiniteTable
+      <DataTable
         bordered
         rowKey="id"
         columns={columns}
@@ -171,7 +171,7 @@ function ExportFiles({ x, onAction, onDownload }) {
       onCell: () => ({ style: { paddingBlock: 0 } }),
       render: (_, f) =>
         f.status === 'ready' && (
-          <Tip title="Download">
+          <Tooltip title="Download">
             <Button
               type="text"
               size="small"
@@ -179,7 +179,7 @@ function ExportFiles({ x, onAction, onDownload }) {
               aria-label={`Download ${f.fileName ?? f.clipTitle}`}
               onClick={() => onDownload(x, [f])}
             />
-          </Tip>
+          </Tooltip>
         ),
     },
   ];
@@ -260,7 +260,7 @@ function ClipName({ title, onRename }) {
   return (
     <span className="files-clip-name">
       <span>{title}</span>
-      <Tip title="Rename">
+      <Tooltip title="Rename">
         <Button
           ref={pencil}
           type="text"
@@ -270,7 +270,7 @@ function ClipName({ title, onRename }) {
           aria-label={`Rename ${title}`}
           onClick={() => setEditing(true)}
         />
-      </Tip>
+      </Tooltip>
     </span>
   );
 }

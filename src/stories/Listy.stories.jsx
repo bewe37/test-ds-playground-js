@@ -10,7 +10,7 @@ const items = Array.from({ length: 200 }, (_, i) => ({
 const itemRender = (item) => <div style={{ padding: '8px 12px' }}>{item.name}</div>;
 
 const meta = {
-  title: 'Data Display/Listy',
+  title: 'Ant Design/Data Display/Listy',
   component: Listy,
   args: { items, rowKey: 'id', height: 240, itemRender, style: { maxWidth: 360 } },
 };

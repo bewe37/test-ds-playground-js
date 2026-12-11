@@ -5,11 +5,11 @@ import { DeleteOutlined } from '@ant-design/icons';
 import { Button, message, Result } from 'antd';
 import { useRouter } from 'next/navigation';
 import { useConfirm } from '../../../../../components/ConfirmDialog';
-import { SettingsCard, useUnsavedChanges } from '../../../../../components/SettingsCard';
+import { SectionCard, useUnsavedChanges } from '../../../../../components/SectionCard';
 import { notifyNextPage, useNotice } from '../../../../../data/datasetsStore';
 import { deleteTag, TagFields } from '../../../../../data/TagFields';
 import { tagName, tagStore, tagTypeHref, useTags } from '../../../../../data/tags';
-import { AppFrame } from '../../../AppFrame';
+import { AppFrame, SETTINGS_WIDTH } from '../../../AppFrame';
 
 // A tag's page (Figma: Tags · Player · v1): titled with its name, Delete at the end of that line. Its
 // properties in a card, kept when its Save is pressed (Cancel puts them back as they were saved), as every
@@ -68,7 +68,7 @@ export function TagPage({ typeId, tagId }) {
     <AppFrame
       title={tagName(tag)}
       onBack={() => leave(back)}
-      maxWidth={1199}
+      maxWidth={SETTINGS_WIDTH}
       // Delete at the end of the title's line; how often it's been coded is in its confirmation.
       actions={
         <Button type="primary" danger icon={<DeleteOutlined />} onClick={remove}>
@@ -76,9 +76,9 @@ export function TagPage({ typeId, tagId }) {
         </Button>
       }
     >
-      <SettingsCard title="Properties" save={{ dirty, invalid: !named, onSave: save, onCancel: () => setEdits(null) }}>
+      <SectionCard title="Properties" save={{ dirty, invalid: !named, onSave: save, onCancel: () => setEdits(null) }}>
         <TagFields type={type} values={values} tags={tags} showErrors onEnter={save} onChange={(part) => setEdits((e) => ({ ...e, ...part }))} />
-      </SettingsCard>
+      </SectionCard>
       {modalHolder}
       {toastHolder}
     </AppFrame>

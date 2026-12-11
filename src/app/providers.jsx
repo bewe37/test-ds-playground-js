@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { ConfigProvider, theme as antdTheme } from 'antd';
-import { TipLayer } from '../components/Tip';
+import { TooltipLayer } from '../components/Tooltip';
 import { floatingConfigs, locale, themes, typography } from '../theme';
 import { sampleNotifications } from './(code)/navigation';
 
@@ -89,6 +89,8 @@ function Canvas({ mode, children }) {
     document.documentElement.style.setProperty('--app-selection-color', mode === 'dark' ? '#000000' : '#ffffff');
     document.body.style.backgroundColor = token.colorBgContainer;
     document.body.style.color = token.colorText;
+    // The root too: layout.js paints it dark for the first paint, so light mode repaints it.
+    document.documentElement.style.backgroundColor = token.colorBgContainer;
     // The phone's status bar in the colour at the top of the page (the shell's), light or dark as the
     // app is, not as the phone is: the mode is the app's own.
     const bar = themes[mode]?.components?.Layout?.bodyBg ?? token.colorBgLayout;
@@ -133,14 +135,15 @@ export function AppState({ mode, setMode, children }) {
   );
 }
 
+// The app opens dark; the Theme row in the account menu switches it.
 export function Providers({ children }) {
-  const [mode, setMode] = useState('light');
+  const [mode, setMode] = useState('dark');
   return (
     <AppState mode={mode} setMode={setMode}>
       <ConfigProvider theme={themes[mode]} typography={typography} locale={locale} {...floatingConfigs[mode]}>
         <Canvas mode={mode}>{children}</Canvas>
-        {/* The page's one tooltip, which every Tip uses. */}
-        <TipLayer />
+        {/* The page's one tooltip, which every Tooltip uses. */}
+        <TooltipLayer />
       </ConfigProvider>
     </AppState>
   );

@@ -4,12 +4,12 @@ import { useId, useState } from 'react';
 import { DeleteOutlined } from '@ant-design/icons';
 import { Button, Checkbox, Input, Segmented, Select } from 'antd';
 import { useCodeSets } from '../../../../data/codeSets';
-import { canBeKey, OUTCOME_KEYS, playerKeys, templateStore, useTemplate } from '../../../../data/codingTemplate';
+import { blockKinds, canBeKey, OUTCOME_KEYS, playerKeys, templateStore, useTemplate } from '../../../../data/codingTemplate';
 import { tagName, useTags } from '../../../../data/tags';
 import { asksOf } from './chain';
 
-// A block's settings, in the popover its header's chevron opens (Paper: Coding page · Widgets): what it
-// shows, by kind, then Remove. Where it sits and how big it is are set by Arrange, on the page itself.
+// A block's settings, in the popover its header's chevron opens (Paper: Coding page · Widgets): its kind
+// (changing it makes it another block in the same place), what it shows, by kind, then Remove. Where it sits and how big it is are set by Arrange, on the page itself.
 // - Video: its name and its angle.
 // - Codes: the code set, all its codes or some, and a key for each; and, when its codes have outcomes
 //   (shown under them), a key for each outcome, by place (the first of any code's, the second…).
@@ -32,6 +32,18 @@ export function BlockSettings({ pageId, block, codesOf, onRemove }) {
 
   return (
     <div className="coding-settings">
+      {/* What it is: another kind takes its place, as big as it is (as dragging one onto another swaps where they are). */}
+      <div className="coding-field">
+        <label htmlFor={`${id}-kind`}>Shows</label>
+        <Select
+          id={`${id}-kind`}
+          value={block.kind}
+          onChange={(kind) => templateStore.changeKind(pageId, block.id, kind)}
+          options={blockKinds.map((k) => ({ value: k.kind, label: k.name }))}
+          // In the popover: its list opens over it, not under the page.
+          getPopupContainer={(node) => node.parentElement}
+        />
+      </div>
       <div className="coding-field">
         <label htmlFor={`${id}-name`}>Name</label>
         <Input id={`${id}-name`} value={block.name} onChange={(e) => set({ name: e.target.value })} />

@@ -7,7 +7,7 @@ const items = [
 ];
 
 const meta = {
-  title: 'Navigation/Tabs',
+  title: 'Ant Design/Navigation/Tabs',
   component: Tabs,
   args: { items },
 };

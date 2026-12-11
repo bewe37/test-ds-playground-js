@@ -1,7 +1,7 @@
 import { Flex, Progress } from 'antd';
 
 const meta = {
-  title: 'Feedback/Progress',
+  title: 'Ant Design/Feedback/Progress',
   component: Progress,
   args: { percent: 60 },
 };

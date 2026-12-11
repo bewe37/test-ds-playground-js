@@ -18,7 +18,7 @@ const fields = (
 );
 
 const meta = {
-  title: 'Data Entry/Form',
+  title: 'Ant Design/Data Entry/Form',
   component: Form,
   args: { layout: 'vertical', style: { maxWidth: 400 } },
   render: (args) => <Form {...args}>{fields}</Form>,

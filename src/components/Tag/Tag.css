@@ -1,0 +1,24 @@
+/* Filled: a pill. No border, a tint behind, the tone's colour for the words, a touch heavier than the text
+   around it. */
+.ant-tag.tag[data-variant='filled'] {
+  margin-inline-end: 0;
+  padding-inline: 8px;
+  border-color: transparent;
+  border-radius: 999px;
+  background: var(--tag-bg);
+  color: var(--tag-color);
+  font-weight: 500;
+  /* A percentage counting up keeps the pill one width. */
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Outlined: antd's label tag as it is; a tone, when there is one, colours its words and line. */
+.ant-tag.tag[data-variant='outlined'][data-tone]:not([data-tone='neutral']) {
+  border-color: var(--tag-border);
+  color: var(--tag-color);
+}
+
+.ant-tag.tag .anticon {
+  color: inherit;
+}

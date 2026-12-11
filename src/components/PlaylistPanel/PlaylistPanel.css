@@ -189,17 +189,17 @@
 
 /* Narrow panels: a smaller thumbnail, and the commenters give their room to the title. */
 @container playlist (max-width: 420px) {
-  .playlist-clip .video-card-thumbnail {
+  .playlist-clip .media-card-thumbnail {
     flex-basis: 80px;
   }
 
-  .playlist-clip .video-card-people {
+  .playlist-clip .media-card-people {
     display: none;
   }
 }
 
 @container playlist (max-width: 320px) {
-  .playlist-clip .video-card-thumbnail {
+  .playlist-clip .media-card-thumbnail {
     flex-basis: 64px;
   }
 }

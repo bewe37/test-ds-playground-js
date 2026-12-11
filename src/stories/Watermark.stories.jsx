@@ -3,7 +3,7 @@ import { Flex, Watermark } from 'antd';
 const box = <div style={{ height: 240 }} />;
 
 const meta = {
-  title: 'Feedback/Watermark',
+  title: 'Ant Design/Feedback/Watermark',
   component: Watermark,
   args: { content: 'Confidential', children: box },
 };

@@ -20,7 +20,7 @@ const treeData = [
 ];
 
 const meta = {
-  title: 'Data Entry/TreeSelect',
+  title: 'Ant Design/Data Entry/TreeSelect',
   component: TreeSelect,
   args: { treeData, placeholder: 'Select a team', treeDefaultExpandAll: true, style: { width: 280 } },
 };

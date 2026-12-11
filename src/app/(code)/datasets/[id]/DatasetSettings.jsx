@@ -6,10 +6,10 @@ import { Button, message, Result, theme as antdTheme } from 'antd';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useConfirm } from '../../../../components/ConfirmDialog';
-import { SettingsCard, useDraft, useUnsavedChanges } from '../../../../components/SettingsCard';
+import { SectionCard, useDraft, useUnsavedChanges } from '../../../../components/SectionCard';
 import { datasetStore, notifyNextPage, useDataset, useNotice } from '../../../../data/datasetsStore';
 import { useTags } from '../../../../data/tags';
-import { AppFrame } from '../../AppFrame';
+import { AppFrame, SETTINGS_WIDTH } from '../../AppFrame';
 import { AdvancedStep } from '../new/AdvancedStep';
 import { BasicsStep } from '../new/BasicsStep';
 import { MatchPropertiesStep } from '../new/MatchPropertiesStep';
@@ -58,9 +58,9 @@ function PropertiesCard({ part, title, hint, action, children }) {
     ),
   };
   return (
-    <SettingsCard title={titles[part] ?? title} description={descriptions[part] ?? hint} extra={action} save={save}>
+    <SectionCard title={titles[part] ?? title} description={descriptions[part] ?? hint} extra={action} save={save}>
       {children}
-    </SettingsCard>
+    </SectionCard>
   );
 }
 
@@ -134,7 +134,7 @@ export function DatasetSettings({ id }) {
     { confirm, router },
   );
 
-  if (leaving) return <AppFrame title="Settings" onBack={back} maxWidth={1199} />;
+  if (leaving) return <AppFrame title="Settings" onBack={back} maxWidth={SETTINGS_WIDTH} />;
   if (!dataset) {
     return (
       <AppFrame onBack={back}>
@@ -189,7 +189,7 @@ export function DatasetSettings({ id }) {
     <AppFrame
       title="Settings"
       onBack={() => leave(back)}
-      maxWidth={1199}
+      maxWidth={SETTINGS_WIDTH}
       // Delete at the end of the title's line, as on every settings page.
       actions={
         <Button type="primary" danger icon={<DeleteOutlined />} onClick={deleteDataset}>
@@ -202,18 +202,18 @@ export function DatasetSettings({ id }) {
           {/* The flow's editors take the theme's type and colours from here, as they do in the flow. */}
           <div className="wizard-embed" style={wizardVars(token)}>
             {/* Every card on one page, in the order the flow sets them up, 16px apart. */}
-            <div className="settings-stack">
-              <SettingsCard title="Basic information" description="Its name, what its sessions are called, and the field they’re coded on." save={saves.basics}>
-                <div className="settings-form">
+            <div className="section-stack">
+              <SectionCard title="Basic information" description="Its name, what its sessions are called, and the field they’re coded on." save={saves.basics}>
+                <div className="section-form">
                   <BasicsStep bare basics={basics.value} showErrors onChange={(part) => basics.set((b) => ({ ...b, ...part }))} />
                 </div>
-              </SettingsCard>
+              </SectionCard>
               {propertiesStep(['tags', 'streams', 'fields'])}
-              <SettingsCard title="Advanced settings" description="How the dataset behaves once it’s in use." save={saves.advanced}>
-                <div className="settings-form">
+              <SectionCard title="Advanced settings" description="How the dataset behaves once it’s in use." save={saves.advanced}>
+                <div className="section-form">
                   <AdvancedStep bare advanced={advanced.value} onChange={advanced.set} />
                 </div>
-              </SettingsCard>
+              </SectionCard>
             </div>
           </div>
         </PartSave.Provider>

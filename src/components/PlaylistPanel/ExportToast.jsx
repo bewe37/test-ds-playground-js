@@ -12,7 +12,7 @@ import {
 } from '@ant-design/icons';
 import { Button, Progress, theme as antdTheme } from 'antd';
 import { Chevron } from '../icons/Chevron';
-import { Tip } from '../Tip';
+import { Tooltip } from '../Tooltip';
 import { countLabel } from './labels';
 
 // Prism "Export / Toast" (Figma 518:73491; Code V1 flow 4): the files an export makes, docked at the
@@ -340,9 +340,9 @@ export function ExportToast({ job, selecting, onCancel, onDismiss, onDownload, f
                   <span id={titleId} className="playlist-ellipsis" style={{ ...medium, flex: 1 }}>
                     {title}
                   </span>
-                  <Tip title="Dismiss">
+                  <Tooltip title="Dismiss">
                     <Button type="text" size="small" icon={<CloseOutlined />} aria-label="Dismiss" onClick={onDismiss} />
-                  </Tip>
+                  </Tooltip>
                 </div>
                 {/* Lines up with the title, past the 20px icon and its gap. */}
                 {(meta || filesHref) && (

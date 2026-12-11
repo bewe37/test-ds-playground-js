@@ -17,7 +17,7 @@ import Link from 'next/link';
 // it; the rest are there to show the whole menu until their pages exist.
 
 export const navigation = [
-  { key: 'home', icon: <HomeOutlined />, label: 'Home' },
+  { key: 'home', icon: <HomeOutlined />, label: <Link href="/">Home</Link> },
   { key: 'matches', icon: <TrophyOutlined />, label: <Link href="/matches">Matches</Link> },
   { key: 'playlists', icon: <PlaySquareOutlined />, label: <Link href="/playlists">Playlists</Link> },
   { key: 'code-sets', icon: <CodeOutlined />, label: <Link href="/code-sets">Code Sets</Link> },

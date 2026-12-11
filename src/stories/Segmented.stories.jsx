@@ -3,7 +3,7 @@ import { Flex, Segmented } from 'antd';
 const options = ['Daily', 'Weekly', 'Monthly', { label: 'Yearly', value: 'Yearly', disabled: true }];
 
 const meta = {
-  title: 'Data Display/Segmented',
+  title: 'Ant Design/Data Display/Segmented',
   component: Segmented,
   args: { options },
 };

@@ -5,6 +5,8 @@ import { DatasetSettings } from '../app/(code)/datasets/[id]/DatasetSettings';
 
 const meta = {
   title: 'Code/Dataset Settings',
+  // Code's screens are put away for now: left out of the sidebar (and still here to bring back).
+  tags: ['!dev'],
   component: DatasetSettings,
   parameters: { layout: 'fullscreen', nextjs: { appDirectory: true, navigation: { pathname: '/datasets/atp-tour-2026' } } },
   args: { id: 'atp-tour-2026' },

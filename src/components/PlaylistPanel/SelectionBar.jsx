@@ -3,8 +3,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { CheckCircleFilled, CloseOutlined, DeleteOutlined, DownloadOutlined, FolderOutlined } from '@ant-design/icons';
 import { Button, theme as antdTheme } from 'antd';
-import { Tip } from '../Tip';
-import { isApplePlatform, ShortcutLabel } from '../ShortcutLabel';
+import { Tooltip } from '../Tooltip';
+import { isApplePlatform, KeyboardShortcut } from '../KeyboardShortcut';
 import { ExportClips } from './ExportClips';
 import { countLabel } from './labels';
 import { MoveClips } from './MoveClips';
@@ -215,7 +215,7 @@ export function SelectionBar({ clips, done, onAction, onClear, onUndo, onDoneEnd
         {actions.map((action) => {
           const expanded = action.popover ? popover === action.key : undefined;
           return (
-            <Tip key={action.key} title={action.label} disabled={tipsOff}>
+            <Tooltip key={action.key} title={action.label} disabled={tipsOff}>
               <Button
                 ref={(el) => {
                   triggerRefs.current[action.key] = el;
@@ -232,13 +232,13 @@ export function SelectionBar({ clips, done, onAction, onClear, onUndo, onDoneEnd
                   else askDelete();
                 }}
               />
-            </Tip>
+            </Tooltip>
           );
         })}
         {divider({ marginInline: token.marginXXS })}
-        <Tip title={<ShortcutLabel keys="Esc">Clear selection</ShortcutLabel>} disabled={tipsOff}>
+        <Tooltip title={<KeyboardShortcut keys="Esc">Clear selection</KeyboardShortcut>} disabled={tipsOff}>
           <Button type="text" icon={<CloseOutlined />} aria-label="Clear selection" aria-keyshortcuts="Escape" onClick={onClear} />
-        </Tip>
+        </Tooltip>
       </>
     );
   }

@@ -1,7 +1,7 @@
 import { Button, Flex, Result } from 'antd';
 
 const meta = {
-  title: 'Feedback/Result',
+  title: 'Ant Design/Feedback/Result',
   component: Result,
   args: {
     status: 'success',

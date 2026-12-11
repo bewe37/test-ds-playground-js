@@ -1,7 +1,7 @@
 import { Alert, Flex, Spin } from 'antd';
 
 const meta = {
-  title: 'Feedback/Spin',
+  title: 'Ant Design/Feedback/Spin',
   component: Spin,
   args: { spinning: true },
 };

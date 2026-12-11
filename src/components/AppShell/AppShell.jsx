@@ -3,7 +3,7 @@
 import { useContext, useId, useState } from 'react';
 import { ArrowLeftOutlined } from '@ant-design/icons';
 import { Button, ConfigProvider, Drawer, Flex, Layout, Typography, theme as antdTheme } from 'antd';
-import { Tip } from '../Tip';
+import { Tooltip } from '../Tooltip';
 import { typography } from '../../theme';
 import { SidebarOverlayContext, sidebarTopLine } from '../Sidebar';
 import toggleIcon from '../Sidebar/assets/sidebar-toggle-light.svg';
@@ -96,7 +96,7 @@ export function AppShell({ sidebar, title, description, onBack, actions, maxWidt
 
       {/* The top bar: in every page's HTML, shown by CSS on narrow screens only. */}
       <header className="app-shell-topbar" style={{ flexShrink: 0, padding: `${token.paddingXS}px ${token.padding - token.paddingXS}px` }}>
-        <Tip title="Open sidebar" placement="bottom">
+        <Tooltip title="Open sidebar" placement="bottom">
           <Button
             type="text"
             aria-label="Open sidebar"
@@ -105,7 +105,7 @@ export function AppShell({ sidebar, title, description, onBack, actions, maxWidt
             icon={<span className="app-shell-toggle-icon" style={{ '--app-shell-icon': `url("${toggleIcon.src}")` }} />}
             onClick={() => setSidebarOpen(true)}
           />
-        </Tip>
+        </Tooltip>
       </header>
 
       {narrow ? (

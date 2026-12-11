@@ -7,7 +7,7 @@ const items = [
 ];
 
 const meta = {
-  title: 'Navigation/Breadcrumb',
+  title: 'Ant Design/Navigation/Breadcrumb',
   component: Breadcrumb,
   args: { items },
 };

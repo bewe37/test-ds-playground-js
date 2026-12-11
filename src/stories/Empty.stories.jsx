@@ -1,7 +1,7 @@
 import { Button, Empty, Flex } from 'antd';
 
 const meta = {
-  title: 'Data Display/Empty',
+  title: 'Ant Design/Data Display/Empty',
   component: Empty,
 };
 export default meta;

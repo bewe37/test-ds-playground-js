@@ -8,7 +8,7 @@ const items = [
 ];
 
 const meta = {
-  title: 'Data Display/Timeline',
+  title: 'Ant Design/Data Display/Timeline',
   component: Timeline,
   args: { items },
 };

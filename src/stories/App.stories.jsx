@@ -15,7 +15,7 @@ function Actions() {
 }
 
 const meta = {
-  title: 'Other/App',
+  title: 'Ant Design/Other/App',
   component: App,
   args: { message: { maxCount: 3 }, notification: { placement: 'topRight' } },
   argTypes: {

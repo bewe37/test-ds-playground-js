@@ -4,7 +4,7 @@ const boxes = (n) =>
   Array.from({ length: n }, (_, i) => <Button key={i}>Item {i + 1}</Button>);
 
 const meta = {
-  title: 'Layout/Flex',
+  title: 'Ant Design/Layout/Flex',
   component: Flex,
   args: { gap: 'middle', justify: 'flex-start', align: 'center', children: boxes(4) },
 };

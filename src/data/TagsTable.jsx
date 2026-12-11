@@ -3,11 +3,11 @@
 import { useCallback, useMemo, useState } from 'react';
 import { DeleteOutlined, EditOutlined, MoreOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, Flex, Input, message, Modal, theme as antdTheme } from 'antd';
-import { ActionMenu } from '../components/ActionMenu';
+import { OverflowMenu } from '../components/OverflowMenu';
 import { PageToolbar } from '../components/AppShell';
 import { useConfirm } from '../components/ConfirmDialog';
-import { CellMeta, InfiniteTable, useInfiniteRows } from '../components/InfiniteTable';
-import { Tip } from '../components/Tip';
+import { CellMeta, DataTable, useInfiniteRows } from '../components/DataTable';
+import { Tooltip } from '../components/Tooltip';
 import { TruncatedText } from '../components/TruncatedText';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -140,7 +140,7 @@ export function TagsTable({ onAction }) {
         onCell: () => ({ style: { paddingBlock: 0 }, onClick: (e) => e.stopPropagation() }),
         render: (_, record) =>
           !isEditing(record) && (
-            <ActionMenu
+            <OverflowMenu
               title={record.name}
               placement="bottomRight"
               menu={{
@@ -152,10 +152,10 @@ export function TagsTable({ onAction }) {
                 onClick: ({ key }) => act(key, record),
               }}
             >
-              <Tip title="More actions">
+              <Tooltip title="More actions">
                 <Button type="text" size="small" icon={<MoreOutlined />} aria-label={`More actions for ${record.name}`} />
-              </Tip>
-            </ActionMenu>
+              </Tooltip>
+            </OverflowMenu>
           ),
       },
     ];
@@ -171,7 +171,7 @@ export function TagsTable({ onAction }) {
           </Button>
         }
       />
-      <InfiniteTable
+      <DataTable
         bordered
         rowKey="id"
         columns={columns}

@@ -12,7 +12,7 @@ import lineout from './assets/clips/lineout.jpg';
 // Player Controls open it on the real video with C.
 
 const meta = {
-  title: 'Media/Annotation Card',
+  title: 'Prism/Media/Annotation Card',
   component: Annotator,
   parameters: { layout: 'fullscreen' },
   args: { onPost: fn(), onDiscard: fn(), user: { name: 'Bryan Winata' }, time: '0:05' },

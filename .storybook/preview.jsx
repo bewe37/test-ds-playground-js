@@ -1,6 +1,6 @@
 import { useLayoutEffect } from 'react';
 import { ConfigProvider, theme as antdTheme } from 'antd';
-import { TipLayer } from '../src/components/Tip';
+import { TooltipLayer } from '../src/components/Tooltip';
 import { antdDefaultThemes, floatingConfigs, locale, themes, typography } from '../src/theme';
 
 // Paints the canvas with the active theme's background so dark mode isn't drawn on white.
@@ -19,6 +19,23 @@ function Canvas({ mode, children }) {
 
 const preview = {
   parameters: {
+    // The sidebar: Prism's own components first (by what they're for), then the themed Ant Design ones in
+    // antd's own categories and order, each group's components A to Z, their stories as each file lists
+    // them (Playground, then All variants…). Guides (Storybook's starter page) last. (Code's screens are
+    // hidden: '!dev'.)
+    options: {
+      storySort: {
+        method: 'alphabetical',
+        order: [
+          'Prism',
+          ['Shell', 'Settings', 'Data Display', 'Media'],
+          'Ant Design',
+          ['General', 'Layout', 'Navigation', 'Data Entry', 'Data Display', 'Feedback', 'Other'],
+          '*',
+          'Guides',
+        ],
+      },
+    },
     controls: {
       matchers: {
         color: /(background|color)$/i,
@@ -57,7 +74,7 @@ const preview = {
       },
     },
   },
-  initialGlobals: { dsTheme: 'ours', mode: 'light' },
+  initialGlobals: { dsTheme: 'ours', mode: 'dark' },
   decorators: [
     (Story, context) => {
       const mode = context.globals.mode === 'dark' ? 'dark' : 'light';
@@ -72,8 +89,8 @@ const preview = {
           <Canvas mode={mode}>
             <Story />
           </Canvas>
-          {/* The page's one tooltip, which every Tip uses. */}
-          <TipLayer />
+          {/* The page's one tooltip, which every Tooltip uses. */}
+          <TooltipLayer />
         </ConfigProvider>
       );
     },

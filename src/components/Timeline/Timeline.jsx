@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
 import { DeleteOutlined, EditFilled } from '@ant-design/icons';
 import { Dropdown, Typography } from 'antd';
 import { Chevron } from '../icons/Chevron';
-import { Tip, tipStore } from '../Tip';
+import { Tooltip, tooltipStore } from '../Tooltip';
 import { typography } from '../../theme';
 import { formatTime } from '../time';
 import { playerVars, usePlayerTokens } from '../playerTokens';
@@ -97,7 +97,7 @@ function AnnotationMenu({ onDelete, disabled, children }) {
     <Dropdown
       trigger={['contextMenu']}
       disabled={disabled}
-      onOpenChange={(open) => open && tipStore.hide()}
+      onOpenChange={(open) => open && tooltipStore.hide()}
       menu={{ items: [{ key: 'delete', icon: <DeleteOutlined />, label: 'Delete annotation', danger: true }], onClick: onDelete }}
     >
       {children}
@@ -608,7 +608,7 @@ export function Timeline({
         .map((annotation) => {
           const marker = (
             // On focus too, so the comment reads from the keyboard.
-            <Tip key={annotation.id} title={annotation.text} placement="bottom">
+            <Tooltip key={annotation.id} title={annotation.text} placement="bottom">
               <button
                 type="button"
                 className="player-marker"
@@ -637,7 +637,7 @@ export function Timeline({
                   </span>
                 )}
               </button>
-            </Tip>
+            </Tooltip>
           );
           return canDelete(annotation) ? (
             <AnnotationMenu key={annotation.id} onDelete={() => onAnnotationDelete(annotation)}>
@@ -656,7 +656,7 @@ export function Timeline({
         {marks
           .filter((mark) => inView(mark.time))
           .map((mark) => (
-            <Tip key={mark.id} title={`${mark.label} · ${formatTime(mark.time - origin)}`}>
+            <Tooltip key={mark.id} title={`${mark.label} · ${formatTime(mark.time - origin)}`}>
               <button
                 type="button"
                 className="player-mark"
@@ -667,7 +667,7 @@ export function Timeline({
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={() => onSeek(mark.time)}
               />
-            </Tip>
+            </Tooltip>
           ))}
         {stacks
           .filter((stack) => stack.end >= start && stack.start <= end)
@@ -770,7 +770,7 @@ export function Timeline({
           return range.clip && onClipSelect ? (
             // Its name on hover: the label is gone once it's narrow, as most are zoomed out. Just the name: where
             // it runs is plain from where it sits, and its playlist number is the screen reader's (aria-label).
-            <Tip key={range.key} title={range.label} disabled={range.dimmed}>
+            <Tooltip key={range.key} title={range.label} disabled={range.dimmed}>
               <button
                 type="button"
                 className="player-clip"
@@ -793,7 +793,7 @@ export function Timeline({
               >
                 {content}
               </button>
-            </Tip>
+            </Tooltip>
           ) : range.key === 'draft' && onDraftMove ? (
             // The new clip: drag its body to move it whole, keeping its length; or arrow it a frame
             // at a time (Shift: a second).

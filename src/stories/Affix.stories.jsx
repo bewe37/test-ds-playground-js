@@ -20,7 +20,7 @@ function AffixDemo({ offsetTop, offsetBottom }) {
 }
 
 const meta = {
-  title: 'Navigation/Affix',
+  title: 'Ant Design/Other/Affix',
   component: Affix,
   args: { offsetTop: 10 },
   render: (args) => <AffixDemo {...args} />,

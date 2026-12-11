@@ -7,7 +7,7 @@ import { ColorPicker } from '../components/ColorPicker';
 // annotation card uses it for the drawing colour.
 
 const meta = {
-  title: 'Data Entry/Color Picker',
+  title: 'Prism/Data Entry/Color Picker',
   component: ColorPicker,
   args: { value: '#FADB14', onChange: fn(), label: 'Colour', placement: 'bottom' },
 };

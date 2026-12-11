@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpOutlined, AudioOutlined, BorderOutlined, DeleteOutlined, PushpinOutlined, SmileOutlined } from '@ant-design/icons';
 import { Avatar, Button, Input, theme as antdTheme } from 'antd';
-import { ShortcutLabel } from '../ShortcutLabel';
-import { Tip } from '../Tip';
+import { KeyboardShortcut } from '../KeyboardShortcut';
+import { Tooltip } from '../Tooltip';
 import { avatarColor, formatTime, initials } from './labels';
 import { useCanRecord, useRecorder, VoicePlayer, Waveform } from './VoiceNote';
 
@@ -162,31 +162,31 @@ export function Composer({ user, currentTime, value, onChange, onSend, inputRef 
           <span style={{ flex: 1 }} />
           {mode === 'text' ? (
             <>
-              <Tip title="Add emoji">
+              <Tooltip title="Add emoji">
                 <Button type="text" size="small" icon={<SmileOutlined />} aria-label="Add emoji" onClick={() => onChange(`${value}😃`)} />
-              </Tip>
+              </Tooltip>
               {canRecord && (
-                <Tip title="Record a voice note">
+                <Tooltip title="Record a voice note">
                   <Button type="text" size="small" icon={<AudioOutlined />} aria-label="Record a voice note" onClick={record} />
-                </Tip>
+                </Tooltip>
               )}
-              <Tip title={<ShortcutLabel keys="Enter">Send</ShortcutLabel>}>
+              <Tooltip title={<KeyboardShortcut keys="Enter">Send</KeyboardShortcut>}>
                 <Button type="primary" size="small" icon={<ArrowUpOutlined />} aria-label="Send comment" disabled={!text} onClick={send} />
-              </Tip>
+              </Tooltip>
             </>
           ) : (
             <>
-              <Tip title="Discard">
+              <Tooltip title="Discard">
                 <Button type="text" size="small" icon={<DeleteOutlined />} aria-label="Discard voice note" onClick={discard} />
-              </Tip>
+              </Tooltip>
               {mode === 'recording' ? (
-                <Tip title="Stop recording">
+                <Tooltip title="Stop recording">
                   <Button ref={stopRef} type="primary" size="small" icon={<BorderOutlined />} aria-label="Stop recording" onClick={stop} />
-                </Tip>
+                </Tooltip>
               ) : (
-                <Tip title="Send">
+                <Tooltip title="Send">
                   <Button ref={sendRef} type="primary" size="small" icon={<ArrowUpOutlined />} aria-label="Send voice note" onClick={send} />
-                </Tip>
+                </Tooltip>
               )}
             </>
           )}

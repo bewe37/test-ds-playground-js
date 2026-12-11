@@ -1,7 +1,7 @@
 import { Button, Card, Flex } from 'antd';
 
 const meta = {
-  title: 'Data Display/Card',
+  title: 'Ant Design/Data Display/Card',
   component: Card,
   args: {
     title: 'Card title',

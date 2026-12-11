@@ -1,7 +1,7 @@
 import { Flex, InputNumber } from 'antd';
 
 const meta = {
-  title: 'Data Entry/InputNumber',
+  title: 'Ant Design/Data Entry/InputNumber',
   component: InputNumber,
   args: { min: 0, max: 100, defaultValue: 3 },
 };

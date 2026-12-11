@@ -2,19 +2,20 @@
 
 import { memo, useId, useState } from 'react';
 import { DeleteOutlined, DownOutlined, PlusOutlined } from '@ant-design/icons';
-import { Button, Checkbox, Input, InputNumber, message, Result, Segmented, Select, Tag, theme as antdTheme } from 'antd';
+import { Button, Checkbox, Input, InputNumber, message, Result, Segmented, Select, theme as antdTheme } from 'antd';
+import { Tag } from '../../../../components/Tag';
 import { useRouter } from 'next/navigation';
 import { useConfirm } from '../../../../components/ConfirmDialog';
 import { PageHeader } from '../../../../components/AppShell';
 import { EmptyState } from '../../../../components/EmptyState';
-import { SettingsCard } from '../../../../components/SettingsCard';
-import { SettingsField } from '../../../../components/SettingsField';
+import { SectionCard } from '../../../../components/SectionCard';
+import { InputField } from '../../../../components/InputField';
 import { sidebarTopLine } from '../../../../components/Sidebar';
 import { useComponentTokens } from '../../../../components/useComponentTokens';
 import { useMode } from '../../../providers';
 import { codeSetStore, defaultTiming, detailTypeLabel, detailTypes, goesToOf, goesToOptions, timingOf, useCodeSet } from '../../../../data/codeSets';
 import { useNotice } from '../../../../data/datasetsStore';
-import { AppFrame } from '../../AppFrame';
+import { AppFrame, SETTINGS_WIDTH } from '../../AppFrame';
 import { MoreActions } from '../../datasets/new/MoreActions';
 import { Reveal } from '../../datasets/new/Reveal';
 import { wizardVars } from '../../datasets/new/wizardVars';
@@ -31,6 +32,11 @@ import './codeSetEditor.css';
 // are looked at, marked with a dot in the panel. A code is deleted from its own page (Delete code, at the top), which asks first.
 
 const DRAFT = 'draft';
+// Clip length (how long each event of a code lasts) is put away for now: codes keep the timing they
+// have (the default, 3s before the press and 5s after, unless set), and the coding page still uses it.
+// Set to true to edit it again.
+const SHOW_CLIP_LENGTH = false;
+
 const emptyCode = () => ({ id: DRAFT, name: '', description: '', details: [], timing: defaultTiming });
 /** What a code's form edits. */
 const fieldsOf = (code) => ({ name: code.name, description: code.description, details: code.details, timing: timingOf(code) });
@@ -208,7 +214,7 @@ export function CodeSetEditor({ id }) {
           </Button>
         )
       }
-      maxWidth={1199}
+      maxWidth={SETTINGS_WIDTH}
       aside={aside}
       narrowShows={phoneShows}
     >
@@ -305,9 +311,9 @@ function CodeForm({ code, onChange, isDraft = false, onSubmit }) {
 
   return (
     <>
-      <SettingsCard title="Basic information">
+      <SectionCard title="Basic information">
         <div className="wizard-fields">
-          <SettingsField label="Code name" htmlFor={`${id}-name`} error={emptied && 'Give the code a name.'}>
+          <InputField label="Code name" htmlFor={`${id}-name`} validateStatus={emptied ? 'error' : undefined} help={emptied && 'Give the code a name.'}>
             <Input
               id={`${id}-name`}
               autoFocus={isDraft}
@@ -318,8 +324,8 @@ function CodeForm({ code, onChange, isDraft = false, onSubmit }) {
               onPressEnter={onSubmit}
               onChange={(e) => update({ name: e.target.value })}
             />
-          </SettingsField>
-          <SettingsField label="Description" htmlFor={`${id}-description`} optional>
+          </InputField>
+          <InputField label="Description" htmlFor={`${id}-description`} optional>
             <Input.TextArea
               id={`${id}-description`}
               placeholder="What it’s for"
@@ -327,13 +333,13 @@ function CodeForm({ code, onChange, isDraft = false, onSubmit }) {
               value={code.description}
               onChange={(e) => update({ description: e.target.value })}
             />
-          </SettingsField>
+          </InputField>
         </div>
-      </SettingsCard>
+      </SectionCard>
 
-      <ClipLength timing={timingOf(code)} onChange={(timing) => update({ timing })} />
+      {SHOW_CLIP_LENGTH && <ClipLength timing={timingOf(code)} onChange={(timing) => update({ timing })} />}
 
-      <SettingsCard
+      <SectionCard
         title="Details"
         description="What coders record with this code, like the player or where it happened."
         extra={
@@ -382,7 +388,7 @@ function CodeForm({ code, onChange, isDraft = false, onSubmit }) {
           )}
           {!code.details.length && !draft && <p className="wizard-help">No details yet. Add what coders record with it, like the player.</p>}
         </div>
-      </SettingsCard>
+      </SectionCard>
     </>
   );
 }
@@ -428,7 +434,7 @@ const DetailRow = memo(function DetailRow({ detail, open, receives, onToggle, on
 function ClipLength({ timing, onChange }) {
   const id = useId();
   const seconds = (key) => (
-    <SettingsField label={key === 'before' ? 'Before the press' : 'After the press'} htmlFor={`${id}-${key}`}>
+    <InputField label={key === 'before' ? 'Before the press' : 'After the press'} htmlFor={`${id}-${key}`}>
       <InputNumber
         id={`${id}-${key}`}
         min={0}
@@ -439,10 +445,10 @@ function ClipLength({ timing, onChange }) {
         value={timing[key]}
         onChange={(value) => onChange({ ...timing, [key]: value ?? 0 })}
       />
-    </SettingsField>
+    </InputField>
   );
   return (
-    <SettingsCard title="Clip length" description="How much of the match each event of this code covers.">
+    <SectionCard title="Clip length" description="How much of the match each event of this code covers.">
       <div className="wizard-fields">
         <Segmented
           block
@@ -468,7 +474,7 @@ function ClipLength({ timing, onChange }) {
           <p className="wizard-help">The first press starts it and the next one stops it. Good for phases, like a spell of possession or a power play.</p>
         )}
       </div>
-    </SettingsCard>
+    </SectionCard>
   );
 }
 
@@ -489,7 +495,7 @@ function DetailFields({ detail, receives = false, onChange, onEnter, autoFocus =
   return (
     <>
       <div className="code-set-detail-pair">
-        <SettingsField label="Detail name" htmlFor={`${id}-name`}>
+        <InputField label="Detail name" htmlFor={`${id}-name`}>
           <Input
             id={`${id}-name`}
             autoFocus={autoFocus}
@@ -498,14 +504,14 @@ function DetailFields({ detail, receives = false, onChange, onEnter, autoFocus =
             onChange={(e) => onChange({ name: e.target.value })}
             onPressEnter={onEnter}
           />
-        </SettingsField>
-        <SettingsField label="Type" htmlFor={`${id}-type`}>
+        </InputField>
+        <InputField label="Type" htmlFor={`${id}-type`}>
           <Select id={`${id}-type`} value={detail.type} options={detailTypes} onChange={(type) => onChange({ type })} />
-        </SettingsField>
+        </InputField>
       </div>
       {(detail.type === 'option' || detail.type === 'outcome') && (
         // What coders pick from: typed in, one by one (Enter or a comma adds each).
-        <SettingsField label="Options" htmlFor={`${id}-options`}>
+        <InputField label="Options" htmlFor={`${id}-options`}>
           <Select
             id={`${id}-options`}
             mode="tags"
@@ -523,15 +529,15 @@ function DetailFields({ detail, receives = false, onChange, onEnter, autoFocus =
               });
             }}
           />
-        </SettingsField>
+        </InputField>
       )}
       {detail.type === 'outcome' && detail.options?.length > 0 && (
         // Each outcome, a row: whether it counts as it working (success rates, and the next event's guess,
         // go by it), and, for a code that asks who received it, whose player that is.
-        <SettingsField
+        <InputField
           label="Each outcome"
           labelId={`${id}-each`}
-          help={
+          tooltip={
             receives
               ? 'Counts as success: the outcomes where it worked, like Complete for a pass. Review’s success rates count them, and Events marks them green. Goes to: who coders pick as who received it, a teammate or an opponent, or no one (out of play).'
               : 'Counts as success: the outcomes where it worked, like Scored for a shot. Review’s success rates count them, and Events marks them green.'
@@ -573,13 +579,13 @@ function DetailFields({ detail, receives = false, onChange, onEnter, autoFocus =
               );
             })}
           </div>
-        </SettingsField>
+        </InputField>
       )}
       {detail.type === 'location' && (
-        <SettingsField
+        <InputField
           label="Coders mark"
           labelId={`${id}-path`}
-          note={
+          extra={
             detail.path
               ? 'Tap the start, then the end, or drag from one to the other. The next event’s spot fills in the end.'
               : 'Tap one spot on the field, like where a shot was taken.'
@@ -595,15 +601,15 @@ function DetailFields({ detail, receives = false, onChange, onEnter, autoFocus =
               { value: 'path', label: 'Where it started and ended' },
             ]}
           />
-        </SettingsField>
+        </InputField>
       )}
       {(detail.type === 'tag' || detail.type === 'option') && (
         // How many coders can pick: one (picking another swaps it), or any number (each adds to the rest).
         // The note answers the choice, so it stays in view.
-        <SettingsField
+        <InputField
           label="Coders pick"
           labelId={`${id}-multiple`}
-          note={
+          extra={
             detail.type === 'tag'
               ? detail.multiple
                 ? 'Each one picked is added, like the defenders in a double team, or everyone who pressed.'
@@ -626,14 +632,14 @@ function DetailFields({ detail, receives = false, onChange, onEnter, autoFocus =
               { value: 'many', label: 'Any number' },
             ]}
           />
-        </SettingsField>
+        </InputField>
       )}
       {detail.type === 'tag' && !detail.multiple && (
         <Checkbox checked={Boolean(detail.receiver)} onChange={(e) => onChange({ receiver: e.target.checked })}>
           Also ask who received it, like a pass’s receiver
         </Checkbox>
       )}
-      <SettingsField label="Description" htmlFor={`${id}-description`} optional>
+      <InputField label="Description" htmlFor={`${id}-description`} optional>
         <Input.TextArea
           id={`${id}-description`}
           placeholder="What it’s for"
@@ -641,7 +647,7 @@ function DetailFields({ detail, receives = false, onChange, onEnter, autoFocus =
           value={detail.description}
           onChange={(e) => onChange({ description: e.target.value })}
         />
-      </SettingsField>
+      </InputField>
     </>
   );
 }

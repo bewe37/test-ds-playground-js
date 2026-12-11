@@ -10,6 +10,12 @@ import { useCarriedCollapsed, useMode, useNotifications, useSidebarCollapsed } f
 // A document page in the app: the shared sidebar (the current page's item selected, its collapsed
 // state and notifications kept between pages) beside AppShell's header and content. Takes AppShell's page props.
 
+/**
+ * The widest a settings page gets (a dataset's, a match's, a tag's, a code's), header included: a form's
+ * width, so its fields and rows aren't stretched across a wide screen. Two columns of fields still fit.
+ */
+export const SETTINGS_WIDTH = 1040;
+
 /** @param {Omit<import('../../components/AppShell/AppShell').AppShellProps, 'sidebar'>} props */
 export function AppFrame(props) {
   const pathname = usePathname();

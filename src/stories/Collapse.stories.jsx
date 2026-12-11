@@ -7,7 +7,7 @@ const items = [
 ];
 
 const meta = {
-  title: 'Data Display/Collapse',
+  title: 'Ant Design/Data Display/Collapse',
   component: Collapse,
   args: { items, defaultActiveKey: ['1'], style: { maxWidth: 560 } },
 };

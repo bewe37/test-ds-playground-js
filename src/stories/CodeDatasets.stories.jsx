@@ -6,6 +6,8 @@ import { DatasetsPage } from '../app/(code)/datasets/DatasetsPage';
 
 const meta = {
   title: 'Code/Datasets',
+  // Code's screens are put away for now: left out of the sidebar (and still here to bring back).
+  tags: ['!dev'],
   component: DatasetsPage,
   parameters: { layout: 'fullscreen', nextjs: { appDirectory: true, navigation: { pathname: '/datasets' } } },
 };

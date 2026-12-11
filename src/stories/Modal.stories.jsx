@@ -18,7 +18,7 @@ function ModalDemo(props) {
 }
 
 const meta = {
-  title: 'Feedback/Modal',
+  title: 'Ant Design/Feedback/Modal',
   component: Modal,
   args: { title: 'Modal title', children: 'Modal content', okText: 'OK', cancelText: 'Cancel' },
   render: (args) => <ModalDemo {...args} />,

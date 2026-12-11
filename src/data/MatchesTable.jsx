@@ -6,7 +6,7 @@ import { Button, Grid, message } from 'antd';
 import { useRouter } from 'next/navigation';
 import { PageToolbar } from '../components/AppShell';
 import { useConfirm } from '../components/ConfirmDialog';
-import { InfiniteTable, useInfiniteRows } from '../components/InfiniteTable';
+import { DataTable, useInfiniteRows } from '../components/DataTable';
 import { useNotice } from './datasetsStore';
 import { fetchMatches, matchColumns, matchHref, matchSettingsHref, matchStore } from './matches';
 
@@ -90,7 +90,7 @@ export function MatchesTable({ onAction }) {
           </Button>
         }
       />
-      <InfiniteTable
+      <DataTable
         bordered
         rowKey="id"
         columns={columns}

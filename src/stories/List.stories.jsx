@@ -14,7 +14,7 @@ const renderItem = (item) => (
 
 // List is deprecated in antd 6 in favour of Listy, but the Figma tokens still style it.
 const meta = {
-  title: 'Data Display/List',
+  title: 'Ant Design/Data Display/List',
   component: List,
   args: { dataSource: data, renderItem, style: { maxWidth: 480 } },
 };

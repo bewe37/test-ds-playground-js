@@ -2,8 +2,9 @@
 
 import { memo, useId, useMemo } from 'react';
 import { DownOutlined, HolderOutlined, PlusOutlined } from '@ant-design/icons';
-import { Button, Input, Segmented, Select, Switch, Tag } from 'antd';
-import { SettingsField } from '../../../../components/SettingsField';
+import { Button, Input, Segmented, Select, Switch } from 'antd';
+import { Tag } from '../../../../components/Tag';
+import { InputField } from '../../../../components/InputField';
 import { MoreActions } from './MoreActions';
 import { Reveal } from './Reveal';
 import { useStableCallback } from './useStableCallback';
@@ -139,20 +140,20 @@ export function TagTypeNames({ tagType, tagTypes, onChange }) {
   const others = useMemo(() => tagTypes.filter((t) => t.id !== tagType.id), [tagTypes, tagType.id]);
   return (
     <div className="wizard-tag-names">
-      <SettingsField className="wizard-field" label="Name" htmlFor={`${id}-name`}>
+      <InputField className="wizard-field" label="Name" htmlFor={`${id}-name`}>
         <Input id={`${id}-name`} value={tagType.name} onChange={(e) => onChange({ name: e.target.value })} />
-      </SettingsField>
-      <SettingsField className="wizard-field" label="Plural" htmlFor={`${id}-plural`}>
+      </InputField>
+      <InputField className="wizard-field" label="Plural" htmlFor={`${id}-plural`}>
         <Input id={`${id}-plural`} value={tagType.plural} onChange={(e) => onChange({ plural: e.target.value })} />
-      </SettingsField>
-      <SettingsField className="wizard-field" label="Filtered by" htmlFor={`${id}-filter`}>
+      </InputField>
+      <InputField className="wizard-field" label="Filtered by" htmlFor={`${id}-filter`}>
         <Select
           id={`${id}-filter`}
           value={tagType.filteredBy ?? 'none'}
           onChange={(value) => onChange({ filteredBy: value === 'none' ? null : value })}
           options={[{ value: 'none', label: 'None' }, ...others.map((t) => ({ value: t.id, label: t.name }))]}
         />
-      </SettingsField>
+      </InputField>
     </div>
   );
 }

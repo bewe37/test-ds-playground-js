@@ -3,13 +3,13 @@
 import { useCallback, useMemo, useState } from 'react';
 import { DeleteOutlined, EditOutlined, MoreOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, message, Modal } from 'antd';
-import { ActionMenu } from '../components/ActionMenu';
+import { OverflowMenu } from '../components/OverflowMenu';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { PageToolbar } from '../components/AppShell';
 import { useConfirm } from '../components/ConfirmDialog';
-import { CellMeta, InfiniteTable, useInfiniteRows } from '../components/InfiniteTable';
-import { Tip } from '../components/Tip';
+import { CellMeta, DataTable, useInfiniteRows } from '../components/DataTable';
+import { Tooltip } from '../components/Tooltip';
 import { TruncatedText } from '../components/TruncatedText';
 import { useNotice } from './datasetsStore';
 import { deleteTag, TagFields } from './TagFields';
@@ -137,11 +137,11 @@ export function TagItemsTable({ typeId }) {
         // Its clicks (and its menu's, which bubble through React's portal) stay out of the row's own click.
         onCell: () => ({ style: { paddingBlock: 0 }, onClick: (e) => e.stopPropagation() }),
         render: (_, tag) => (
-          <ActionMenu title={tag.name} placement="bottomRight" menu={{ items: menuItems, onClick: ({ key }) => act(key, tag) }}>
-            <Tip title="More actions">
+          <OverflowMenu title={tag.name} placement="bottomRight" menu={{ items: menuItems, onClick: ({ key }) => act(key, tag) }}>
+            <Tooltip title="More actions">
               <Button type="text" size="small" icon={<MoreOutlined />} aria-label={`More actions for ${tagName(tag)}`} />
-            </Tip>
-          </ActionMenu>
+            </Tooltip>
+          </OverflowMenu>
         ),
       },
     ];
@@ -160,7 +160,7 @@ export function TagItemsTable({ typeId }) {
           </Button>
         }
       />
-      <InfiniteTable
+      <DataTable
         bordered
         rowKey="id"
         columns={columns}

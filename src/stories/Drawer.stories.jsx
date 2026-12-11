@@ -12,7 +12,7 @@ function DrawerDemo(props) {
 }
 
 const meta = {
-  title: 'Feedback/Drawer',
+  title: 'Ant Design/Feedback/Drawer',
   component: Drawer,
   args: { title: 'Drawer title', placement: 'right', children: 'Drawer content' },
   render: (args) => <DrawerDemo {...args} />,

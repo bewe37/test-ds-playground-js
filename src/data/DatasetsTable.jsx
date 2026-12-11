@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { PageToolbar } from '../components/AppShell';
 import { useConfirm } from '../components/ConfirmDialog';
 import { EmptyState } from '../components/EmptyState';
-import { InfiniteTable, useInfiniteRows } from '../components/InfiniteTable';
+import { DataTable, useInfiniteRows } from '../components/DataTable';
 import { datasetColumns, datasetHref, fetchDatasets } from './datasets';
 import { datasetStore, notifyNextPage, useDatasets, useNotice } from './datasetsStore';
 
@@ -68,7 +68,7 @@ export function DatasetsTable({ onAction }) {
           </Button>
         }
       />
-      <InfiniteTable
+      <DataTable
         bordered
         rowKey="id"
         columns={columns}

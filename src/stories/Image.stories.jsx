@@ -2,7 +2,7 @@ import { Flex, Image } from 'antd';
 import hero from '../assets/hero.png';
 
 const meta = {
-  title: 'Data Display/Image',
+  title: 'Ant Design/Data Display/Image',
   component: Image,
   args: { src: hero.src, width: 170, alt: 'Hero' },
 };

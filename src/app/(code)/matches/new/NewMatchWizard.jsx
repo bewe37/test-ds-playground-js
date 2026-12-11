@@ -3,11 +3,11 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { CloseOutlined } from '@ant-design/icons';
 import { Button, DatePicker, Input, Select, theme as antdTheme } from 'antd';
-import { SettingsField } from '../../../../components/SettingsField';
+import { InputField } from '../../../../components/InputField';
 import dayjs from 'dayjs';
 import { useRouter } from 'next/navigation';
 import { useConfirm } from '../../../../components/ConfirmDialog';
-import { Tip } from '../../../../components/Tip';
+import { Tooltip } from '../../../../components/Tooltip';
 import { notifyNextPage, useDatasets } from '../../../../data/datasetsStore';
 import { matchStore } from '../../../../data/matches';
 import { tagName, useTags } from '../../../../data/tags';
@@ -120,9 +120,9 @@ export function NewMatchWizard() {
   return (
     <SessionContext.Provider value={words}>
       <div className="wizard" style={wizardVars(token)}>
-        <Tip title="Close">
+        <Tooltip title="Close">
           <Button className="wizard-close" shape="circle" size="large" icon={<CloseOutlined />} aria-label="Close" onClick={close} />
-        </Tip>
+        </Tooltip>
 
         <main className="wizard-main">
           <header className="wizard-head">
@@ -181,11 +181,12 @@ function BasicsStep({ basics, datasets, words, showErrors, onChange }) {
   const datasetMissing = showErrors && !basics.datasetId;
   return (
     <div className="wizard-panel">
-      <SettingsField
+      <InputField
         label="Dataset"
         htmlFor={`${id}-dataset`}
-        help={`Its tag types and ${words.one} properties make up the ${words.one}’s page.`}
-        error={datasetMissing && 'Choose a dataset to continue.'}
+        tooltip={`Its tag types and ${words.one} properties make up the ${words.one}’s page.`}
+        validateStatus={datasetMissing ? 'error' : undefined}
+        help={datasetMissing && 'Choose a dataset to continue.'}
       >
         <Select
           id={`${id}-dataset`}
@@ -204,9 +205,9 @@ function BasicsStep({ basics, datasets, words, showErrors, onChange }) {
             </span>
           )}
         />
-      </SettingsField>
+      </InputField>
 
-      <SettingsField label="Date and time" htmlFor={`${id}-date`} optional>
+      <InputField label="Date and time" htmlFor={`${id}-date`} optional>
         <DatePicker
           id={`${id}-date`}
           showTime={{ format: 'HH:mm', minuteStep: 5 }}
@@ -216,11 +217,11 @@ function BasicsStep({ basics, datasets, words, showErrors, onChange }) {
           value={basics.date}
           onChange={(date) => onChange({ date })}
         />
-      </SettingsField>
+      </InputField>
 
-      <SettingsField label="Video" htmlFor={`${id}-video`} optional help={`Or add it later, on the ${words.one}’s page.`}>
+      <InputField label="Video" htmlFor={`${id}-video`} optional tooltip={`Or add it later, on the ${words.one}’s page.`}>
         <Input id={`${id}-video`} placeholder="Paste a link to the video" value={basics.video} onChange={(e) => onChange({ video: e.target.value })} />
-      </SettingsField>
+      </InputField>
     </div>
   );
 }
@@ -231,11 +232,12 @@ function NameField({ name, suggested, words, showErrors, onChange }) {
   const missing = showErrors && !name.trim();
   return (
     // The note says where the name came from, so it stays in view while it's the teams'.
-    <SettingsField
+    <InputField
       label={`${words.title} name`}
       htmlFor={`${id}-name`}
-      error={missing && `Give the ${words.one} a name, or pick its teams, to create it.`}
-      note={!missing && suggested && 'From the teams picked. Type over it to name it yourself.'}
+      extra={!missing && suggested && 'From the teams picked. Type over it to name it yourself.'}
+      validateStatus={missing ? 'error' : undefined}
+      help={missing && `Give the ${words.one} a name, or pick its teams, to create it.`}
     >
       <Input
         id={`${id}-name`}
@@ -245,6 +247,6 @@ function NameField({ name, suggested, words, showErrors, onChange }) {
         aria-invalid={missing || undefined}
         onChange={(e) => onChange(e.target.value)}
       />
-    </SettingsField>
+    </InputField>
   );
 }

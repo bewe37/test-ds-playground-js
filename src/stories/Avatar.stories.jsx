@@ -2,7 +2,7 @@ import { Avatar, Flex } from 'antd';
 import hero from '../assets/hero.png';
 
 const meta = {
-  title: 'Data Display/Avatar',
+  title: 'Ant Design/Data Display/Avatar',
   component: Avatar,
   args: { children: 'AB' },
 };

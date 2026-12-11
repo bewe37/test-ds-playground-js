@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { ArrowLeftOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, Space, theme as antdTheme } from 'antd';
 import { Chevron } from '../icons/Chevron';
-import { Tip } from '../Tip';
+import { Tooltip } from '../Tooltip';
 import { Comment } from './Comment';
 import { Composer } from './Composer';
 import { formatTime, toSeconds } from './labels';
@@ -159,9 +159,9 @@ export function ClipDetail({
   return (
     <>
       <header className="playlist-panel-header" style={{ gap: token.marginXS }}>
-        <Tip title="Back to playlist">
+        <Tooltip title="Back to playlist">
           <Button type="text" icon={<ArrowLeftOutlined style={{ fontSize: token.fontSize }} />} aria-label="Back to playlist" onClick={onBack} />
-        </Tip>
+        </Tooltip>
         <div className="playlist-panel-title" style={{ gap: token.marginXXS }}>
           {/* Figma's 16/24 Medium (Text LG/Normal), as the list's title. */}
           <h2
@@ -173,19 +173,19 @@ export function ClipDetail({
             {clip.title}
           </h2>
           {onRename && (
-            <Tip title="Rename">
+            <Tooltip title="Rename">
               {/* A link button: no fill on hover, only its colour, as an inline edit's pencil beside a title. */}
               <Button color="default" variant="link" size="small" icon={<EditOutlined />} aria-label="Rename clip" onClick={onRename} />
-            </Tip>
+            </Tooltip>
           )}
         </div>
         <Space.Compact>
-          <Tip title="Previous clip">
+          <Tooltip title="Previous clip">
             <Button icon={<Chevron direction="left" />} aria-label="Previous clip" disabled={!onPrev} onClick={onPrev} />
-          </Tip>
-          <Tip title="Next clip">
+          </Tooltip>
+          <Tooltip title="Next clip">
             <Button icon={<Chevron direction="right" />} aria-label="Next clip" disabled={!onNext} onClick={onNext} />
-          </Tip>
+          </Tooltip>
         </Space.Compact>
       </header>
 

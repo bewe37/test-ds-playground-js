@@ -6,12 +6,12 @@ import { Button, DatePicker, Input, message, Result, Select, theme as antdTheme 
 import dayjs from 'dayjs';
 import { useRouter } from 'next/navigation';
 import { useConfirm } from '../../../../components/ConfirmDialog';
-import { SettingsCard, useDraft, useUnsavedChanges } from '../../../../components/SettingsCard';
-import { SettingsField } from '../../../../components/SettingsField';
+import { SectionCard, useDraft, useUnsavedChanges } from '../../../../components/SectionCard';
+import { InputField } from '../../../../components/InputField';
 import { notifyNextPage, useDatasets, useNotice } from '../../../../data/datasetsStore';
 import { matchStore, useMatch } from '../../../../data/matches';
 import { tagName, useTags } from '../../../../data/tags';
-import { AppFrame } from '../../AppFrame';
+import { AppFrame, SETTINGS_WIDTH } from '../../AppFrame';
 import { MatchPagePreview } from '../../datasets/new/MatchPagePreview';
 import { SessionContext, sessionWords } from '../../datasets/new/wizardData';
 import { wizardVars } from '../../datasets/new/wizardVars';
@@ -77,7 +77,7 @@ export function MatchSettings({ id }) {
   };
   const leave = useUnsavedChanges([{ name: words.title, dirty: draft.dirty, save }], { confirm, router });
 
-  if (leaving) return <AppFrame title="Settings" onBack={back} maxWidth={1199} />;
+  if (leaving) return <AppFrame title="Settings" onBack={back} maxWidth={SETTINGS_WIDTH} />;
   if (!match) {
     return (
       <AppFrame onBack={back}>
@@ -118,7 +118,7 @@ export function MatchSettings({ id }) {
     <AppFrame
       title="Settings"
       onBack={() => leave(back)}
-      maxWidth={1199}
+      maxWidth={SETTINGS_WIDTH}
       // Delete at the end of the title's line, as on every settings page.
       actions={
         <Button type="primary" danger icon={<DeleteOutlined />} onClick={deleteMatch}>
@@ -129,13 +129,13 @@ export function MatchSettings({ id }) {
       <SessionContext.Provider value={words}>
         {/* Create match's fields take the theme's type and colours from here, as they do in the flow. */}
         <div className="wizard-embed" style={{ ...wizardVars(token), display: 'flex', flexDirection: 'column', gap: token.margin }}>
-          <SettingsCard
+          <SectionCard
             title={words.title}
             description="Its name and dataset, when it’s played and its video, then who’s playing, where and in what."
             save={{ dirty: draft.dirty, invalid: !named, onSave: save, onCancel: draft.reset }}
           >
             <div className="wizard-fields">
-              <SettingsField label={`${words.title} name`} htmlFor={`${fieldId}-name`} error={!named && `Give the ${words.one} a name to save it.`}>
+              <InputField label={`${words.title} name`} htmlFor={`${fieldId}-name`} validateStatus={!named ? 'error' : undefined} help={!named && `Give the ${words.one} a name to save it.`}>
                 <Input
                   id={`${fieldId}-name`}
                   value={value.name}
@@ -143,15 +143,15 @@ export function MatchSettings({ id }) {
                   aria-invalid={!named || undefined}
                   onChange={(e) => change({ name: e.target.value })}
                 />
-              </SettingsField>
-              <SettingsField
+              </InputField>
+              <InputField
                 label="Dataset"
                 htmlFor={`${fieldId}-dataset`}
-                help="Its page comes from this dataset, so it stays with the one it was created in."
+                tooltip="Its page comes from this dataset, so it stays with the one it was created in."
               >
                 <Select id={`${fieldId}-dataset`} disabled value={dataset?.id} options={datasets.map((d) => ({ value: d.id, label: d.name }))} />
-              </SettingsField>
-              <SettingsField label="Date and time" htmlFor={`${fieldId}-date`}>
+              </InputField>
+              <InputField label="Date and time" htmlFor={`${fieldId}-date`}>
                 <DatePicker
                   id={`${fieldId}-date`}
                   showTime={{ format: 'HH:mm', minuteStep: 5 }}
@@ -161,19 +161,19 @@ export function MatchSettings({ id }) {
                   value={dayjs(value.date)}
                   onChange={(date) => date && change({ date: date.format('YYYY-MM-DDTHH:mm') })}
                 />
-              </SettingsField>
-              <SettingsField label="Video" htmlFor={`${fieldId}-video`} optional>
+              </InputField>
+              <InputField label="Video" htmlFor={`${fieldId}-video`} optional>
                 <Input
                   id={`${fieldId}-video`}
                   placeholder="Paste a link to the video"
                   value={value.video}
                   onChange={(e) => change({ video: e.target.value })}
                 />
-              </SettingsField>
+              </InputField>
               {/* Then the rest of its setup, from its dataset: the competition, venue, teams, streams and fields. */}
               {dataset && <MatchPagePreview setup={dataset} form={{ values: value.properties, onChange: changeValue, tags }} />}
             </div>
-          </SettingsCard>
+          </SectionCard>
         </div>
       </SessionContext.Provider>
       {modalHolder}

@@ -34,7 +34,7 @@ const bottomItems = [
 ];
 
 const meta = {
-  title: 'Navigation/Sidebar',
+  title: 'Prism/Shell/Sidebar',
   component: Sidebar,
   parameters: { layout: 'fullscreen' },
   args: {

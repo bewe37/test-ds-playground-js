@@ -3,8 +3,8 @@
 import { memo, useEffect, useRef } from 'react';
 import { CaretRightFilled, DeleteOutlined, EditOutlined, FormatPainterOutlined, MoreOutlined, SmileOutlined } from '@ant-design/icons';
 import { Avatar, Button, theme as antdTheme } from 'antd';
-import { ActionMenu } from '../ActionMenu';
-import { Tip } from '../Tip';
+import { OverflowMenu } from '../OverflowMenu';
+import { Tooltip } from '../Tooltip';
 import { avatarColor, initials } from './labels';
 import { VoicePlayer } from './VoiceNote';
 
@@ -81,7 +81,7 @@ export const Comment = memo(function Comment({ comment, onSeek, onReact, onReply
           </span>
           <span style={{ ...pl, color: token.colorTextSecondary, flexShrink: 0 }}>{comment.posted}</span>
           {comment.time && (
-            <Tip title="Play from here">
+            <Tooltip title="Play from here">
               <button
                 type="button"
                 className="playlist-time-chip"
@@ -94,10 +94,10 @@ export const Comment = memo(function Comment({ comment, onSeek, onReact, onReply
                 {/* Drawn on, as the Annotation button's brush says. */}
                 {comment.shapes?.length > 0 && <FormatPainterOutlined aria-label="with a drawing" style={{ fontSize: 10, marginInlineStart: 2 }} />}
               </button>
-            </Tip>
+            </Tooltip>
           )}
-          <ActionMenu placement="bottomRight" menu={{ items: defaultMenu, onClick: ({ key }) => onAction(key, comment) }}>
-            <Tip title="More actions">
+          <OverflowMenu placement="bottomRight" menu={{ items: defaultMenu, onClick: ({ key }) => onAction(key, comment) }}>
+            <Tooltip title="More actions">
               <Button
                 type="text"
                 size="small"
@@ -105,8 +105,8 @@ export const Comment = memo(function Comment({ comment, onSeek, onReact, onReply
                 aria-label={`More actions for ${author.name}'s comment`}
                 className="playlist-comment-more"
               />
-            </Tip>
-          </ActionMenu>
+            </Tooltip>
+          </OverflowMenu>
         </div>
         {comment.voice && <VoicePlayer voice={comment.voice} />}
         {comment.text && <p className="playlist-comment-text">{comment.text}</p>}
@@ -134,9 +134,9 @@ export const Comment = memo(function Comment({ comment, onSeek, onReact, onReply
               </Button>
             ))
           ) : (
-            <Tip title="React">
+            <Tooltip title="React">
               <Button size="small" shape="circle" icon={<SmileOutlined />} aria-label="React with 😃" onClick={() => onReact(comment, '😃')} />
-            </Tip>
+            </Tooltip>
           )}
           <Button
             type="text"

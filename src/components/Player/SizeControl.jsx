@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Button, Dropdown } from 'antd';
 import { Chevron } from '../icons/Chevron';
-import { Tip } from '../Tip';
+import { Tooltip } from '../Tooltip';
 import { SHAPE_SIZES } from './AnnotationDrawing';
 
 // The drawing's size, beside its colour in the annotation card: Small, Medium or Large. For text,
@@ -64,7 +64,7 @@ export function SizeControl({ value, onChange, text = false }) {
       }}
     >
       {/* The tooltip only when it's closed: open, the menu says what it is. */}
-      <Tip title={open ? null : what}>
+      <Tooltip title={open ? null : what}>
         <Button type="text" className="player-size" data-open={open || undefined} aria-label={`${what}: ${SHAPE_SIZES[value].label}`}>
           {/* A fixed slot, so Aa and the strokes don't move the chevron. */}
           <span className="player-size-value">
@@ -72,7 +72,7 @@ export function SizeControl({ value, onChange, text = false }) {
           </span>
           <Chevron className="player-hold-chevron" />
         </Button>
-      </Tip>
+      </Tooltip>
     </Dropdown>
   );
 }

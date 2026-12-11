@@ -6,6 +6,8 @@ import { PlaylistsPage } from '../app/(code)/playlists/PlaylistsPage';
 
 const meta = {
   title: 'Code/Playlists',
+  // Code's screens are put away for now: left out of the sidebar (and still here to bring back).
+  tags: ['!dev'],
   component: PlaylistsPage,
   parameters: { layout: 'fullscreen', nextjs: { appDirectory: true, navigation: { pathname: '/playlists' } } },
 };

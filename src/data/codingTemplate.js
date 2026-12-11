@@ -54,19 +54,22 @@ export const MIN_H = 2;
 /** How many outcomes have a key of their own: a code's first four. */
 export const OUTCOME_KEYS = 4;
 
+/**
+ * Kinds of block put away for now: + Block doesn't offer them, and no page starts with one. The Matrix,
+ * until it works on its own: picking a count only narrows an Events block, so without one it does nothing.
+ */
+export const hiddenBlockKinds = ['matrix'];
+
 /** The kinds of block, as + Block offers them. */
 export const blockKinds = [
-  { kind: 'video', name: 'Video', description: 'The match from one angle. Add one for each angle you want to see.' },
-  { kind: 'events', name: 'Events', description: 'The events coded so far, with their tags and states.' },
-  {
-    kind: 'codes',
-    name: 'Codes',
-    description: 'Buttons from a code set. Pressing one records an event at the playhead; how it turned out is picked under them.',
-  },
-  { kind: 'tags', name: 'Tags', description: 'Tags to add to an event. Choose which tag types it shows.' },
-  { kind: 'location', name: 'Location', description: 'A field to tap where an event happened, or drag where it went.' },
-  { kind: 'matrix', name: 'Matrix', description: 'Counts of each code by a tag type or state. Pick a count to see those events.' },
-];
+  // Each description one short line, in the same shape: what the block is, in a few words.
+  { kind: 'video', name: 'Video', description: 'The match from one camera angle.' },
+  { kind: 'events', name: 'Events', description: 'Every event coded, with its tags.' },
+  { kind: 'codes', name: 'Codes', description: 'Buttons that record an event.' },
+  { kind: 'tags', name: 'Tags', description: 'Players or teams to add to an event.' },
+  { kind: 'location', name: 'Location', description: 'Where on the field it happened.' },
+  { kind: 'matrix', name: 'Matrix', description: 'Counts of each code by tag or state.' },
+].filter((k) => !hiddenBlockKinds.includes(k.kind));
 
 /**
  * Keys the player's bar already answers to (play, frames, zoom, clips, sound, fullscreen), so a button
@@ -169,15 +172,15 @@ const seed = {
     {
       id: 'p-main',
       name: 'Main',
-      // The video and its events on the left; the pad on the right, in the order an event is coded: the
-      // code and how it turned out (one block: the codes four across, their outcomes under them), who, then
-      // where.
+      // Three columns, in the order an event is coded, left to right: the video and its events; the code
+      // and how it turned out (one block: the codes four across, their outcomes under them) over where it
+      // happened; then who, the whole squad down the side.
       blocks: [
-        { id: 'b-video', kind: 'video', name: 'Wide', angle: 'wide', x: 0, y: 0, w: 6, h: 7 },
-        { id: 'b-events', kind: 'events', name: 'Events', x: 0, y: 7, w: 6, h: 5 },
-        { id: 'b-codes', kind: 'codes', name: 'Codes', codeSetId: 'cs-3', codeIds: null, x: 6, y: 0, w: 6, h: 5 },
-        { id: 'b-tags', kind: 'tags', name: 'Players', tagTypeId: 'player', x: 6, y: 5, w: 6, h: 4 },
-        { id: 'b-pitch', kind: 'location', name: 'Where', x: 6, y: 9, w: 6, h: 3 },
+        { id: 'b-video', kind: 'video', name: 'Wide', angle: 'wide', x: 0, y: 0, w: 5, h: 7 },
+        { id: 'b-events', kind: 'events', name: 'Events', x: 0, y: 7, w: 5, h: 5 },
+        { id: 'b-codes', kind: 'codes', name: 'Codes', codeSetId: 'cs-3', codeIds: null, x: 5, y: 0, w: 4, h: 5 },
+        { id: 'b-pitch', kind: 'location', name: 'Where', x: 5, y: 5, w: 4, h: 7 },
+        { id: 'b-tags', kind: 'tags', name: 'Players', tagTypeId: 'player', x: 9, y: 0, w: 3, h: 12 },
       ],
     },
     {
@@ -193,10 +196,11 @@ const seed = {
     {
       id: 'p-review',
       name: 'Review',
+      // The video and the events side by side, each the page's full height. (With the Matrix back, it went
+      // under the video: { id: 'b-matrix', kind: 'matrix', name: 'By player', by: 'tag:player', x: 0, y: 6, w: 5, h: 6 }.)
       blocks: [
-        { id: 'b-video-3', kind: 'video', name: 'Wide', angle: 'wide', x: 0, y: 0, w: 5, h: 6 },
-        { id: 'b-matrix', kind: 'matrix', name: 'By player', by: 'tag:player', x: 0, y: 6, w: 5, h: 6 },
-        { id: 'b-events-3', kind: 'events', name: 'Events', x: 5, y: 0, w: 7, h: 12 },
+        { id: 'b-video-3', kind: 'video', name: 'Wide', angle: 'wide', x: 0, y: 0, w: 7, h: 12 },
+        { id: 'b-events-3', kind: 'events', name: 'Events', x: 7, y: 0, w: 5, h: 12 },
       ],
     },
   ],
@@ -250,6 +254,12 @@ export const templateStore = {
 
   /** @param {string} pageId @param {string} id @param {Partial<Block>} part */
   updateBlock: changeBlock,
+  /**
+   * A block shows something else: it starts over as a new block of that kind (its name and settings), but
+   * keeps its place, its size and its id (so its settings stay open on it).
+   */
+  changeKind: (pageId, id, kind) =>
+    changeBlocks(pageId, (blocks) => blocks.map((b) => (b.id === id ? { ...newBlock(kind), id: b.id, x: b.x, y: b.y, w: b.w, h: b.h } : b))),
   removeBlock: (pageId, id) => changeBlocks(pageId, (blocks) => blocks.filter((b) => b.id !== id)),
   /** Adds a block of a kind to a page, at a place and size (see placeNew), making room if it says to. @returns {Block} */
   addBlock(pageId, kind, { x, y, w, h, shrink }) {

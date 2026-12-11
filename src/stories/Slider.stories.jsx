@@ -1,7 +1,7 @@
 import { Flex, Slider } from 'antd';
 
 const meta = {
-  title: 'Data Entry/Slider',
+  title: 'Ant Design/Data Entry/Slider',
   component: Slider,
   args: { defaultValue: 30, style: { width: 320 } },
 };

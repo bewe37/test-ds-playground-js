@@ -3,7 +3,7 @@ import { Flex, QRCode } from 'antd';
 const value = 'https://ant.design';
 
 const meta = {
-  title: 'Data Display/QRCode',
+  title: 'Ant Design/Data Display/QRCode',
   component: QRCode,
   args: { value },
 };

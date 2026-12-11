@@ -1,0 +1,413 @@
+/* Home (Code-V1 725:1555). Colours, radii and the weight come from the theme as variables set on .home
+   (HomePage), since antd defines its own only inside its components. .home is the container the
+   layouts answer to (the room beside the sidebar, not the screen); .home-grid inside it places the parts. */
+
+.home {
+  container: home / inline-size;
+}
+
+/* Type: the app's scale. Headings 16/24 at the normal weight, as page and card titles are; body 14/22 and
+   details 12/20, secondary where they describe. Figures that count or tell time don't shift as they change. */
+.home-heading {
+  margin: 0;
+  color: var(--home-text);
+  font-size: 16px;
+  font-weight: var(--home-weight);
+  line-height: 24px;
+  text-wrap: balance;
+}
+
+.home-text {
+  margin: 0;
+  color: var(--home-text-secondary);
+  font-size: 14px;
+  line-height: 22px;
+  text-wrap: pretty;
+}
+
+.home-strong {
+  color: var(--home-text);
+  font-weight: var(--home-weight);
+}
+
+.home-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The parts, one under another: the narrow layout of all three, and focus's at any width. */
+.home-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'continue' 'matches' 'playlists';
+  align-items: start;
+  gap: 16px;
+}
+
+.home-area-continue {
+  grid-area: continue;
+}
+
+.home-area-matches {
+  grid-area: matches;
+}
+
+.home-area-playlists {
+  grid-area: playlists;
+}
+
+/* Each part is a block, as the settings pages' are (SectionCard). "All …" in its head is a default button
+   (32px), let into the head's padding by 4px above and below, so it takes the heading's 24px line: a head
+   with it is as tall as one without (In progress), and blocks side by side divide at the same height. */
+.home-block-more.ant-btn {
+  margin-block: -4px;
+}
+
+/* The card lifts its head's action 4px to centre a 32px button on the title's line; the button's own
+   negative margins do that here, so the card's lift would put it 4px too high. */
+.home .section-card.ant-card .ant-card-extra {
+  margin-block-start: 0;
+}
+
+/* The recent matches: the table on its own, its title row tinted and set as a block's head is (16px in,
+   the 24px heading line), so it sits level with the blocks beside it. */
+.home-area-matches .ant-table-wrapper .ant-table .ant-table-title {
+  padding: 16px;
+  background: var(--home-head-bg);
+}
+
+.home-table-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* The match to pick up again, in its block: the frame on the left (320px, 16:9 at its least, the details' full height,
+   cropped to fill), then its name and details with the buttons at their end, and its progress along the
+   foot. Tall (spotlight, below): the frame above, 16:9, then the details, progress and buttons in turn.
+   The frame's corners are the small radius: inside the block's padding, not concentric with its edge. */
+.home-continue {
+  container: continue / inline-size;
+  display: flex;
+  gap: 16px;
+}
+
+.home-continue-frame {
+  position: relative;
+  flex: 0 0 320px;
+  min-height: 180px;
+  overflow: hidden;
+  border-radius: var(--home-radius-sm);
+  background: var(--home-fill);
+}
+
+.home-continue-frame img {
+  object-fit: cover;
+}
+
+/* The image outline (pure black or white at 10%, by mode), so its edge reads the same over light grass or
+   a dark stand. */
+.home-continue-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--home-image-outline);
+  pointer-events: none;
+}
+
+/* Over the picture's corner: how far coding got. */
+.home-chip {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 1;
+  padding: 0 6px;
+  border-radius: var(--home-radius-sm);
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  font-size: 12px;
+  font-weight: var(--home-weight);
+  line-height: 20px;
+}
+
+.home-continue-body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'info actions' 'progress progress';
+  align-content: space-between;
+  gap: 16px 24px;
+  min-width: 0;
+}
+
+.home-continue-info {
+  display: flex;
+  flex-direction: column;
+  grid-area: info;
+  min-width: 0;
+}
+
+.home-continue-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-bottom: 2px;
+}
+
+.home-continue-heading .tag {
+  margin: 0;
+}
+
+.home-continue-actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: actions;
+  gap: 8px;
+}
+
+.home-progress {
+  display: flex;
+  flex-direction: column;
+  grid-area: progress;
+  gap: 6px;
+}
+
+/* Body size, not the details' 12px: how far coding has got is what the block is about. */
+.home-progress-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--home-text-secondary);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.home-progress .ant-progress {
+  margin: 0;
+  line-height: 0;
+}
+
+/* A card under 1000px across (split's main column, or a narrower page): the buttons go under the progress
+   rather than beside the name, which they'd squeeze onto two lines. */
+@container continue (max-width: 1000px) {
+  .home-continue-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'info' 'progress' 'actions';
+  }
+}
+
+/* The recent playlists as cards, four across; fewer as the room narrows. */
+.home-collection-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* The recent playlists as a list (split's rail): each a row, a thumbnail beside its name. */
+.home-playlist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  /* Out by each row's own padding (MediaCard: 8px top and bottom, 12px at the sides), so the thumbnails
+     line up with the block's title at its 16px, and a row's hover fill runs into the block's padding
+     rather than the rows sitting inset in a second margin. */
+  margin: -8px -12px;
+  padding: 0;
+  list-style: none;
+}
+
+/* Wide: split and spotlight take their columns. */
+@container home (min-width: 1100px) {
+  /* The match to continue and the matches, with the playlists' rail beside both. */
+  /* The match to continue across the top; the matches and, beside them, the playlists' rail, the two ending
+     together (the rail holds as many as stand as tall as the table). */
+  .home[data-layout='split'] .home-grid {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-areas: 'continue continue' 'matches playlists';
+  }
+
+  .home[data-layout='split'] :is(.home-area-matches, .home-area-playlists) {
+    align-self: stretch;
+  }
+
+  /* The rail's rows touch (each has its own 8px above and below, and its own hover fill), so four of them
+     end where the table's five rows do. */
+  .home[data-layout='split'] .home-playlist-list {
+    gap: 0;
+  }
+
+  /* Blocks side by side are as tall as each other. */
+  .home[data-layout='split'] .home-area-playlists > .section-card,
+  .home[data-layout='spotlight'] .home-area-continue > .section-card {
+    height: 100%;
+  }
+
+  /* The match to continue tall, beside the matches; the playlists across under both. */
+  .home[data-layout='spotlight'] .home-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr);
+    grid-template-areas: 'continue matches' 'playlists playlists';
+  }
+
+  .home[data-layout='spotlight'] :is(.home-area-continue, .home-area-matches) {
+    align-self: stretch;
+  }
+
+  .home[data-layout='spotlight'] .home-continue {
+    flex-direction: column;
+    flex: 1;
+  }
+
+  /* The block's body grows to the height the block's stretched to, and its match with it (a banner fills it). */
+  .home[data-layout='spotlight'] .home-area-continue > .section-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .home[data-layout='spotlight'] .home-area-continue > .section-card > .ant-card-body {
+    flex: 1;
+  }
+
+  .home[data-layout='spotlight'] .home-continue-frame {
+    flex: none;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+
+  .home[data-layout='spotlight'] .home-continue-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'info' 'progress' 'actions';
+    align-content: start;
+  }
+}
+
+/* Less room: the playlist cards wrap to as many as fit, 200px or more each. */
+@container home (max-width: 900px) {
+  .home-collection-cards {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+
+  .home-continue-frame {
+    flex-basis: 240px;
+    min-height: 135px;
+  }
+}
+
+/* A phone: the frame goes above the details, 16:9 across the card. */
+@container home (max-width: 600px) {
+  .home-continue {
+    flex-direction: column;
+  }
+
+  .home-continue-frame {
+    flex: none;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+}
+
+/* In progress, three ways (HomeCardStyle, data-style on .home-continue). */
+
+/* Stats: what's coded as three figures, each a small label over its value, then the bar under them. */
+.home-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 40px;
+  margin: 0;
+}
+
+.home-stats > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.home-stats dt {
+  color: var(--home-text-secondary);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.home-stats dd {
+  margin: 0;
+  color: var(--home-text);
+  font-size: 20px;
+  font-weight: var(--home-weight);
+  line-height: 28px;
+}
+
+.home-stat-of {
+  color: var(--home-text-secondary);
+  font-size: 14px;
+}
+
+.home-continue[data-style='stats'] .home-progress {
+  gap: 12px;
+}
+
+/* Compact: a smaller frame, and the details, progress and buttons together from the top, the progress at
+   a reading width, so nothing's pushed apart across the empty middle. */
+.home-continue[data-style='compact'] .home-continue-frame {
+  flex-basis: 240px;
+  min-height: 135px;
+}
+
+.home-continue[data-style='compact'] .home-continue-body {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'info' 'progress' 'actions';
+  align-content: start;
+  gap: 12px;
+}
+
+.home-continue[data-style='compact'] .home-progress {
+  max-width: 560px;
+}
+
+/* Banner: the frame across the whole block, darkened toward its start (over any picture, in either mode),
+   with the details, progress and buttons on it at a reading width. The chip's time is in the progress. */
+.home-continue[data-style='banner'] {
+  position: relative;
+  isolation: isolate;
+  min-height: 220px;
+  overflow: hidden;
+  border-radius: var(--home-radius-sm);
+}
+
+.home-continue[data-style='banner'] .home-continue-frame {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  flex: none;
+  min-height: 0;
+  /* The whole card, whatever the layout's frame would be (spotlight's is 16:9). */
+  aspect-ratio: auto;
+}
+
+.home-continue[data-style='banner'] .home-continue-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.62) 45%, rgba(0, 0, 0, 0.1) 100%);
+}
+
+.home-continue[data-style='banner'] .home-continue-body {
+  grid-template-columns: minmax(0, 560px);
+  grid-template-areas: 'info' 'progress' 'actions';
+  align-content: end;
+  gap: 16px;
+  padding: 24px;
+}
+
+.home-continue[data-style='banner'] .home-heading,
+.home-continue[data-style='banner'] .home-strong {
+  color: #fff;
+}
+
+.home-continue[data-style='banner'] :is(.home-text, .home-progress-label) {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.home-continue[data-style='banner'] :is(.ant-progress-rail, .ant-progress-inner) {
+  background: rgba(255, 255, 255, 0.22);
+}

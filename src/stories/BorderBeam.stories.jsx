@@ -5,7 +5,7 @@ const card = (label) => (
 );
 
 const meta = {
-  title: 'Other/BorderBeam',
+  title: 'Ant Design/Other/BorderBeam',
   component: BorderBeam,
   args: { children: card('Card with a border beam') },
 };

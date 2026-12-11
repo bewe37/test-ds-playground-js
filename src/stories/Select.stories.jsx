@@ -8,7 +8,7 @@ const options = [
 ];
 
 const meta = {
-  title: 'Data Entry/Select',
+  title: 'Ant Design/Data Entry/Select',
   component: Select,
   args: { options, placeholder: 'Select a fruit', style: { width: 240 } },
 };

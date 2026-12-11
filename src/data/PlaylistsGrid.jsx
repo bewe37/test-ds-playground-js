@@ -2,9 +2,11 @@
 
 import Link from 'next/link';
 import { Empty, theme as antdTheme } from 'antd';
-import { LoadMoreMarker } from '../components/InfiniteTable';
-import { PlaylistCard } from '../components/PlaylistCard';
+import { LoadMoreMarker } from '../components/DataTable';
+import { CollectionCard } from '../components/CollectionCard';
 import { byMonth, playlistHref, playlistMenuItems, playlistMeta } from './playlists';
+
+const CLIPS = { one: 'clip', other: 'clips' };
 
 // The Playlists thumbnail view (Code-V1 615:27424): the playlists as cards, under a heading for each
 // month they were last edited in, most recent first. Like the table, it loads more as it's scrolled.
@@ -45,12 +47,13 @@ export function PlaylistsGrid({ playlists, loading, hasMore, onLoadMore, onActio
               }}
             >
               {month.playlists.map((playlist) => (
-                <PlaylistCard
+                <CollectionCard
                   key={playlist.id}
                   name={playlist.name}
                   href={playlistHref(playlist)}
                   linkAs={Link}
-                  clips={playlist.clips}
+                  count={playlist.clips}
+                  noun={CLIPS}
                   thumbnail={playlist.thumbnail}
                   meta={playlistMeta(playlist)}
                   menu={{ items: playlistMenuItems(playlist), onClick: ({ key }) => onAction(key, playlist) }}

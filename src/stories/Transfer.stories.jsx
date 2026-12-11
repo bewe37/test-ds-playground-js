@@ -22,7 +22,7 @@ function TransferDemo(props) {
 }
 
 const meta = {
-  title: 'Data Entry/Transfer',
+  title: 'Ant Design/Data Entry/Transfer',
   component: TransferDemo,
   args: { titles: ['Available', 'Selected'] },
 };

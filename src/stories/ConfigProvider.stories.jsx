@@ -18,7 +18,7 @@ function Sample() {
 }
 
 const meta = {
-  title: 'Other/ConfigProvider',
+  title: 'Ant Design/Other/ConfigProvider',
   component: ConfigProvider,
   args: { componentSize: 'medium', componentDisabled: false, direction: 'ltr', variant: 'outlined' },
   argTypes: {

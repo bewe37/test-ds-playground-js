@@ -10,7 +10,7 @@ import { useMediaQuery } from '../useMediaQuery';
 import lockupDark from './assets/code-product-lockup-dark.svg';
 import lockupLight from './assets/code-product-lockup-light.svg';
 import symbol from './assets/code-product-symbol.svg';
-import { Tip } from '../Tip';
+import { Tooltip } from '../Tooltip';
 import { NotificationPanel } from './Notifications';
 import './Sidebar.css';
 
@@ -423,7 +423,7 @@ export function Sidebar({
         styles={{ container: { padding: 0 } }}
       >
         {/* Not while its panel is open; collapsed, beside the rail like the rest of it. */}
-        <Tip title={notificationsOpen ? null : 'Notifications'} placement={collapsed ? 'right' : 'top'}>
+        <Tooltip title={notificationsOpen ? null : 'Notifications'} placement={collapsed ? 'right' : 'top'}>
           <Button
             type="text"
             shape="circle"
@@ -456,7 +456,7 @@ export function Sidebar({
             // Anchored to the row's end, it lands on the icon column as the row narrows to the rail.
             style={{ position: 'absolute', insetInlineEnd: bellInset, top: (52 - iconButton) / 2, translate: collapsed ? `0 ${-bellLift}px` : undefined }}
           />
-        </Tip>
+        </Tooltip>
       </Popover>
     </ConfigProvider>
   );
@@ -575,7 +575,7 @@ export function Sidebar({
         }}
       >
         {/* Collapsed, the logo is the way back out. */}
-        <Tip title={collapsed ? 'Expand sidebar' : null} placement="right">
+        <Tooltip title={collapsed ? 'Expand sidebar' : null} placement="right">
           <Button
             type="text"
             className="sidebar-logo"
@@ -586,7 +586,7 @@ export function Sidebar({
             tabIndex={collapsed ? 0 : -1}
             onClick={collapsed ? () => onCollapsedChange?.(false) : undefined}
           />
-        </Tip>
+        </Tooltip>
         {/* Pulled back over the button so its symbol lands on the button's: collapsing fades only the wordmark. */}
         <img
           className="sidebar-fade sidebar-lockup"
@@ -597,7 +597,7 @@ export function Sidebar({
           style={{ marginInlineStart: -(logoButton + logoSize) / 2 }}
         />
         <ConfigProvider theme={iconButtonTheme}>
-          <Tip title={collapsed ? null : overlay ? 'Close sidebar' : 'Collapse sidebar'} placement="bottom">
+          <Tooltip title={collapsed ? null : overlay ? 'Close sidebar' : 'Collapse sidebar'} placement="bottom">
             <Button
               type="text"
               className="sidebar-fade"
@@ -609,7 +609,7 @@ export function Sidebar({
               onClick={overlay ? overlay.onClose : () => onCollapsedChange?.(true)}
               style={{ marginInlineStart: 'auto' }}
             />
-          </Tip>
+          </Tooltip>
         </ConfigProvider>
       </Flex>
 

@@ -8,7 +8,7 @@ import { Timeline } from '../components/Timeline';
 // time and the window. PlayerControls is one such owner; these stories keep that state themselves.
 
 const meta = {
-  title: 'Media/Timeline',
+  title: 'Prism/Media/Timeline',
   component: Timeline,
   parameters: { layout: 'padded' },
   args: { onClipOpen: fn(), onAnnotationClick: fn() },
