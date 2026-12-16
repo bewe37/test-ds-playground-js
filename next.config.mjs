@@ -34,6 +34,9 @@ const nextConfig = {
   // Temporary (307) rather than permanent, so browsers don't cache them while the docs settle.
   async redirects() {
     return [
+      // On Vercel (which sets VERCEL=1 at build time) the site is the docs, so its root opens them.
+      // Locally / stays the Code app; the app's other pages work in both.
+      ...(process.env.VERCEL ? [{ source: '/', destination: '/docs', permanent: false }] : []),
       ...Object.entries(RENAMED_DOCS).map(([from, to]) => ({
         source: `/docs/${from}`,
         destination: `/docs/${to}`,
