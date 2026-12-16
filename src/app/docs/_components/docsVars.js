@@ -1,7 +1,8 @@
 // The docs' colours, type and radii as CSS variables, from the theme's tokens, as the app's pages get
 // theirs (antd defines its own variables only inside its components). The surfaces are the app's: the
 // page in Layout's bodyBg, the sidebar in the app sidebar's colour (Menu's), cards and code on the
-// container colour, so the docs read as part of the same product in both modes.
+// container colour, so the docs read as part of the same product in both modes (on dark, page and sidebar
+// a step darker: see below).
 
 const type = (name, size, lineHeight) => ({
   [`--docs-size-${name}`]: `${size}px`,
@@ -17,9 +18,11 @@ export function docsVars(token, { menu, layout, mode }) {
   // Code colours: antd's palettes, a step lighter on dark so each keeps 4.5:1 on the code block.
   const step = dark ? 8 : 7;
   return {
-    "--docs-page": layout.bodyBg ?? token.colorBgLayout,
+    // On dark, the docs sit a step under the app's surfaces (bodyBg #101012, the sidebar #0c0c0e), so the
+    // examples' stages and cards stand off the page more. Light keeps the app's own.
+    "--docs-page": dark ? "#050505" : (layout.bodyBg ?? token.colorBgLayout),
     "--docs-sidebar": dark
-      ? menu.darkItemBg
+      ? "#060607"
       : (menu.itemBg ?? token.colorBgContainer),
     "--docs-sidebar-hover": dark
       ? menu.darkItemHoverBg
@@ -27,7 +30,7 @@ export function docsVars(token, { menu, layout, mode }) {
     "--docs-sidebar-selected": dark
       ? menu.darkItemSelectedBg
       : (menu.itemSelectedBg ?? token.colorFillSecondary),
-    "--docs-edge": dark ? "rgba(255, 255, 255, 0.06)" : "rgba(0, 0, 0, 0.08)",
+    "--docs-edge": dark ? "rgba(255, 255, 255, 0.1)" : "rgba(0, 0, 0, 0.08)",
     "--docs-surface": token.colorBgContainer,
     "--docs-text": token.colorText,
     "--docs-text-secondary": token.colorTextSecondary,

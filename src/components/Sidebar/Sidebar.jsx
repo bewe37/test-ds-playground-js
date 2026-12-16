@@ -2,17 +2,19 @@
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { BellOutlined, BgColorsOutlined, MoonOutlined, MoreOutlined, SunOutlined } from '@ant-design/icons';
-import { Button, ConfigProvider, Drawer, Dropdown, Flex, Menu, Popover, Segmented, theme as antdTheme } from 'antd';
+import { Button, ConfigProvider, Drawer, Flex, Menu, Popover, Segmented, theme as antdTheme } from 'antd';
+import { Dropdown } from '../Dropdown';
 import { Chevron, submenuArrow } from '../icons/Chevron';
 import { floatingConfigs, themes, typography } from '../../theme';
 import { useComponentTokens } from '../useComponentTokens';
+import { useScopedTheme } from '../useScopedTheme';
 import { useMediaQuery } from '../useMediaQuery';
 import lockupDark from './assets/code-product-lockup-dark.svg';
 import lockupLight from './assets/code-product-lockup-light.svg';
 import symbol from './assets/code-product-symbol.svg';
 import { Tooltip } from '../Tooltip';
 import { NotificationPanel } from './Notifications';
-import '../OverflowMenu/OverflowMenu.css';
+import '../Dropdown/Dropdown.css';
 import './Sidebar.css';
 
 // Prism "Menu" sidebar (Figma node 1213:28650): logo header, inline antd Menu, and a
@@ -180,7 +182,7 @@ export function Sidebar({
         : iconButtonTheme,
     [collapsed, iconButtonTheme],
   );
-  // The footer menu as a sheet (phone): OverflowMenu's rows, 48px and edge to edge, in the sheet's own colours.
+  // The footer menu as a sheet (phone): Dropdown's sheet rows, 48px and edge to edge, in the sheet's own colours.
   // Its words in the mode's main text colour: the theme's Menu colour is the sidebar's quieter nav one.
   const accountSheetTheme = useMemo(() => {
     const { colorText, marginSM } = antdTheme.getDesignToken(themes[theme]);
@@ -190,6 +192,10 @@ export function Sidebar({
       },
     };
   }, [theme]);
+  // Each nested theme in a CSS-variable scope of its own, named for the mode and its values (see useScopedTheme).
+  const bellScope = useScopedTheme(bellTheme);
+  const iconButtonScope = useScopedTheme(iconButtonTheme);
+  const accountSheetScope = useScopedTheme(accountSheetTheme);
   // The unread dot's green, as antd derives it in the sidebar's mode (the same as the panel's dots).
   const sidebarSuccess = useMemo(() => antdTheme.getDesignToken(themes[theme]).colorSuccess, [theme]);
   const footerSecondaryText = dark ? menu.darkFooterSecondaryTextColor : menu.footerSecondaryTextColor;
@@ -384,7 +390,7 @@ export function Sidebar({
           </Flex>
           {/* Names the button, collapsed too: there it's faded out, not removed. */}
           <Flex vertical className="sidebar-fade" style={{ flex: 1, minWidth: 0, textAlign: 'start' }}>
-            <span className="sidebar-ellipsis" style={{ color: footerSecondaryText, fontSize: token.fontSizeSM, lineHeight: '20px' }}>
+            <span className="sidebar-ellipsis" style={{ color: footerSecondaryText, fontSize: token.fontSizeSM, lineHeight: `${token.fontSizeSM * token.lineHeightSM}px` }}>
               {secondaryLabel}
             </span>
             <span className="sidebar-ellipsis" style={{ color: footerText, fontSize: token.fontSize, lineHeight: '20px' }}>
@@ -474,7 +480,7 @@ export function Sidebar({
   const bell =
     notifications &&
     (overlay ? (
-      <ConfigProvider theme={bellTheme} {...floatingConfigs[theme]}>
+      <ConfigProvider theme={bellScope} {...floatingConfigs[theme]}>
         {bellButton}
         <Drawer
           placement="bottom"
@@ -497,7 +503,7 @@ export function Sidebar({
         </Drawer>
       </ConfigProvider>
     ) : (
-      <ConfigProvider theme={bellTheme} {...floatingConfigs[theme]}>
+      <ConfigProvider theme={bellScope} {...floatingConfigs[theme]}>
         <Popover
           content={notificationPanel}
           arrow={false}
@@ -655,7 +661,7 @@ export function Sidebar({
           alt="Code"
           style={{ marginInlineStart: -(logoButton + logoSize) / 2 }}
         />
-        <ConfigProvider theme={iconButtonTheme}>
+        <ConfigProvider theme={iconButtonScope}>
           <Tooltip title={collapsed ? null : overlay ? 'Close sidebar' : 'Collapse sidebar'} placement="bottom">
             <Button
               type="text"
@@ -673,7 +679,7 @@ export function Sidebar({
       </Flex>
 
       <ConfigProvider
-        theme={{
+        theme={useScopedTheme({
           components: {
             Menu: {
               // The design insets items by marginXS and gives open submenus the item background.
@@ -686,7 +692,7 @@ export function Sidebar({
               activeBarBorderWidth: 0,
             },
           },
-        }}
+        })}
       >
         <Menu
           mode="inline"
@@ -765,7 +771,7 @@ export function Sidebar({
                   }}
                 >
                   <span className="sidebar-sheet-handle" aria-hidden />
-                  <ConfigProvider theme={accountSheetTheme}>
+                  <ConfigProvider theme={accountSheetScope}>
                     <Menu
                       mode="vertical"
                       selectable={false}
@@ -786,6 +792,8 @@ export function Sidebar({
           accountMenu ? (
             // Opens above the row, ending at its right edge.
             <Dropdown
+              // A phone has its own sheet for this menu (below), so never Dropdown's.
+              sheet={false}
               // Our chevron on its submenus (Switch dataset), not antd's.
               // eslint-disable-next-line react-hooks/refs -- the same click handlers (see above).
               menu={accountMenu && { expandIcon: submenuArrow, ...accountMenu }}

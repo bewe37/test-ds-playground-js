@@ -8,11 +8,9 @@
   flex-shrink: 0;
   min-width: 0;
   border-radius: var(--media-card-radius);
-}
-
-.media-card[data-layout='stacked'] {
-  flex-direction: column;
-  align-items: stretch;
+  /* A query container for its own width, so a narrow card makes room for its title (below). Its parent
+     sets its width (a list's column stretches it), never its content. */
+  container: media-card / inline-size;
 }
 
 /* Hovered: a light fill. Touch screens fire hover on tap, so only pointers get it. No transition:
@@ -30,6 +28,31 @@
 /* Playing. */
 .media-card[aria-current] {
   background: var(--media-card-active-bg);
+}
+
+/* Dragging: the card being dragged stays in place, faded, until it lands. A 2px line in the colour of
+   focus shows where it would: above or below the row (in a list's 2px gap). No animation: the list just re-orders on drop. */
+.media-card[data-dragging] {
+  opacity: 0.5;
+}
+
+.media-card[data-drop]::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  z-index: 2;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--media-card-focus);
+  pointer-events: none;
+}
+
+.media-card[data-drop='before']::before {
+  top: -2px;
+}
+
+.media-card[data-drop='after']::before {
+  bottom: -2px;
 }
 
 /* Checkbox, then the number (or the playing mark) at the end of a fixed 34px lead. */
@@ -102,90 +125,23 @@
   visibility: hidden;
 }
 
+/* The picture is Thumbnail's, a fixed 112px wide. */
 .media-card-thumbnail {
-  position: relative;
   flex: 0 0 112px;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: var(--media-card-thumbnail-radius);
-  background: var(--media-card-thumbnail-bg);
 }
 
-.media-card[data-layout='stacked'] .media-card-thumbnail {
-  flex: none;
-  width: 100%;
+/* A narrow card, by its width inside its padding (what the query measures): an 80px picture under 380px
+   (about 400px with the padding), and no avatars under 340px, so the title keeps its room. One class
+   deep, so a list's own narrower rules (Playlist Panel's, by its width) still win. */
+@container media-card (max-width: 380px) {
+  .media-card-thumbnail {
+    flex-basis: 80px;
+  }
 }
 
-.media-card-thumbnail img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* A hairline over the image's edge, so light frames don't bleed into what's around them. */
-.media-card-thumbnail::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 var(--media-card-line) var(--media-card-thumbnail-outline);
-  pointer-events: none;
-}
-
-.media-card-duration {
-  position: absolute;
-  inset-inline-end: var(--media-card-badge-inset);
-  inset-block-end: var(--media-card-badge-inset);
-  z-index: 1;
-  border-radius: var(--media-card-badge-radius);
-  background: var(--media-card-badge-bg);
-  color: var(--media-card-badge-color);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Stacked: the checkbox and handle over the picture's top corners, on a small plate so they read on
-   any frame. They show on hover, and the checkbox stays once it's ticked (or focused). */
-.media-card-overlay {
-  position: absolute;
-  top: var(--media-card-badge-inset);
-  z-index: 2;
-  display: none;
-  padding: 2px 4px;
-  border-radius: var(--media-card-badge-radius);
-  background: var(--media-card-badge-bg);
-  color: var(--media-card-badge-color);
-  line-height: 0;
-}
-
-/* The checkbox has its own fill: no plate, but a light edge, so a ticked (dark) box reads on dark frames. */
-.media-card-overlay-start {
-  inset-inline-start: var(--media-card-badge-inset);
-  padding: 4px;
-  background: none;
-}
-
-.media-card-overlay-start .ant-checkbox-inner {
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.7);
-}
-
-.media-card-overlay-end {
-  inset-inline-end: var(--media-card-badge-inset);
-}
-
-.media-card-overlay .media-card-grip {
-  color: inherit;
-}
-
-.media-card[data-selected] .media-card-overlay-start,
-.media-card:focus-within .media-card-overlay-start,
-.media-card[data-hovered] .media-card-overlay {
-  display: block;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .media-card:hover .media-card-overlay {
-    display: block;
+@container media-card (max-width: 340px) {
+  .media-card-people {
+    display: none;
   }
 }
 
@@ -196,10 +152,6 @@
   align-items: center;
   gap: inherit;
   min-width: 0;
-}
-
-.media-card[data-layout='stacked'] .media-card-body {
-  align-items: flex-start;
 }
 
 .media-card-info {
@@ -244,12 +196,6 @@ button.media-card-title:focus-visible {
 button.media-card-title:focus-visible::after {
   outline: 2px solid var(--media-card-focus);
   outline-offset: -2px;
-}
-
-/* Stacked and playing: the playing mark before the title. */
-.media-card-title-mark {
-  margin-inline-end: 6px;
-  vertical-align: -1px;
 }
 
 .media-card-details {

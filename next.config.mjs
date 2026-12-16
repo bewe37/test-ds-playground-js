@@ -10,11 +10,10 @@ const RENAMED_DOCS = {
   'settings-field': 'input-field',
   'video-card': 'media-card',
   'playlist-card': 'collection-card',
+  // Transport is part of Player Controls' page.
+  transport: 'player-controls',
 };
 const REMOVED_DOCS = [
-  'player-controls',
-  'timeline',
-  'transport',
   'annotation-card',
   'playlist-panel',
   'truncated-text',

@@ -1,8 +1,12 @@
-import Variants from "../examples/tag/Variants";
-import Tones from "../examples/tag/Tones";
-import InATable from "../examples/tag/InATable";
-import Labels from "../examples/tag/Labels";
-import BesideATitle from "../examples/tag/BesideATitle";
+import Default from "../examples/tag/Default";
+import Outlined from "../examples/tag/Outlined";
+import Success from "../examples/tag/Success";
+import Info from "../examples/tag/Info";
+import Warning from "../examples/tag/Warning";
+import ErrorTag from "../examples/tag/Error";
+import WithIcon from "../examples/tag/WithIcon";
+import Updating from "../examples/tag/Updating";
+import Closable from "../examples/tag/Closable";
 
 const entry = {
   slug: "tag",
@@ -16,39 +20,71 @@ const entry = {
 
   examples: [
     {
-      component: Variants,
-      file: "tag/Variants.jsx",
-      title: "States and labels",
+      component: Default,
+      file: "tag/Default.jsx",
+      title: "Default",
       caption:
-        "Each row is one thing. Outlined tags say what it is (its teams); the filled tag at the end says the state it’s in, in a tone that backs the words up.",
+        "Filled and neutral: a state that’s over or needs nothing, in the theme’s greys.",
     },
     {
-      component: Tones,
-      file: "tag/Tones.jsx",
-      title: "Tones",
+      component: Outlined,
+      file: "tag/Outlined.jsx",
+      title: "Outlined",
       caption:
-        "The five tones on both variants. Filled tints the pill; outlined colours its words and line. No page uses warning yet, or a tone on an outlined tag.",
+        '`variant="outlined"`: what something is, which doesn’t change (a type, a team). Square-cornered, in antd’s greys.',
+      shows: { axis: "variant", value: "outlined" },
     },
     {
-      component: InATable,
-      file: "tag/InATable.jsx",
-      title: "In a Status column",
-      caption:
-        "An export’s state counts up in place, one width throughout, and turns to Ready when it’s done. Each state’s words and tone come from one map.",
+      component: Success,
+      file: "tag/Success.jsx",
+      title: "Success",
+      caption: '`tone="success"`: done and usable.',
+      shows: { axis: "tone", value: "success" },
     },
     {
-      component: Labels,
-      file: "tag/Labels.jsx",
-      title: "Labels",
-      caption:
-        "Outlined, for what something is: a kind with what goes with it after a middle dot, and a set (a competition’s teams) on one line, 4px apart, cut rather than wrapped.",
+      component: Info,
+      file: "tag/Info.jsx",
+      title: "Info",
+      caption: '`tone="info"`: something under way, in blue.',
+      shows: { axis: "tone", value: "info" },
     },
     {
-      component: BesideATitle,
-      file: "tag/BesideATitle.jsx",
-      title: "Beside a title",
+      component: Warning,
+      file: "tag/Warning.jsx",
+      title: "Warning",
+      caption: '`tone="warning"`: needs attention. No page uses it yet.',
+      shows: { axis: "tone", value: "warning" },
+    },
+    {
+      component: ErrorTag,
+      file: "tag/Error.jsx",
+      title: "Error",
+      caption: '`tone="error"`: something failed and may need doing again.',
+      shows: { axis: "tone", value: "error" },
+    },
+    {
+      component: WithIcon,
+      file: "tag/WithIcon.jsx",
+      title: "With icon",
       caption:
-        "A state after a thing’s name, on its line; it wraps under the name when there’s no room.",
+        "`icon` goes before the words, in their colour. The words still say the state.",
+      shows: { axis: "icon", value: "set" },
+    },
+    {
+      component: Updating,
+      file: "tag/Updating.jsx",
+      title: "Updating",
+      caption:
+        "The words change as the thing does: its figures are tabular, so the count keeps the pill one width, and a new tone repaints it.",
+      shows: { state: "Updating" },
+    },
+    {
+      component: Closable,
+      file: "tag/Closable.jsx",
+      title: "Closable",
+      caption:
+        "antd’s `closable` passes through: an × after the words removes the tag (`onClose`).",
+      shows: { state: "Closable" },
     },
   ],
 
@@ -62,7 +98,7 @@ const entry = {
         },
         {
           value: "outlined",
-          job: "What something is, which doesn’t change: a team, a type, one of a set. antd’s outlined tag, square-cornered, in the theme’s greys (matches.jsx:155, datasets.jsx:48, CodeSetEditor.jsx:405).",
+          job: "What something is, which doesn’t change: a team, a type, one of a set. antd’s outlined tag, square-cornered, in the theme’s greys (matches.jsx:155, datasets.jsx:60, CodeSetEditor.jsx:405).",
         },
       ],
     },
@@ -195,7 +231,7 @@ const entry = {
         id: "rule/tag-filled-for-states",
         rule: "When the words name a state that changes, use the filled variant; when they name what something is, use outlined, instead of one look for both, because a tinted pill reads as a state that can change and a label shouldn’t.",
         evidence:
-          "Tag.jsx:23–27 (filled “its state”, outlined “what it is”). States are filled: HomePage.jsx:168, HomePage.jsx:244, files.jsx:312. Kinds are outlined: matches.jsx:155 (teams), datasets.jsx:48 (type), CodeSetEditor.jsx:405 (a detail’s type), TagTypesStep.jsx:107, MatchPropertiesStep.jsx:281.",
+          "Tag.jsx:23–27 (filled “its state”, outlined “what it is”). States are filled: HomePage.jsx:168, HomePage.jsx:244, files.jsx:312. Kinds are outlined: matches.jsx:155 (teams), datasets.jsx:60 (type), CodeSetEditor.jsx:405 (a detail’s type), TagTypesStep.jsx:107, MatchPropertiesStep.jsx:280.",
         dont: '<Tag tone="info">{dataset.type}</Tag>',
         do: '<Tag variant="outlined">{dataset.type}</Tag>',
       },
@@ -227,7 +263,7 @@ const entry = {
         id: "rule/tag-labels-untoned",
         rule: "When a tag is a label, leave it neutral instead of giving each kind its own tone, because a colour on a label reads as a state, and the label’s words already say which kind it is.",
         evidence:
-          "No outlined call site passes `tone`: matches.jsx:155, datasets.jsx:48, CodeSetEditor.jsx:405, TagTypesStep.jsx:107, MatchPropertiesStep.jsx:281.",
+          "No outlined call site passes `tone`: matches.jsx:155, datasets.jsx:60, CodeSetEditor.jsx:405, TagTypesStep.jsx:107, MatchPropertiesStep.jsx:280.",
         dont: '<Tag variant="outlined" tone="success">{team}</Tag>',
         do: '<Tag variant="outlined">{team}</Tag>',
       },
@@ -251,7 +287,7 @@ const entry = {
         id: "rule/tag-table-column",
         rule: "When a list table has a Status column, give it a fixed width, hide it under md, and put the state’s words first in the name’s CellMeta, instead of letting it wrap on a phone, because narrow tables keep only the name and the More menu.",
         evidence:
-          "HomePage.jsx:241–244 with HomePage.jsx:235; files.jsx:308–312 with files.jsx:301. See [Data Table](/docs/data-table).",
+          "HomePage.jsx:240–244 with HomePage.jsx:235; files.jsx:306–312 with files.jsx:301. See [Data Table](/docs/data-table).",
         dont: "{ title: 'Status', key: 'status', render: (_, x) => <Tag … /> }",
         do: "{ title: 'Status', key: 'status', width: 160, responsive: ['md'], render: (_, x) => <Tag … /> }",
       },
@@ -263,9 +299,9 @@ const entry = {
       "Label: the thing’s own name as it’s written elsewhere (“Springboks”, “Option”); what goes with it after a middle dot: “Option · 4 options”, “Tag · Any number” (CodeSetEditor.jsx:405).",
     ],
     limits: [
-      "Filled contrast, words on pill, measured before this rewrite in Chromium on the Tones example: dark 5.06:1 (error) to 7.07:1 (success), neutral 5.45:1; light 5.06:1 (warning) to 9.52:1 (error), neutral 8.45:1. Neutral’s fill is translucent; re-measure on any other surface.",
-      "Outlined contrast, measured (Playwright and axe, 1440×900; the Tones example, 12px words): every tone’s words pass 4.5:1. Dark, on the tag’s #151516: success 9.25:1, info 6.93:1, warning 9.06:1, error 5.63:1. Light, on #fafafa: success 6.06:1, info 9.12:1, warning 5.26:1, error 11.2:1. The 45% line against the stage’s surface (#101012 dark, #fafafa light) is under 3:1 in every tone: dark 2.27 (success), 1.71 (info), 2.18 (warning), 1.48 (error); light 1.41, 1.76, 1.29, 2.18. Neutral’s grey line is 1.45:1 dark, 1.35:1 light. WCAG 1.4.11 doesn’t require the line, as the words carry it.",
-      "Measured (Playwright, 1440×900, dark; a filled tag’s words swapped in the Status columns on / and /files, HomePage.jsx:241, files.jsx:308): the 140px column leaves 107px for the tag, padding included. “Needs attention” (15 characters, a 107px tag) is the longest that fits; “Exporting · 45%” (109px) is 2px over. The 160px column leaves 127px, about 19 characters: “Waiting for review” (119px) and “Exporting · 100%” (116px) fit. Neither variant wraps (`white-space: nowrap`), so longer words overflow the cell.",
+      "Filled contrast, words on pill, measured before this rewrite in Chromium on a row of the five tones: dark 5.06:1 (error) to 7.07:1 (success), neutral 5.45:1; light 5.06:1 (warning) to 9.52:1 (error), neutral 8.45:1. Neutral’s fill is translucent; re-measure on any other surface.",
+      "Outlined contrast, measured (Playwright and axe, 1440×900; a row of the five tones, 12px words): every tone’s words pass 4.5:1. Dark, on the tag’s #151516: success 9.25:1, info 6.93:1, warning 9.06:1, error 5.63:1. Light, on #fafafa: success 6.06:1, info 9.12:1, warning 5.26:1, error 11.2:1. The 45% line against the stage’s surface (#101012 dark, #fafafa light) is under 3:1 in every tone: dark 2.27 (success), 1.71 (info), 2.18 (warning), 1.48 (error); light 1.41, 1.76, 1.29, 2.18. Neutral’s grey line is 1.45:1 dark, 1.35:1 light. WCAG 1.4.11 doesn’t require the line, as the words carry it.",
+      "Measured (Playwright, 1440×900, dark; a filled tag’s words swapped in the Status columns on / and /files, HomePage.jsx:242, files.jsx:308): the 140px column leaves 107px for the tag, padding included. “Needs attention” (15 characters, a 107px tag) is the longest that fits; “Exporting · 45%” (109px) is 2px over. The 160px column leaves 127px, about 19 characters: “Waiting for review” (119px) and “Exporting · 100%” (116px) fit. Neither variant wraps (`white-space: nowrap`), so longer words overflow the cell.",
     ],
   },
 
@@ -348,8 +384,8 @@ const entry = {
     "src/stories/PrismTag.stories.jsx (Playground, All tones, With icon, Outlined)",
     "src/data/codingProgress.js (codingStatus), src/data/files.jsx (tones, statusText)",
     "Filled call sites: HomePage.jsx:168, HomePage.jsx:244, files.jsx:312",
-    "Outlined call sites: matches.jsx:155, datasets.jsx:48, CodeSetEditor.jsx:405, TagTypesStep.jsx:107, MatchPropertiesStep.jsx:281; wizard.css:194 (.wizard-chips)",
-    "Measured in Chromium: outlined tag’s margin, size and colours on /datasets; filled contrast on the Tones example",
+    "Outlined call sites: matches.jsx:155, datasets.jsx:60, CodeSetEditor.jsx:405, TagTypesStep.jsx:107, MatchPropertiesStep.jsx:280; wizard.css:194 (.wizard-chips)",
+    "Measured in Chromium: outlined tag’s margin, size and colours on /datasets; filled contrast on a row of the five tones",
   ],
   conflicts: [],
   guessed: [

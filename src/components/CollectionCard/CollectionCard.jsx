@@ -1,20 +1,25 @@
 'use client';
 
-import { CaretRightFilled, MoreOutlined, PlaySquareOutlined } from '@ant-design/icons';
+import { MoreOutlined, PlaySquareOutlined } from '@ant-design/icons';
 import { Button, theme as antdTheme } from 'antd';
-import { OverflowMenu } from '../OverflowMenu';
+import { Dropdown } from '../Dropdown';
 import { typography } from '../../theme';
 import { usePlaylistTokens } from '../playlistTokens';
+import { Thumbnail } from '../Thumbnail';
 import { Tooltip } from '../Tooltip';
 import './CollectionCard.css';
 
 // Prism "Collection card" (Figma 26440:2133, the Playlists thumbnail view): a collection of things (a
-// playlist's clips, a folder's files) as its first item's 16:9 thumbnail with how many it holds, then its
+// playlist's clips, a folder's files) as its first item's 16:9 picture (Thumbnail, shared with Media
+// Card) with how many it holds, then its
 // name, and a line under it (who owns it, when it was last changed). The name is a link to the collection
 // whose hit area covers the card.
 //
-// States: hovered or focused (the picture dims under a Play mark, and More shows; on a touch screen
-// More always shows), empty (nothing in it: a dashed box saying so, no count or Play).
+// More (when there's a menu) sits at the end of the name's row, always shown, so the actions are where
+// the eye is and the picture stays the collection's.
+//
+// States: hovered or focused (a surface comes up around the card, and the picture dims), empty (nothing
+// in it: a dashed box saying so, no count).
 
 /**
  * @param {object} props
@@ -61,49 +66,37 @@ export function CollectionCard({
       data-empty={empty || undefined}
       data-hovered={hovered || undefined}
       style={{
-        '--collection-card-radius': `${pl.cardThumbnailBorderRadius}px`,
-        '--collection-card-thumbnail-bg': pl.thumbnailBg,
-        '--collection-card-outline': pl.thumbnailOutline,
-        '--collection-card-line': `${token.lineWidth}px`,
         '--collection-card-mask': pl.cardMaskBg,
-        '--collection-card-empty-bg': token.colorFillQuaternary,
-        '--collection-card-empty-border': token.colorBorder,
-        '--collection-card-empty-color': token.colorTextDisabled,
-        '--collection-card-badge-bg': pl.thumbnailBadgeBg,
-        '--collection-card-badge-color': pl.thumbnailBadgeColor,
-        '--collection-card-badge-radius': `${pl.thumbnailBadgeBorderRadius}px`,
-        '--collection-card-inset': `${token.paddingXS}px`,
-        '--collection-card-button-radius': `${token.borderRadius}px`,
         '--collection-card-title': pl.itemTitleColor,
         '--collection-card-meta': pl.itemDescriptionColor,
         '--collection-card-focus': token.colorPrimary,
+        '--collection-card-pad': `${token.paddingXS}px`,
+        '--collection-card-surface-radius': `${token.borderRadiusLG}px`,
+        '--collection-card-hover-bg': token.colorFillTertiary,
         gap: token.marginXS,
         fontFamily: token.fontFamily,
         letterSpacing: typography.style.letterSpacing,
         ...style,
       }}
     >
-      <div className="collection-card-thumbnail">
-        {empty ? (
-          <span className="collection-card-empty" style={small} aria-hidden>
-            {emptyIcon ?? <PlaySquareOutlined style={{ fontSize: 20 }} aria-hidden />}
-            {emptyLabel ?? `No ${noun.other} yet`}
-          </span>
-        ) : (
-          <>
-            {thumbnail && <img src={thumbnail} alt="" loading="lazy" decoding="async" draggable={false} />}
-            <span className="collection-card-play" aria-hidden>
-              <CaretRightFilled />
-            </span>
-            <span className="collection-card-count" aria-hidden style={{ ...small, fontWeight: token.fontWeightNormal }}>
-              {counted}
-            </span>
-          </>
-        )}
-      </div>
+      {/* The first item's picture with the count over its corner (Thumbnail), or the empty box. */}
+      <Thumbnail
+        className="collection-card-thumbnail"
+        src={thumbnail}
+        badge={counted}
+        empty={
+          empty && (
+            <>
+              {emptyIcon ?? <PlaySquareOutlined style={{ fontSize: token.fontSizeXL }} aria-hidden />}
+              {emptyLabel ?? `No ${noun.other} yet`}
+            </>
+          )
+        }
+      />
 
-      <div className="collection-card-info">
-        <LinkAs
+      <div className="collection-card-row">
+        <div className="collection-card-info">
+          <LinkAs
           href={href}
           className="collection-card-title"
           style={{ fontSize: token.fontSize, lineHeight: token.lineHeight, fontWeight: token.fontWeightNormal }}
@@ -117,15 +110,22 @@ export function CollectionCard({
             {meta}
           </span>
         )}
-      </div>
+        </div>
 
-      {menu && (
-        <OverflowMenu title={name} placement="bottomRight" menu={menu}>
-          <Tooltip title="More actions">
-            <Button size="small" icon={<MoreOutlined />} aria-label={`More actions for ${name}`} className="collection-card-more" />
-          </Tooltip>
-        </OverflowMenu>
-      )}
+        {menu && (
+          <Dropdown title={name} placement="bottomRight" menu={menu}>
+            <Tooltip title="More actions">
+              <Button
+                type="text"
+                size="small"
+                icon={<MoreOutlined />}
+                aria-label={`More actions for ${name}`}
+                className="collection-card-more"
+              />
+            </Tooltip>
+          </Dropdown>
+        )}
+      </div>
     </div>
   );
 }

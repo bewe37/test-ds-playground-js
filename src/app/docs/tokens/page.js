@@ -1,5 +1,10 @@
+import { CodeView } from "../_components/CodeView";
+import { CopyButton } from "../_components/CopyButton";
+import { Text } from "../_components/Text";
 import { TokenTable } from "../_components/TokenTable";
 import { Toc } from "../_components/Toc";
+import { GROUPS } from "./groups";
+import { DARK_SELECTOR, EXPORTS } from "./tokenExport";
 
 export const metadata = {
   title: "Tokens",
@@ -7,226 +12,146 @@ export const metadata = {
     "The theme tokens Prism’s components read, with their values in light and dark.",
 };
 
-// The theme's tokens, grouped by what they're for, each with its value in both modes, read live from
-// the themes the app runs on (src/theme.js, built from Figma's variables in tokens/). Components read
-// these by name; a raw hex in a component is a token missing.
+// The Export section's snippets: the JSON in antd, the CSS outside it.
+const JSON_SNIPPET = `import { ConfigProvider, theme } from "antd";
+import prism from "./prism-theme.json";
 
-const GROUPS = [
+// The file names each mode's algorithm ("default", "dark"): pass antd's own.
+const prismThemes = {
+  light: { ...prism.light, algorithm: theme.defaultAlgorithm },
+  dark: { ...prism.dark, algorithm: theme.darkAlgorithm },
+};
+
+export function ThemeProvider({ mode, children }) {
+  return <ConfigProvider theme={prismThemes[mode]}>{children}</ConfigProvider>;
+}`;
+
+const CSS_SNIPPET = `/* Or <link rel="stylesheet" href="prism-tokens.css">.
+   Dark: ${DARK_SELECTOR.replace(/^\[|\]$/g, "")} on <html>, or on any element. */
+@import "./prism-tokens.css";
+
+.panel {
+  padding: var(--prism-padding);
+  border: var(--prism-line-width) solid var(--prism-color-border-secondary);
+  border-radius: var(--prism-border-radius-lg);
+  background: var(--prism-color-bg-container);
+  color: var(--prism-color-text);
+}`;
+
+const FILES = [
   {
-    id: "surfaces",
-    title: "Surfaces",
-    intro:
-      "Three layers, darkest at the back in dark mode: the sidebar, then the page, then what sits on it (cards, tables, blocks, inputs). Never put a surface on one lighter than itself, and never make the page darker than the sidebar.",
-    items: [
-      {
-        name: "darkItemBg",
-        kind: "component",
-        component: "Menu",
-        controls: "The sidebar, in dark mode: the back layer.",
-      },
-      {
-        name: "bodyBg",
-        kind: "component",
-        component: "Layout",
-        controls: "The page behind everything.",
-      },
-      {
-        name: "colorBgContainer",
-        kind: "global",
-        controls: "Cards, tables, blocks and inputs on the page.",
-      },
-      {
-        name: "colorBgElevated",
-        kind: "global",
-        controls: "Menus, popovers and dialogs, outlined and shadowed.",
-      },
-    ],
+    ...EXPORTS.json,
+    about:
+      'The antd theme, light and dark: the global tokens and every component\'s. Pass a mode to `ConfigProvider` as its `theme`, with the antd algorithm its `algorithm` names: `theme.defaultAlgorithm` for `"default"`, `theme.darkAlgorithm` for `"dark"`.',
   },
   {
-    id: "text",
-    title: "Text",
-    intro:
-      "Four steps. Body text is the first; the second for what describes it; the third and fourth only for hints and disabled text, never for anything someone has to read.",
-    items: [
-      {
-        name: "colorText",
-        kind: "global",
-        controls: "Body text, titles, values.",
-      },
-      {
-        name: "colorTextSecondary",
-        kind: "global",
-        controls: "Descriptions, metadata, labels beside values.",
-      },
-      {
-        name: "colorTextTertiary",
-        kind: "global",
-        controls: "Placeholders and hints.",
-      },
-      {
-        name: "colorTextQuaternary",
-        kind: "global",
-        controls: "Disabled text.",
-      },
-    ],
+    ...EXPORTS.css,
+    about: `The global tokens as antd resolves them, as CSS custom properties for code outside antd: light on \`:root\`, dark under \`${DARK_SELECTOR}\`.`,
+  },
+];
+
+const SNIPPETS = [
+  {
+    id: "export-antd",
+    title: "In an antd app",
+    file: "ThemeProvider.jsx",
+    code: JSON_SNIPPET,
   },
   {
-    id: "lines",
-    title: "Lines",
-    intro:
-      "Borders show an edge you interact with; splits divide content. Use the quietest that still shows.",
-    items: [
-      {
-        name: "colorBorder",
-        kind: "global",
-        controls: "The edges of inputs and default buttons.",
-      },
-      {
-        name: "colorBorderSecondary",
-        kind: "global",
-        controls: "The edges of cards, and lines inside them.",
-      },
-      {
-        name: "colorSplit",
-        kind: "global",
-        controls: "Dividers between rows and sections.",
-      },
-    ],
+    id: "export-css",
+    title: "In CSS",
+    file: "panel.css",
+    code: CSS_SNIPPET,
+    note: "Names are antd's, in kebab case after `--prism-`: `colorPrimary` is `--prism-color-primary`, `borderRadiusLG` is `--prism-border-radius-lg`, in px. The component tokens on this page are there too, after their component: `--prism-menu-dark-item-bg`, `--prism-layout-body-bg`.",
   },
-  {
-    id: "fills",
-    title: "Fills",
-    intro:
-      "Translucent, so they work on any surface. Each step is a step of emphasis: tints for heads, then hover, then pressed.",
-    items: [
-      {
-        name: "colorFillQuaternary",
-        kind: "global",
-        controls:
-          "The quietest tint: Section Card heads, a coding block’s header.",
-      },
-      {
-        name: "colorFillTertiary",
-        kind: "global",
-        controls: "Table headers, hovers, thumbnails, the player’s track.",
-      },
-      {
-        name: "colorFillSecondary",
-        kind: "global",
-        controls: "A filled control’s hover; clips on the timeline.",
-      },
-      {
-        name: "colorFill",
-        kind: "global",
-        controls: "Pressed, and scrollbar thumbs.",
-      },
-    ],
-  },
-  {
-    id: "colour",
-    title: "Brand and status",
-    intro:
-      "Primary is the product’s ink: near black in light, near white in dark. Green is the brand and success; the rest only say what they mean.",
-    items: [
-      {
-        name: "colorPrimary",
-        kind: "global",
-        controls: "Primary buttons, selection, focus.",
-      },
-      { name: "colorPrimaryBorder", kind: "global", controls: "Focus rings." },
-      {
-        name: "colorSuccess",
-        kind: "global",
-        controls: "The brand green; done, coded, live.",
-      },
-      {
-        name: "colorWarning",
-        kind: "global",
-        controls: "Needs attention soon.",
-      },
-      {
-        name: "colorError",
-        kind: "global",
-        controls: "Errors, and actions that destroy.",
-      },
-      { name: "colorInfo", kind: "global", controls: "Neutral notices." },
-    ],
-  },
-  {
-    id: "type",
-    title: "Type",
-    intro:
-      "One family. 14 for body, 16 for titles in cards and pages, the heading sizes for page titles. The normal weight is 500.",
-    items: [
-      { name: "fontFamily", kind: "global", controls: "Everything but code." },
-      { name: "fontFamilyCode", kind: "global", controls: "Code." },
-      {
-        name: "fontSize",
-        kind: "global",
-        controls: "Body text, on a line of `lineHeight`.",
-      },
-      {
-        name: "fontSizeLG",
-        kind: "global",
-        controls: "Card and block titles.",
-      },
-      {
-        name: "fontSizeSM",
-        kind: "global",
-        controls: "Captions and metadata.",
-      },
-      {
-        name: "fontSizeHeading4",
-        kind: "global",
-        controls: "Step titles in a flow.",
-      },
-      { name: "lineHeight", kind: "global", controls: "Body text’s line." },
-      { name: "fontWeightLight", kind: "global", controls: "Quiet second lines (400)." },
-      { name: "fontWeightNormal", kind: "global", controls: "Most text." },
-      { name: "fontWeightStrong", kind: "global", controls: "Emphasis." },
-    ],
-  },
-  {
-    id: "shape",
-    title: "Radius and space",
-    intro:
-      "Nested corners are concentric: an inner radius is the outer one less the padding between them.",
-    items: [
-      { name: "borderRadiusXS", kind: "global", controls: "Badges." },
-      {
-        name: "borderRadiusSM",
-        kind: "global",
-        controls: "Small controls, thumbnails.",
-      },
-      { name: "borderRadius", kind: "global", controls: "Inputs and buttons." },
-      {
-        name: "borderRadiusLG",
-        kind: "global",
-        controls: "Cards, menus, dialogs.",
-      },
-      {
-        name: "paddingXS",
-        kind: "global",
-        controls: "Tight gaps inside controls.",
-      },
-      {
-        name: "paddingSM",
-        kind: "global",
-        controls: "Inset on a phone; gaps between controls.",
-      },
-      {
-        name: "padding",
-        kind: "global",
-        controls: "A card’s inset; gaps between fields.",
-      },
-      { name: "paddingLG", kind: "global", controls: "Page gutters." },
-      {
-        name: "controlHeight",
-        kind: "global",
-        controls: "Inputs and buttons.",
-      },
-    ],
-  },
+];
+
+function DownloadIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+    </svg>
+  );
+}
+
+function Export() {
+  return (
+    <section className="docs-section" aria-labelledby="export">
+      <h2 id="export" className="docs-h2">
+        <a href="#export" className="docs-anchor">
+          Export
+        </a>
+      </h2>
+      <p className="docs-body">
+        Prism’s theme as files, for an antd app of your own or plain CSS. Both
+        are built from the theme the app runs on, with Prism’s fixes to Figma’s
+        values applied, so they match the values below.
+      </p>
+      <dl className="docs-defs docs-downloads">
+        {FILES.map((f) => (
+          <div key={f.file}>
+            <dt>
+              <a href={f.href} download={f.file} className="docs-button">
+                <DownloadIcon />
+                {f.file}
+              </a>
+            </dt>
+            <dd>
+              <Text>{f.about}</Text>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {SNIPPETS.map((s) => (
+        <div key={s.id} className="docs-sub">
+          <h3 id={s.id} className="docs-h3">
+            {s.title}
+          </h3>
+          <div className="docs-preview">
+            <div className="docs-preview-bar">
+              <span className="docs-file">{s.file}</span>
+              <CopyButton text={s.code} label={`Copy ${s.file}`} />
+            </div>
+            <div className="docs-preview-code">
+              <CodeView code={s.code} />
+            </div>
+          </div>
+          {s.note && (
+            <p className="docs-body docs-export-note">
+              <Text>{s.note}</Text>
+            </p>
+          )}
+        </div>
+      ))}
+      <div className="docs-sub">
+        <h3 id="export-not-covered" className="docs-h3">
+          What tokens don’t cover
+        </h3>
+        <p className="docs-body">
+          <Text>
+            {
+              "Tokens are the theme, not the whole look. Prism also passes `typography`, `locale` and `floatingConfigs` (the outlines on tooltips, popovers and dropdowns) to `ConfigProvider`, and loads global CSS for floating surfaces, the Segmented control, text selection, narrow actions and tables. [Migrating to Prism](/docs/migrating) covers them."
+            }
+          </Text>
+        </p>
+      </div>
+    </section>
+  );
+}
+
+const TOC = [
+  { id: "export", label: "Export" },
+  ...GROUPS.map((g) => ({ id: g.id, label: g.title })),
 ];
 
 export default function TokensPage() {
@@ -234,7 +159,6 @@ export default function TokensPage() {
     <div className="docs-page">
       <article className="docs-article">
         <header className="docs-header">
-          <p className="docs-breadcrumb-text">Getting started</p>
           <h1 className="docs-h1">Tokens</h1>
           <p className="docs-lede">
             Every colour, size and radius a component uses has a name.
@@ -243,6 +167,7 @@ export default function TokensPage() {
             read live from the theme the app runs on.
           </p>
         </header>
+        <Export />
         {GROUPS.map((g) => (
           <section key={g.id} className="docs-section" aria-labelledby={g.id}>
             <h2 id={g.id} className="docs-h2">
@@ -256,7 +181,7 @@ export default function TokensPage() {
         ))}
       </article>
       <aside className="docs-aside">
-        <Toc items={GROUPS.map((g) => ({ id: g.id, label: g.title }))} />
+        <Toc items={TOC} />
       </aside>
     </div>
   );

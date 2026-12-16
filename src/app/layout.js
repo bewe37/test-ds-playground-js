@@ -8,7 +8,7 @@ export const metadata = {
   description: 'Code: datasets, playlists and video review.',
 };
 
-// The app opens dark; Canvas (providers.jsx) keeps theme-color in step when the Theme row switches it.
+// The app opens dark; ThemeColor (providers.jsx) keeps theme-color in step when the Theme row switches it.
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
@@ -19,7 +19,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    // Dark from the first paint, before Canvas (providers.jsx) takes over on the client: no white flash.
+    // Dark from the first paint, before PrismProvider (providers.jsx) takes over on the client: no white flash.
     <html lang="en" style={{ colorScheme: 'dark', backgroundColor: themes.dark.token.colorBgContainer }}>
       <head>
         {/* Fonts named in tokens/*.json (fontFamily, fontFamilyCode), as Storybook's preview-head.html loads them. */}
@@ -30,7 +30,10 @@ export default function RootLayout({ children }) {
           href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap"
         />
       </head>
-      <body>
+      {/* Extensions such as Grammarly write attributes onto <body> before React loads (data-gr-ext-installed),
+          which every page, the App Shell frames included, reported as a hydration mismatch. This covers <body>'s
+          own attributes only, one level deep: a real mismatch in App Shell or anything below still reports. */}
+      <body suppressHydrationWarning>
         {/* Renders antd's styles on the server, so pages don't flash unstyled. */}
         <AntdRegistry>
           <Providers>{children}</Providers>

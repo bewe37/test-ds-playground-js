@@ -48,7 +48,7 @@
 /* A collapsible card's whole head is its toggle, with the chevron at the end. */
 .section-card-toggle {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 16px;
   width: 100%;
   padding: 0;
@@ -70,10 +70,9 @@
   border-radius: 4px;
 }
 
-/* On the title's 24px line, as a head's button is, not the middle of the head. */
+/* Centred on the whole head (title and description), so it sits in the middle of what it opens. */
 .section-card-chevron {
   flex-shrink: 0;
-  margin-block-start: 5px;
   transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 

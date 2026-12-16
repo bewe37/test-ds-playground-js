@@ -1,0 +1,78 @@
+/* The sheet sits on the screen's bottom edge, so its last row clears the home indicator. */
+.action-sheet .ant-drawer-body {
+  padding-bottom: calc(var(--ant-padding-xs, 8px) + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* A divider runs edge to edge of the rows (their 4px margin), not past them. */
+.action-sheet .ant-menu-item-divider {
+  margin-inline: 4px !important;
+}
+
+/* A long list (every tag type) scrolls inside the sheet, which stops short of the top of the screen. */
+.action-sheet .ant-drawer-content-wrapper {
+  max-height: 85dvh;
+}
+
+/* Its rows are controls: a long press doesn't select their words. */
+.action-sheet .ant-menu-item {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Rows under a heading (a group: a side's players) line up with the rows outside one; antd indents them. */
+.action-sheet .ant-menu-item-group-list .ant-menu-item {
+  padding-inline-start: 12px !important;
+}
+
+/* Menus share a width and a right edge, so they read as one system whatever their rows hold.
+   - At least 160px wide: a short menu (New file, Share ›) doesn't shrink around its words, which would
+     put each menu's chevrons and ticks somewhere different. Longer words widen it.
+   - Whatever a row ends with sits on one edge, the row's own end padding (controlPaddingHorizontal, 8px
+     in this theme): a shortcut or a tick (antd's extra) already does; a submenu's chevron is tied to the
+     same token rather than antd's paddingXS, so the two can't drift apart if either changes.
+   - A submenu's row keeps the chevron's room and the 16px before it (antd's gap before an extra), so its
+     words stop where any row's words would stop before a shortcut. */
+.ant-dropdown .ant-dropdown-menu,
+.ant-dropdown-menu-submenu-popup .ant-dropdown-menu {
+  min-width: 160px;
+}
+
+.ant-dropdown-menu .ant-dropdown-menu-submenu-title .ant-dropdown-menu-submenu-expand-icon.ant-dropdown-menu-submenu-expand-icon {
+  inset-inline-end: var(--ant-control-padding-horizontal, 12px);
+}
+
+.ant-dropdown-menu li.ant-dropdown-menu-submenu > .ant-dropdown-menu-submenu-title {
+  padding-inline-end: calc(var(--ant-control-padding-horizontal, 12px) + var(--ant-font-size-sm, 12px) + var(--ant-padding, 16px));
+}
+
+/* The tick: the words' colour, not the grey antd gives a row's end, and beside a shortcut, 8px after it.
+   Doubled to outrank antd's colour for an icon in a row (menu and sheet alike). */
+li .anticon.dropdown-check.dropdown-check {
+  color: var(--ant-color-text);
+  font-size: var(--ant-font-size-sm, 12px);
+}
+
+.dropdown-trailing {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ant-margin-xs, 8px);
+}
+
+/* The rows under a heading (a group, a radio group's label) line up with the heading and with the rows
+   outside a group, as in the sheet; antd indents them 8px. One element more than antd's rule, to win. */
+.ant-dropdown .ant-dropdown-menu ul.ant-dropdown-menu-item-group-list {
+  margin-inline: 0;
+}
+
+.dropdown-radio-dot {
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* A disabled toggle's tick dims with its words. */
+li[aria-disabled='true'] .anticon.dropdown-check.dropdown-check {
+  color: inherit;
+}

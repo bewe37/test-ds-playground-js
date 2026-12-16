@@ -1,14 +1,16 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import {
   CodeOutlined,
   DatabaseOutlined,
+  FolderOutlined,
   HomeOutlined,
+  PlaySquareOutlined,
   TagOutlined,
   TrophyOutlined,
 } from "@ant-design/icons";
-import { Button, Typography, theme } from "antd";
+import { Button, theme } from "antd";
 import { AppShell } from "@/components/AppShell";
 import { Sidebar } from "@/components/Sidebar";
 import { useMode } from "@/app/providers";
@@ -16,116 +18,75 @@ import { useMode } from "@/app/providers";
 const navigation = [
   { key: "home", icon: <HomeOutlined />, label: "Home" },
   { key: "matches", icon: <TrophyOutlined />, label: "Matches" },
+  { key: "playlists", icon: <PlaySquareOutlined />, label: "Playlists" },
   { key: "code-sets", icon: <CodeOutlined />, label: "Code Sets" },
   { key: "tags", icon: <TagOutlined />, label: "Tags" },
   { key: "datasets", icon: <DatabaseOutlined />, label: "Datasets" },
+  { key: "files", icon: <FolderOutlined />, label: "Files" },
 ];
 
-const codes = [
-  {
-    key: "carry",
-    name: "Carry",
-    about: "A player runs with the ball into contact.",
-  },
-  {
-    key: "tackle",
-    name: "Tackle",
-    about: "A defender brings the ball carrier to ground.",
-  },
-  {
-    key: "lineout",
-    name: "Lineout",
-    about: "Play restarts with a throw-in from touch.",
-  },
-  {
-    key: "scrum",
-    name: "Scrum",
-    about: "The forwards bind and contest the ball.",
-  },
-  {
-    key: "kick",
-    name: "Kick in play",
-    about: "The ball is kicked from hand during open play.",
-  },
-];
+// Who's signed in, and the dataset they're in: its initial, white on its colour.
+function Initial() {
+  const { token } = theme.useToken();
+  const style = {
+    color: "#fff",
+    fontSize: token.fontSizeLG,
+    fontWeight: token.fontWeightStrong,
+  };
+  return <span style={style}>D</span>;
+}
+const account = {
+  tenantName: "ATP",
+  datasetLabel: "Demo",
+  tenantColor: "#6d28d9",
+  tenantLogo: <Initial />,
+  userName: "John McGinn",
+};
 
-const logo = (
-  <span style={{ color: "#fff", fontSize: 16, fontWeight: 600 }}>D</span>
-);
+const codes = ["Carry", "Tackle", "Kick"];
 
 export default function WithAside() {
   const { token } = theme.useToken();
-  const id = useId();
-  const { mode, setMode } = useMode();
-  const [collapsed, setCollapsed] = useState(true);
-  const [picked, setPicked] = useState("carry");
-  const code = codes.find((c) => c.key === picked);
-
+  const { mode } = useMode();
+  const [collapsed, setCollapsed] = useState(false);
+  const [picked, setPicked] = useState("Carry");
   return (
-    <div style={{ position: "relative", height: "100%", overflow: "hidden" }}>
+    // The shell fills its box: in the app, the window; here, the docs' frame.
+    <div style={{ height: "100%" }}>
       <AppShell
-        title={code.name}
-        // The list the page's item is picked from: 280px beside the sidebar, scrolling on its own.
+        title={picked}
+        // The list the page's item is picked from: 280px, scrolling on its own.
         aside={
-          <nav
-            aria-labelledby={`${id}-codes`}
-            style={{ padding: token.padding }}
-          >
-            <Typography.Title
-              id={`${id}-codes`}
-              level={2}
-              style={{
-                fontSize: token.fontSizeLG,
-                margin: `0 0 ${token.marginXS}px`,
-              }}
-            >
-              Codes
-            </Typography.Title>
-            <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
-              {codes.map((c) => (
-                <li key={c.key}>
-                  <Button
-                    type="text"
-                    block
-                    aria-current={c.key === picked || undefined}
-                    onClick={() => setPicked(c.key)}
-                    style={{
-                      justifyContent: "flex-start",
-                      background:
-                        c.key === picked
-                          ? token.controlItemBgActive
-                          : undefined,
-                    }}
-                  >
-                    {c.name}
-                  </Button>
-                </li>
-              ))}
-            </ul>
+          <nav aria-label="Codes" style={{ padding: token.padding }}>
+            {codes.map((code) => (
+              <Button
+                key={code}
+                type="text"
+                block
+                aria-current={code === picked || undefined}
+                onClick={() => setPicked(code)}
+                style={{
+                  justifyContent: "flex-start",
+                  background:
+                    code === picked ? token.controlItemBgActive : undefined,
+                }}
+              >
+                {code}
+              </Button>
+            ))}
           </nav>
         }
-        // On a phone, one at a time: here, the code picked.
-        narrowShows="page"
         sidebar={
           <Sidebar
             items={navigation}
             theme={mode}
-            onThemeChange={setMode}
             collapsed={collapsed}
             onCollapsedChange={setCollapsed}
             menuProps={{ selectedKeys: ["code-sets"] }}
-            tenantName="ATP"
-            datasetLabel="Demo"
-            tenantColor="#6d28d9"
-            tenantLogo={logo}
-            userName="John McGinn"
+            {...account}
           />
         }
-      >
-        <Typography.Paragraph type="secondary" style={{ margin: 0 }}>
-          {code.about}
-        </Typography.Paragraph>
-      </AppShell>
+      />
     </div>
   );
 }

@@ -1,10 +1,10 @@
 'use client';
 
 import { memo, useId, useMemo } from 'react';
-import { DownOutlined, HolderOutlined, PlusOutlined } from '@ant-design/icons';
+import { DownOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, Input, Select, Switch } from 'antd';
 import { Tag } from '../../../../components/Tag';
-import { OverflowMenu } from '../../../../components/OverflowMenu';
+import { Dropdown } from '../../../../components/Dropdown';
 import { InputField } from '../../../../components/InputField';
 import { Tree } from '../../../../components/Tree';
 import { deleteItem, MoreActions } from './MoreActions';
@@ -132,9 +132,9 @@ export function MatchPropertiesStep({
           title="Tags"
           hint="Picked from your tag types. Put one under another to link them, like players under a team."
           action={
-            <OverflowMenu title="Add a tag" placement="bottomRight" menu={addMenu(addMatchTag)}>
+            <Dropdown title="Add a tag" placement="bottomRight" menu={addMenu(addMatchTag)}>
               <Button icon={<PlusOutlined />}>Add tag</Button>
-            </OverflowMenu>
+            </Dropdown>
           }
         >
           <div className="wizard-structure">
@@ -162,13 +162,13 @@ export function MatchPropertiesStep({
           title="Stream tags"
           hint="Picked for each video stream, like the camera angle."
           action={
-            <OverflowMenu
+            <Dropdown
               title="Add a stream tag"
               placement="bottomRight"
               menu={addMenu((tagTypeId) => onChange({ streamTags: [...streamTags, { id: newId('s'), tagTypeId, values: [] }] }))}
             >
               <Button icon={<PlusOutlined />}>Add stream tag</Button>
-            </OverflowMenu>
+            </Dropdown>
           }
         >
           {streamTags.map((stream) => (
@@ -242,7 +242,7 @@ const treeMenu = () => [deleteItem];
 /** A stream tag's row: its values as tags, opening to edit them. */
 const StreamRow = memo(function StreamRow({ stream, name, open, onToggle, onValues, onDelete }) {
   return (
-    <Row name={name} chips={stream.values} draggable open={open} onToggle={() => onToggle(stream.id)} onDelete={() => onDelete(stream.id)}>
+    <Row name={name} chips={stream.values} open={open} onToggle={() => onToggle(stream.id)} onDelete={() => onDelete(stream.id)}>
       <Select
         mode="tags"
         aria-label={`${name} tags`}
@@ -268,13 +268,12 @@ const FieldRow = memo(function FieldRow({ field, open, onToggle, onChange, onDel
 const listOf = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
 
 /** A summary row (name and chips) that opens to edit it, with its ⋯ at the end, as a tag type's. */
-function Row({ name, chips, draggable = false, open, onToggle, onDelete, children }) {
+function Row({ name, chips, open, onToggle, onDelete, children }) {
   const id = useId();
   return (
     <div className="wizard-card" data-open={open || undefined}>
       <div className="wizard-card-bar">
         <button type="button" className="wizard-card-head" aria-expanded={!!open} aria-controls={id} onClick={onToggle}>
-          {draggable && <HolderOutlined className="wizard-drag" aria-hidden />}
           <span className="wizard-card-name">{name}</span>
           <span className="wizard-chips">
             {chips.map((chip) => (

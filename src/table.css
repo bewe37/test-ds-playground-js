@@ -38,9 +38,15 @@
   text-underline-offset: 3px;
 }
 
-/* A column's filter dropdown, inset 12px at the sides: the checkboxes and Reset's text on the left
-   (the menu's 4px, then 8px inside each item, as every menu has; theme.js), Apply on the right. The
-   button row is 8px above and below its buttons, close under the divider. */
+/* A column's filter dropdown is at least 160px wide (antd's 120px let short choices, like a list of
+   sports, pull Reset and Apply together until they read as one control). Longer choices widen it. */
+.ant-dropdown .ant-table-filter-dropdown.ant-table-filter-dropdown {
+  min-width: 160px;
+}
+
+/* Inset 12px at the sides: the checkboxes and Reset's text on the left (the menu's 4px, then 8px inside
+   each item, as every menu has; theme.js), Apply on the right. The button row is 8px above and below
+   its buttons, close under the divider. */
 .ant-dropdown .ant-table-filter-dropdown.ant-table-filter-dropdown .ant-table-filter-dropdown-btns {
   padding: 8px 12px;
 }

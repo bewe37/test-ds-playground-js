@@ -1,6 +1,6 @@
-import ByMonth from "../examples/collection-card/ByMonth";
-import RecentPlaylists from "../examples/collection-card/RecentPlaylists";
-import States from "../examples/collection-card/States";
+import Default from "../examples/collection-card/Default";
+import Empty from "../examples/collection-card/Empty";
+import WithoutMenu from "../examples/collection-card/WithoutMenu";
 
 const entry = {
   slug: "collection-card",
@@ -14,25 +14,34 @@ const entry = {
 
   examples: [
     {
-      component: RecentPlaylists,
-      file: "collection-card/RecentPlaylists.jsx",
-      title: "A grid of collections",
+      component: Default,
+      file: "collection-card/Default.jsx",
+      title: "Default",
       caption:
-        "Here, recent playlists, counted in clips. Each card is a link to its collection. Point at one and its picture dims under Play, and More appears; a playlist shared with you offers only Open and Duplicate. Delete takes the card away.",
+        "One playlist: its first clip’s picture with the count over it, its name, who owns it and when it last changed, and More at the end of the name’s row, which opens the collection’s actions. The whole card is the link; point at it and a surface comes up around it while its picture dims.",
     },
     {
-      component: States,
-      file: "collection-card/States.jsx",
-      title: "States",
+      component: WithoutMenu,
+      file: "collection-card/WithoutMenu.jsx",
+      title: "Without menu",
       caption:
-        "Hovered (forced with `hovered`), empty (`count` 0), and a collection someone shared with you.",
+        "No `menu`: no More button, just the link. For a block that only opens collections, as Home’s recent playlists.",
+      shows: { axis: "menu", value: "not set" },
     },
     {
-      component: ByMonth,
-      file: "collection-card/ByMonth.jsx",
-      title: "Grouped by month",
+      component: Empty,
+      file: "collection-card/Empty.jsx",
+      title: "Empty",
       caption:
-        "As the app’s Playlists thumbnail view lays them out: a heading for each month they were last edited in, then the cards in columns.",
+        "With nothing in it yet (`count` 0): a dashed box saying so, its words built from `noun` (“No clips yet”), and no count. It still opens. `emptyIcon` and `emptyLabel` change the icon and words.",
+      shows: { state: "Empty" },
+    },
+  ],
+
+  parts: [
+    {
+      name: "Thumbnail",
+      job: "The 16:9 picture with its label over the corner, and the dashed empty box: the same piece in [Collection Card](/docs/collection-card) and [Media Card](/docs/media-card) (src/components/Thumbnail). Each card sizes it and says its label with the name; it isn’t used on its own.",
     },
   ],
 
@@ -42,11 +51,11 @@ const entry = {
       values: [
         {
           value: "1 or more",
-          job: "The first item’s picture, the count in `noun` over its corner (“12 clips”), and Play over it on hover or focus.",
+          job: "The first item’s picture, the count in `noun` over its corner (“12 clips”), dimmed on hover or focus.",
         },
         {
           value: "0",
-          job: "The empty card: a dashed box with `emptyIcon` and `emptyLabel` (“No clips yet”), with no count and no Play.",
+          job: "The empty card: a dashed box with `emptyIcon` and `emptyLabel` (“No clips yet”), with no count.",
         },
       ],
     },
@@ -68,7 +77,7 @@ const entry = {
       values: [
         {
           value: "set",
-          job: "A More button over the picture’s top corner opens the collection’s actions. The Playlists thumbnail view sets it (PlaylistsGrid.jsx:59).",
+          job: "A More button at the end of the name’s row, always shown, opens the collection’s actions. The Playlists thumbnail view sets it (PlaylistsGrid.jsx:59).",
         },
         {
           value: "not set",
@@ -94,27 +103,19 @@ const entry = {
   states: [
     {
       name: "Default",
-      does: "The whole card is the link to the collection. More (if there is one) is hidden until the card is pointed at or focused.",
+      does: "The whole card is the link to the collection. More (if there is one) shows at the end of the name’s row.",
     },
     {
       name: "Hovered or focused",
-      does: "The picture dims under `cardMaskBg` and a white Play mark shows, fading in over 150ms; More appears. Hover is for a pointer only; focus anywhere in the card does the same. `hovered` forces this look.",
+      does: "A `colorFillTertiary` surface comes up around the whole card, 8px (`paddingXS`) past its edges so nothing moves, its corners `borderRadiusLG` (8px). The picture dims under `cardMaskBg`. Both fade in over 150ms: in a grid the pointer rests on one card at a time, so a short fade reads as the card lifting. [Media Card](/docs/media-card)’s row fill is instant instead, because a pointer runs down a list. Hover is for a pointer only; focus anywhere in the card does the same. `hovered` forces this look.",
     },
     {
       name: "Focus",
-      does: "The link draws a 2px `colorPrimary` ring 2px outside the card, from the keyboard only (`:focus-visible`).",
-    },
-    {
-      name: "Menu open",
-      does: "More stays shown while its menu is open, whether or not the card is pointed at.",
+      does: "The link draws a 2px `colorPrimary` ring around the hover surface, from the keyboard only (`:focus-visible`).",
     },
     {
       name: "Empty",
-      does: "`count` is 0: a dashed box with `emptyIcon` over `emptyLabel` (“No clips yet”, hidden from screen readers). No dimming or Play; the link says “, no clips” instead. The link still opens it.",
-    },
-    {
-      name: "Touch",
-      does: "With no hover (`hover: none`), More always shows.",
+      does: "`count` is 0: a dashed box with `emptyIcon` over `emptyLabel` (“No clips yet”, hidden from screen readers). No dimming; the link says “, no clips” instead. The link still opens it.",
     },
   ],
 
@@ -159,8 +160,9 @@ const entry = {
     {
       name: "emptyIcon",
       type: "ReactNode",
-      default: "a play square (`PlaySquareOutlined`, 20px)",
-      description: "The empty card’s icon, above its words.",
+      default: "PlaySquareOutlined",
+      description:
+        "The empty card’s icon, above its words. The default is drawn at 20px; size your own.",
     },
     {
       name: "thumbnail",
@@ -266,7 +268,7 @@ const entry = {
         id: "rule/collection-card-count",
         rule: "When you pass how many things it holds, pass the number in `count` (0 when there are none) and name them in `noun`, instead of words in `count` or the default “items”, because the card writes “1 clip” or “12 clips” itself, says it with the name, and turns 0 into the empty card.",
         evidence:
-          "CollectionCard.jsx:54–55 (`count === 0`, then `${count} ${noun}`) and :113 (said with the name). Both call sites pass `count={playlist.clips} noun={CLIPS}` (HomePage.jsx:327–328, PlaylistsGrid.jsx:55–56).",
+          "CollectionCard.jsx:59–60 (`count === 0`, then `${count} ${noun}`) and :106 (said with the name). Both call sites pass `count={playlist.clips} noun={CLIPS}` (HomePage.jsx:327–328, PlaylistsGrid.jsx:55–56).",
         dont: "clips={12}",
         do: "count={12} noun={{ one: 'clip', other: 'clips' }}",
       },
@@ -279,16 +281,16 @@ const entry = {
       "Menu: one verb each, in this order: Open, Share, Duplicate, then Delete (danger) after a divider (playlists.jsx:100–108).",
     ],
     limits: [
-      "Columns at least 200px wide (240px in the Playlists thumbnail view); no call site goes narrower. The picture keeps 16:9 at any width (CollectionCard.css:13).",
-      "Measured (Playwright, 1440×900, dark, the Playlists thumbnail view set to 240px columns): the name gets the full 240px, since More sits on the picture. 35 characters of average English words fit whole; longer, 33 show before the “…”. In capitals, 27.",
+      "Columns at least 200px wide (240px in the Playlists thumbnail view); no call site goes narrower. The picture keeps 16:9 at any width (Thumbnail.css:6).",
+      "Measured (Playwright, 1440×900, dark, the Playlists thumbnail view, 268px cards): with More beside it the name gets 244px, the card less 24px. 36 characters of average English words show before the “…”; in capitals, 29. At the narrowest 240px column the name gets 216px.",
     ],
   },
 
   accessibility: [
     "Rests on a `div` with no role. The name is a link (`a`, or `linkAs`) whose hit area covers the card.",
-    "The link’s name is the collection’s name and its count, “Defence review, 12 clips” (or “…, no clips”), from text hidden in the link (CollectionCard.jsx:113): the count on the picture is hidden from screen readers.",
-    'The picture has `alt=""`; the Play mark, and the empty card’s icon and words, are hidden from screen readers (`aria-hidden`), so an empty card is read once, by its link. The meta line sits outside the link and is read after it.',
-    "More is an antd `Button` named “More actions for {name}”, with a “More actions” tip. It opens [Overflow Menu](/docs/overflow-menu): a dropdown, or a bottom sheet on a phone. It’s transparent until the card is hovered or focused, and shows whenever it has focus.",
+    "The link’s name is the collection’s name and its count, “Defence review, 12 clips” (or “…, no clips”), from text hidden in the link (CollectionCard.jsx:106): the count on the picture is hidden from screen readers.",
+    'The picture has `alt=""`; the empty card’s icon and words are hidden from screen readers (`aria-hidden`), so an empty card is read once, by its link. The meta line sits outside the link and is read after it.',
+    "More is an antd `Button` named “More actions for {name}”, with a “More actions” tip. It opens [Dropdown](/docs/dropdown): a dropdown, or a bottom sheet on a phone. It always shows, at the end of the name’s row.",
     "Tab order: the link, then More. Enter follows the link.",
     "From the code. Not checked with a screen reader.",
   ],
@@ -322,14 +324,14 @@ const entry = {
           name: "thumbnailBadgeBg",
           kind: "component",
           component: "Playlist",
-          controls: "The count’s plate, and More’s.",
+          controls: "The count’s plate.",
           from: "raw `rgba(0, 0, 0, 0.72)`",
         },
         {
           name: "thumbnailBadgeColor",
           kind: "component",
           component: "Playlist",
-          controls: "The count and More’s icon.",
+          controls: "The count.",
           from: "`colorWhite`",
         },
         {
@@ -343,8 +345,14 @@ const entry = {
           name: "itemDescriptionColor",
           kind: "component",
           component: "Playlist",
-          controls: "The meta line.",
+          controls:
+            "The meta line, More’s icon, and the empty card’s words and icon.",
           from: "`colorTextSecondary`",
+        },
+        {
+          name: "colorFillTertiary",
+          kind: "global",
+          controls: "The surface around the card on hover or focus.",
         },
         {
           name: "colorFillQuaternary",
@@ -356,11 +364,6 @@ const entry = {
           kind: "global",
           controls: "The empty card’s dashed edge.",
         },
-        {
-          name: "colorTextDisabled",
-          kind: "global",
-          controls: "The empty card’s words and icon.",
-        },
         { name: "colorPrimary", kind: "global", controls: "The focus ring." },
       ],
     },
@@ -368,11 +371,16 @@ const entry = {
       group: "Shape",
       items: [
         {
-          name: "cardThumbnailBorderRadius",
+          name: "thumbnailBorderRadius",
           kind: "component",
           component: "Playlist",
-          controls: "The picture’s corners, and the focus ring’s.",
-          from: "`borderRadiusLG`",
+          controls: "The picture’s corners, the same as a Media Card’s.",
+          from: "`borderRadiusSM`",
+        },
+        {
+          name: "borderRadiusLG",
+          kind: "global",
+          controls: "The hover surface’s corners, and the focus ring’s.",
         },
         {
           name: "thumbnailBadgeBorderRadius",
@@ -381,7 +389,6 @@ const entry = {
           controls: "The count plate’s corners.",
           from: "`borderRadiusXS`",
         },
-        { name: "borderRadius", kind: "global", controls: "More’s corners." },
         {
           name: "lineWidth",
           kind: "global",
@@ -413,7 +420,11 @@ const entry = {
           controls:
             "The count, the meta line and the empty card’s words, on a line of `lineHeightSM`.",
         },
-        { name: "fontWeightLight", kind: "global", controls: "The meta line." },
+        {
+          name: "fontWeightLight",
+          kind: "global",
+          controls: "The meta line.",
+        },
       ],
     },
     {
@@ -428,7 +439,7 @@ const entry = {
           name: "paddingXS",
           kind: "global",
           controls:
-            "How far the count and More sit in from the picture’s corners.",
+            "How far the count sits in from the picture’s corner, and how far the hover surface reaches past the card.",
         },
       ],
     },
@@ -437,14 +448,14 @@ const entry = {
   related: [
     {
       slug: "media-card",
-      when: "One media item (a clip, a video) in a list or grid, or a collection as a row in a narrow column: picture beside the name.",
+      when: "One media item (a clip, a video) in a list, or a collection as a row in a narrow column: picture beside the name.",
     },
     {
       slug: "data-table",
       when: "The same collections as rows to sort, filter and compare, as the Playlists table view.",
     },
     {
-      slug: "overflow-menu",
+      slug: "dropdown",
       when: "What More opens: the collection’s actions, as a dropdown or a bottom sheet.",
     },
     {
@@ -460,6 +471,7 @@ const entry = {
   sources: [
     "src/components/CollectionCard/CollectionCard.jsx (props JSDoc, behaviour)",
     "src/components/CollectionCard/CollectionCard.css (states, layout, focus, touch)",
+    "src/components/Thumbnail (the picture, its count and the empty box, shared with Media Card)",
     "src/components/playlistTokens.js and src/theme.js applyCustomComponents (Playlist tokens)",
     "src/stories/CollectionCard.stories.jsx (Playground, States)",
     "src/data/playlists.jsx (playlistMeta, playlistMenuItems, byMonth, the fixtures)",
@@ -467,16 +479,14 @@ const entry = {
     "Measured in the running app: /playlists, Thumbnails view (each card’s count and link text)",
   ],
   conflicts: [
-    "Its tokens live under the `Playlist` component group (playlistTokens.js:23–26), not under the card’s own name.",
+    "Its tokens live under the `Playlist` component group (playlistTokens.js:23–25), not under the card’s own name.",
   ],
   guessed: [
     "Treating `count`, `noun`, `menu` and `linkAs` as variant axes: each changes what the card shows or how its link behaves; the code has no `variant` prop.",
     "“When not to use” for Media Card, Data Table and Empty State: from Home’s split layout, the Playlists table view and the empty Playlists page (PlaylistsGrid.jsx:27 uses antd `Empty` there), not a written rule.",
-    "Content for `noun` and `emptyLabel`: from Home’s `CLIPS` (HomePage.jsx:316) and the default (CollectionCard.jsx:90); no call site sets `emptyLabel` or `emptyIcon`.",
+    "Content for `noun` and `emptyLabel`: from Home’s `CLIPS` (HomePage.jsx:316) and the default (CollectionCard.jsx:91); no call site sets `emptyLabel` or `emptyIcon`.",
   ],
-  defects: [
-    "Measured (axe): “No clips yet” fails contrast, 12px at 2.98:1 in dark and 2.18:1 in light. Smallest fix: `colorTextSecondary`.",
-  ],
+  defects: [],
 };
 
 export default entry;

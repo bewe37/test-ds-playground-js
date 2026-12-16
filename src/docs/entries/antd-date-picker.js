@@ -1,5 +1,6 @@
-import MatchDateTime from "../examples/antd-date-picker/MatchDateTime";
-import PlayedBetween from "../examples/antd-date-picker/PlayedBetween";
+import Default from "../examples/antd-date-picker/Default";
+import WithTime from "../examples/antd-date-picker/WithTime";
+import Range from "../examples/antd-date-picker/Range";
 
 const entry = {
   slug: "antd-date-picker",
@@ -15,18 +16,27 @@ const entry = {
 
   examples: [
     {
-      component: MatchDateTime,
-      file: "antd-date-picker/MatchDateTime.jsx",
-      title: "Date and time",
+      component: Default,
+      file: "antd-date-picker/Default.jsx",
+      title: "Default",
       caption:
-        "As New match and a match’s Settings set it: the day, then the time in 5-minute steps. The panel floats on the outlined surface; the picked hour and minute take the toned-down selected fill.",
+        "A day, picked or typed. The calendar floats on the outlined surface.",
     },
     {
-      component: PlayedBetween,
-      file: "antd-date-picker/PlayedBetween.jsx",
-      title: "Date filter",
+      component: WithTime,
+      file: "antd-date-picker/WithTime.jsx",
+      title: "With time",
       caption:
-        "The Matches table’s Date filter: a range field with its calendar laid out under it, in the filter dropdown’s one surface (table.css). The days between take the toned-down selected fill.",
+        "`showTime`: the day, then the time in 5-minute steps, as New match and a match’s Settings set it. The picked hour and minute take the toned-down selected fill.",
+      shows: { axis: "showTime", value: "{ format: 'HH:mm', minuteStep: 5 }" },
+    },
+    {
+      component: Range,
+      file: "antd-date-picker/Range.jsx",
+      title: "Range",
+      caption:
+        "`DatePicker.RangePicker`: a start and an end day. The days between take the toned-down selected fill.",
+      shows: { axis: "DatePicker.RangePicker", value: "RangePicker" },
     },
   ],
 
@@ -36,42 +46,42 @@ const entry = {
       change:
         "A 1px translucent outline and a faint two-part shadow (`boxShadowSecondary`), not antd’s heavy three-layer shadow. Outline 12% black (light), 10% white (dark).",
       why: "One edge for every floating surface: it tints whatever is behind it, so the panel reads as lifted on both white and dark pages.",
-      source: "theme.js:131–152",
+      source: "theme.js:155–176",
     },
     {
       what: "Range arrow",
       change:
         "The arrow under a range field gets the same 1px outline (`boxShadowPopoverArrow`), so it joins the panel’s edge.",
       why: "antd shadows the arrow; with the shadow gone, a ring on the rotated square traces its two edges instead.",
-      source: "theme.js:156–158",
+      source: "theme.js:180–182",
     },
     {
       what: "Panel colour (light)",
       change:
         "`colorBgElevated` is white (`#ffffff`), outlined, not Figma’s `#fafafa`.",
       why: "Floating surfaces sit on white in light mode. Figma sets the colour per component, so DatePicker’s copy is overridden by name.",
-      source: "theme.js:163–182",
+      source: "theme.js:189–208",
     },
     {
       what: "Selected fill (dark)",
       change:
         "`cellActiveWithRangeBg` and `controlItemBgActive` are `#29292e`, not Figma’s `#303036`: the days inside a range and the picked hour and minute.",
       why: "`#303036` read too light, near a hover. A step darker sits close to the sidebar’s own selected `#262626`.",
-      source: "theme.js:303–311",
+      source: "theme.js:329–337",
     },
     {
       what: "Range hover and edge",
       change:
         "`cellHoverWithRangeBg` is `controlItemBgHover` and `cellRangeBorderColor` is `colorBorder`, replacing Figma’s leftover antd blues (`#cbe0fd`, `#82b4f9`). In antd 6.6.8 no style reads either token, so this has no visible effect.",
       why: "The blues were antd defaults left in Figma for hover and range states; the neutral pair matches the rest of the theme.",
-      source: "theme.js:120–122",
+      source: "theme.js:136–138",
     },
     {
       what: "Field ground (dark)",
       change:
         "DatePicker’s own copy of `colorBgContainer` goes from `#181819` to `#161617`, like every card and input. Its `hoverBg` and `activeBg` stay `#181819`.",
       why: "Fields sit in the page (`#101012`) rather than on it. The hover and focus copies aren’t caught (see Defects).",
-      source: "theme.js:223–233",
+      source: "theme.js:249–259",
     },
     {
       what: "Field text on iPhone and iPad",
@@ -214,7 +224,7 @@ const entry = {
   related: [
     {
       slug: "input-field",
-      when: "The label, help and error around it; every call site sits in one.",
+      when: "The label, help and error around it (every call site sits in one), and free text, which shares its padding and ground.",
     },
     {
       slug: "data-table",
@@ -223,10 +233,6 @@ const entry = {
     {
       slug: "antd-time-picker",
       when: "A time of day with no date.",
-    },
-    {
-      slug: "input-field",
-      when: "Free text; it shares the field’s padding and ground.",
     },
   ],
 
@@ -240,12 +246,12 @@ const entry = {
     "Measured on this page: computed colours, axe (dark and light)",
   ],
   conflicts: [
-    "theme.js:341–342 says no button is labelled in capitals (“OK”), but the locale leaves DatePicker’s alone: with `showTime` (2 call sites) the panel’s confirm button reads “OK”.",
+    "theme.js:367–368 says no button is labelled in capitals (“OK”), but the locale leaves DatePicker’s alone: with `showTime` (2 call sites) the panel’s confirm button reads “OK”.",
   ],
   guessed: [],
   defects: [
     "The panel’s confirm button reads “OK” (see Conflicts). Smallest fix: in theme.js’s `locale`, add `DatePicker: { ...enUS.DatePicker, lang: { ...enUS.DatePicker.lang, ok: 'Done' } }`.",
-    "Dark: the field’s ground is `#161617` at rest but `#181819` on hover and focus, because only `colorBgContainer` is moved and DatePicker’s `hoverBg` and `activeBg` copies stay Figma’s. Smallest fix: at theme.js:229–231, move `hoverBg` and `activeBg` too when they equal the old container colour.",
+    "Dark: the field’s ground is `#161617` at rest but `#181819` on hover and focus, because only `colorBgContainer` is moved and DatePicker’s `hoverBg` and `activeBg` copies stay Figma’s. Smallest fix: at theme.js:255–257, move `hoverBg` and `activeBg` too when they equal the old container colour.",
   ],
 };
 

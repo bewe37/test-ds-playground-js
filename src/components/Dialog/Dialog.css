@@ -1,0 +1,197 @@
+/* The dialog's layout beyond antd's confirm: the title and its text 4px apart, then Cancel and the
+   action 16px under them, as far as the dialog's edges are (its padding, set by useDialog). Doubled
+   classes outrank antd's own. */
+
+.prism-dialog.prism-dialog .ant-modal-confirm-paragraph {
+  row-gap: var(--ant-margin-xxs);
+}
+
+.prism-dialog.prism-dialog .ant-modal-confirm-btns {
+  margin-top: var(--ant-padding);
+}
+
+/* An icon in the title's line: 8px before the words, centred on their first line. Its colour is the
+   caller's (a warning's, an info's); without one it takes the title's. */
+.prism-dialog-title {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ant-margin-xs);
+}
+
+.prism-dialog-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 1lh;
+  font-size: var(--ant-font-size-lg);
+}
+
+/* The close button (on unless closable is false): the title stops short of it (its 32px and the 12px it sits in,
+   less the 16px padding already there), so a long title wraps rather than running under it. */
+.prism-dialog.prism-dialog:has(.ant-modal-close) .ant-modal-confirm-title {
+  padding-inline-end: 28px;
+}
+
+/* Long content: the dialog is at most 640px tall (24px short of the screen's top and bottom on a
+   shorter screen), and its content scrolls between the title and the buttons, which stay put. A dialog
+   as tall as a big monitor would be read from too far up and down. Each box down to the content gives up its height
+   (min-height: 0) so the content is what shrinks. */
+.prism-dialog.prism-dialog .ant-modal-container {
+  display: flex;
+  flex-direction: column;
+  max-height: min(640px, calc(100dvh - 48px));
+}
+
+.prism-dialog.prism-dialog .ant-modal-body,
+.prism-dialog.prism-dialog .ant-modal-confirm-body-wrapper,
+.prism-dialog.prism-dialog .ant-modal-confirm-body,
+.prism-dialog.prism-dialog .ant-modal-confirm-paragraph,
+.prism-dialog.prism-dialog .ant-modal-confirm-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* A row (antd's, for an icon beside the text), stretched so the text's column is only as tall as the
+   room it has, rather than as its words. */
+.prism-dialog.prism-dialog .ant-modal-confirm-body {
+  flex-direction: row;
+  align-items: stretch;
+}
+
+.prism-dialog.prism-dialog .ant-modal-confirm-paragraph {
+  flex: 1;
+}
+
+/* No scrollbar: the hairlines below say there's more, and it still scrolls by wheel, touch and keys. */
+.prism-dialog-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  /* Hairlines at the edges with more behind them, inside the box so nothing shifts when they show. */
+  box-shadow:
+    inset 0 var(--ant-line-width) 0 transparent,
+    inset 0 calc(-1 * var(--ant-line-width)) 0 transparent;
+  transition: box-shadow 150ms ease-out;
+}
+
+/* Safari before 18.2, which doesn't know scrollbar-width. */
+.prism-dialog-body::-webkit-scrollbar {
+  display: none;
+}
+
+.prism-dialog-body[data-above] {
+  box-shadow:
+    inset 0 var(--ant-line-width) 0 var(--ant-color-split),
+    inset 0 calc(-1 * var(--ant-line-width)) 0 transparent;
+}
+
+.prism-dialog-body[data-below] {
+  box-shadow:
+    inset 0 var(--ant-line-width) 0 transparent,
+    inset 0 calc(-1 * var(--ant-line-width)) 0 var(--ant-color-split);
+}
+
+.prism-dialog-body[data-above][data-below] {
+  box-shadow:
+    inset 0 var(--ant-line-width) 0 var(--ant-color-split),
+    inset 0 calc(-1 * var(--ant-line-width)) 0 var(--ant-color-split);
+}
+
+.prism-dialog-body:focus-visible {
+  outline: 2px solid var(--ant-color-primary-border);
+  outline-offset: 2px;
+}
+
+/* Motion: from its centre, not the click (antd sets the origin to the pointer; a dialog belongs to the
+   screen, not to the button). In from 96% and transparent over 200ms, easing out hard; out in 150ms.
+   antd's own zoom starts at 20%, which reads as the dialog coming from nowhere. */
+.prism-dialog.prism-dialog {
+  transform-origin: center !important;
+}
+
+.prism-dialog-motion-enter,
+.prism-dialog-motion-appear,
+.prism-dialog-motion-leave {
+  animation-duration: 200ms;
+  animation-fill-mode: both;
+  animation-play-state: paused;
+  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.prism-dialog-motion-leave {
+  animation-duration: 150ms;
+  animation-timing-function: ease-out;
+}
+
+.prism-dialog-motion-enter,
+.prism-dialog-motion-appear {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.prism-dialog-motion-enter-prepare,
+.prism-dialog-motion-appear-prepare {
+  transform: none;
+}
+
+.prism-dialog-motion-enter.prism-dialog-motion-enter-active,
+.prism-dialog-motion-appear.prism-dialog-motion-appear-active {
+  animation-name: prism-dialog-in;
+  animation-play-state: running;
+}
+
+.prism-dialog-motion-leave.prism-dialog-motion-leave-active {
+  animation-name: prism-dialog-out;
+  animation-play-state: running;
+  pointer-events: none;
+}
+
+@keyframes prism-dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes prism-dialog-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+/* Reduced motion: a fade only. */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes prism-dialog-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes prism-dialog-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  .prism-dialog-motion-enter,
+  .prism-dialog-motion-appear {
+    transform: none;
+  }
+}

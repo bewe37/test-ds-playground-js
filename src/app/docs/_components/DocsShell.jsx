@@ -6,13 +6,12 @@ import { usePathname } from "next/navigation";
 import { theme as antdTheme } from "antd";
 import { useMode } from "../../providers";
 import { useComponentTokens } from "../../../components/useComponentTokens";
-import { groups, guides } from "../../../docs/registry";
-import { ExternalIcon } from "./ExternalLink";
-import { STORYBOOK_URL } from "./storybook";
+import { components, guides } from "../../../docs/registry";
+import { CustomTag } from "./CustomTag";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { docsVars } from "./docsVars";
 
-// The docs' frame: the sidebar (brand, filter, the components by group, Storybook and the theme), and the
+// The docs' frame: the sidebar (brand, filter, the guides, every component in one list, and the theme), and the
 // page beside it. Below 1024px the sidebar is a drawer behind a menu button: the page is inert while
 // it's open, Escape or a link closes it, and focus goes back to the button.
 
@@ -65,9 +64,10 @@ export function DocsShell({ children }) {
 
   const q = query.trim().toLowerCase();
   const matches = (name) => !q || name.toLowerCase().includes(q);
-  const shown = groups
-    .map((g) => ({ ...g, items: g.items.filter((item) => matches(item.name)) }))
-    .filter((g) => g.items.length);
+  // A component is found by its other names too: Dialog by "modal".
+  const matchesItem = (item) =>
+    matches(item.name) || (item.aliases ?? []).some(matches);
+  const shown = components.filter(matchesItem);
   const shownGuides = guides.filter((g) => matches(g.name));
 
   const navLink = (item) => {
@@ -81,6 +81,8 @@ export function DocsShell({ children }) {
           aria-current={current ? "page" : undefined}
         >
           {item.name}
+          {/* Guides share this row; only a component gets a tag. */}
+          {components.includes(item) && !item.antd && <CustomTag />}
         </Link>
       </li>
     );
@@ -186,12 +188,9 @@ export function DocsShell({ children }) {
               {shownGuides.map(navLink)}
             </NavGroup>
           )}
-          {shown.map((g) => (
-            <NavGroup key={g.name} label={g.name}>
-              {g.items.map(navLink)}
-              {g.name === "Ant Design" && <AllInStorybook />}
-            </NavGroup>
-          ))}
+          {shown.length > 0 && (
+            <NavGroup label="Components">{shown.map(navLink)}</NavGroup>
+          )}
           {!shown.length && !shownGuides.length && (
             <p className="docs-nav-empty" role="status">
               Nothing called “{query.trim()}”.
@@ -246,23 +245,5 @@ function Brand() {
       <span>Prism</span>
       <span className="docs-version">Docs</span>
     </Link>
-  );
-}
-
-// The rest of antd, themed but unchanged by Prism: every component's story, at the foot of the
-// Ant Design group.
-function AllInStorybook() {
-  return (
-    <li>
-      <a
-        className="docs-nav-link"
-        href={`${STORYBOOK_URL}/?path=/docs/ant-design-general-button--docs`}
-        target="_blank"
-        rel="noreferrer"
-      >
-        All components in Storybook
-        <ExternalIcon />
-      </a>
-    </li>
   );
 }

@@ -1,5 +1,8 @@
-import Views from "../examples/antd-segmented/Views";
-import Setting from "../examples/antd-segmented/Setting";
+import Default from "../examples/antd-segmented/Default";
+import Block from "../examples/antd-segmented/Block";
+import Small from "../examples/antd-segmented/Small";
+import IconOnly from "../examples/antd-segmented/IconOnly";
+import DisabledOption from "../examples/antd-segmented/DisabledOption";
 
 const entry = {
   slug: "antd-segmented",
@@ -15,18 +18,41 @@ const entry = {
 
   examples: [
     {
-      component: Views,
-      file: "antd-segmented/Views.jsx",
-      title: "Views in a toolbar",
+      component: Default,
+      file: "antd-segmented/Default.jsx",
+      title: "Default",
       caption:
-        "The player’s view (Clip off until a clip is picked), the Playlists page’s layout and the sidebar’s theme, small. Only the selected option has a surface; hovering brightens a label.",
+        "Three text options, the first picked. Only the picked option has a surface; hovering brightens a label.",
     },
     {
-      component: Setting,
-      file: "antd-segmented/Setting.jsx",
-      title: "A setting, full width",
+      component: Block,
+      file: "antd-segmented/Block.jsx",
+      title: "Block",
       caption:
-        "`block`, named by the label above it with `aria-labelledby`, as in a block’s or an export’s settings.",
+        "`block`: the options share the field’s full width, named by the label above with `aria-labelledby`.",
+      shows: { axis: "block", value: "true" },
+    },
+    {
+      component: Small,
+      file: "antd-segmented/Small.jsx",
+      title: "Small",
+      caption: '`size="small"`, for a tight row such as the sidebar’s Theme.',
+      shows: { axis: "size", value: "small" },
+    },
+    {
+      component: IconOnly,
+      file: "antd-segmented/IconOnly.jsx",
+      title: "Icon only",
+      caption:
+        "Icons with no words: each icon has an `aria-label`, and the option a `title` for hover.",
+      shows: { axis: "options", value: "icon only" },
+    },
+    {
+      component: DisabledOption,
+      file: "antd-segmented/DisabledOption.jsx",
+      title: "Disabled option",
+      caption: "An option with `disabled` shows, greyed, but can’t be picked.",
+      shows: { state: "Disabled option" },
     },
   ],
 
@@ -36,35 +62,35 @@ const entry = {
       change:
         "`itemHoverBg` and `itemActiveBg` are transparent: hovering only brightens the label (`itemHoverColor`).",
       why: "Figma’s hover fill was brighter than the selected thumb (dark `#151516` on a `#101012` track), so a hovered option looked picked.",
-      source: "theme.js:235–241",
+      source: "theme.js:261–267",
     },
     {
       what: "Selected thumb",
       change:
         "`itemSelectedBg` is white in light (Figma `#fafafa`) and dark’s selected fill, `#29292e` (Figma `#151516`).",
       why: "The selected option is the only one with a surface, and it’s clearly lighter than the track. In dark it’s the fill a picked option has in dropdowns and selects.",
-      source: "theme.js:242–243, 303–311",
+      source: "theme.js:268–269, 329–337",
     },
     {
       what: "Thumb outline",
       change:
         "`boxShadowTertiary` is the floating surfaces’ 1px outline, inset (12% black light, 10% white dark), over a faint contact shadow.",
       why: "Inset, it stays clear of the track’s 2px padding; the outline frames the thumb as it frames every floating surface.",
-      source: "theme.js:246–248",
+      source: "theme.js:272–274",
     },
     {
       what: "Idle label colour",
       change:
         "`itemColor` is `colorTextTertiary` in light (`#595959`; Figma `#424242`) and `colorTextSecondary` in dark (`#a3a3a3`; Figma `#dddddd`).",
       why: "Figma’s idle labels were nearly as bright as hovered ones (`#dddddd` against `#eeeeee`). Dark’s tertiary (`#848484`) was too faint on the track; secondary passes AA there.",
-      source: "theme.js:244–245",
+      source: "theme.js:270–271",
     },
     {
       what: "Dark track",
       change:
         "`trackBg` and `segmentedGroupBg` are 5% white, down from Figma’s 8%.",
       why: "So the darker thumb still stands off it.",
-      source: "theme.js:312–313",
+      source: "theme.js:338–339",
     },
     {
       what: "Label weight",
@@ -97,7 +123,7 @@ const entry = {
       values: [
         {
           value: "small",
-          job: "The sidebar’s Theme row (Sidebar.jsx:483). 1 call site.",
+          job: "The sidebar’s Theme row (Sidebar.jsx:548). 1 call site.",
         },
         { value: "middle", job: "The default, everywhere else." },
       ],
@@ -111,7 +137,7 @@ const entry = {
         },
         {
           value: "icon only",
-          job: "Light/Dark and Table/Thumbnails: the icon carries an `aria-label` and the option a `title`. 2 call sites (Sidebar.jsx:483, PlaylistsTable.jsx:99).",
+          job: "Light/Dark and Table/Thumbnails: the icon carries an `aria-label` and the option a `title`. 2 call sites (Sidebar.jsx:548, PlaylistsTable.jsx:99).",
         },
       ],
     },
@@ -235,7 +261,7 @@ const entry = {
     "Call sites counted across src/app, src/components and src/data",
   ],
   conflicts: [
-    "theme.js:244 gives dark’s idle label as 7.5:1 on the track; measured on this page (5% white over `#101012`) it’s 6.8:1. Both pass AA.",
+    "theme.js:270 gives dark’s idle label as 7.5:1 on the track; measured on this page (5% white over `#101012`) it’s 6.8:1. Both pass AA.",
   ],
   guessed: [],
   defects: [],

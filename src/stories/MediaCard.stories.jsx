@@ -10,9 +10,9 @@ import referee from './assets/clips/referee.jpg';
 import scrum from './assets/clips/scrum.jpg';
 import stadium from './assets/clips/stadium.jpg';
 
-// Prism "Media card" for any list or grid of media (here, match clips). Every part but the title is
-// optional: the checkbox (onSelectedChange), its number (index), the drag handle (draggable), the
-// people (people) and More (menu). In a row, for a list, or stacked, for a grid.
+// Prism "Media card" for a list of media (here, match clips). Every part but the title is optional: the
+// checkbox (onSelectedChange), its number (index), the drag handle (draggable), the people (people)
+// and More (menu). For a grid of groups (playlists), see Collection Card.
 
 const people = {
   amy: { name: 'Amy Clarke' },
@@ -40,7 +40,6 @@ const meta = {
     thumbnail: stadium.src,
     duration: '0:22',
     details: ['Springboks vs New Zealand', '39:47 · 1st half'],
-    layout: 'row',
     index: 3,
     playing: false,
     selected: false,
@@ -53,7 +52,6 @@ const meta = {
     onSelectedChange: fn(),
   },
   argTypes: {
-    layout: { control: 'inline-radio', options: ['row', 'stacked'] },
     thumbnail: { control: false },
     menu: { control: false },
     people: { control: false },
@@ -90,7 +88,7 @@ export const Playground = {
   render: function PlaygroundStory(args) {
     const [selected, setSelected] = useState(args.selected);
     return (
-      <Surface width={args.layout === 'stacked' ? 280 : 440}>
+      <Surface>
         <MediaCard
           {...args}
           selected={selected}
@@ -120,61 +118,37 @@ const rowStates = [
 
 export const States = {
   render: (args) => (
-    <Flex gap={48} wrap align="flex-start">
-      <Flex vertical gap={12}>
-        <Typography.Title level={5} style={{ margin: 0 }}>
-          Row
-        </Typography.Title>
-        {rowStates.map(([label, props]) => (
-          <Flex key={label} vertical gap={4}>
-            <Label>{label}</Label>
-            <Surface>
-              <MediaCard {...args} {...props} />
-            </Surface>
-          </Flex>
-        ))}
-      </Flex>
-      <Flex vertical gap={12}>
-        <Typography.Title level={5} style={{ margin: 0 }}>
-          Stacked
-        </Typography.Title>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 240px)', gap: 16 }}>
-          {[
-            ['Default', {}],
-            ['Hovered: checkbox and handle over the picture', { hovered: true }],
-            ['Selected', { selected: true }],
-            ['Playing', { playing: true }],
-          ].map(([label, props]) => (
-            <Flex key={label} vertical gap={4}>
-              <Label>{label}</Label>
-              <MediaCard {...args} layout="stacked" details={['39:47 · 1st half']} {...props} />
-            </Flex>
-          ))}
-        </div>
-      </Flex>
+    <Flex vertical gap={12}>
+      {rowStates.map(([label, props]) => (
+        <Flex key={label} vertical gap={4}>
+          <Label>{label}</Label>
+          <Surface>
+            <MediaCard {...args} {...props} />
+          </Surface>
+        </Flex>
+      ))}
     </Flex>
   ),
 };
 
-// A working list and grid: tick (Shift for a range is the app's to handle), play, open More.
-export const InAListAndGrid = {
+// A working list: tick (Shift for a range is the app's to handle), play, open More.
+export const InAList = {
   render: function ListStory(args) {
     const [selected, setSelected] = useState(['c2']);
     const [playing, setPlaying] = useState('c3');
     const toggle = (id) => (on) => setSelected((all) => (on ? [...all, id] : all.filter((x) => x !== id)));
-    const card = (clip, i, layout) => (
+    const card = (clip, i) => (
       <MediaCard
         key={clip.id}
-        layout={layout}
         title={clip.title}
         thumbnail={clip.thumbnail}
         duration={clip.duration}
-        details={layout === 'row' ? ['Springboks vs New Zealand', clip.time] : [clip.time]}
+        details={['Springboks vs New Zealand', clip.time]}
         index={i + 1}
         playing={playing === clip.id}
         selected={selected.includes(clip.id)}
         onSelectedChange={toggle(clip.id)}
-        draggable={layout === 'row'}
+        draggable
         people={clip.people}
         menu={menu}
         onClick={() => {
@@ -184,18 +158,11 @@ export const InAListAndGrid = {
       />
     );
     return (
-      <Flex vertical gap={24}>
-        <Label>List</Label>
-        <Surface>
-          <Flex vertical gap={2}>
-            {clips.map((clip, i) => card(clip, i, 'row'))}
-          </Flex>
-        </Surface>
-        <Label>Grid</Label>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 16, maxWidth: 960 }}>
-          {clips.map((clip, i) => card(clip, i, 'stacked'))}
-        </div>
-      </Flex>
+      <Surface>
+        <Flex vertical gap={2}>
+          {clips.map((clip, i) => card(clip, i))}
+        </Flex>
+      </Surface>
     );
   },
 };

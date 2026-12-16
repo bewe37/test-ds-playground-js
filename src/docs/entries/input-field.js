@@ -1,9 +1,13 @@
-import Basic from "../examples/input-field/Basic";
+import Columns from "../examples/input-field/Columns";
+import Default from "../examples/input-field/Default";
+import Disabled from "../examples/input-field/Disabled";
+import GroupWithLegend from "../examples/input-field/GroupWithLegend";
+import Invalid from "../examples/input-field/Invalid";
+import Optional from "../examples/input-field/Optional";
+import Required from "../examples/input-field/Required";
 import WithNote from "../examples/input-field/WithNote";
-import LabelledBy from "../examples/input-field/LabelledBy";
-import InACard from "../examples/input-field/InACard";
-import Search from "../examples/input-field/Search";
-import Sizes from "../examples/input-field/Sizes";
+import WithTooltip from "../examples/input-field/WithTooltip";
+import WithoutLabel from "../examples/input-field/WithoutLabel";
 
 const entry = {
   slug: "input-field",
@@ -17,46 +21,90 @@ const entry = {
 
   examples: [
     {
-      component: Basic,
-      file: "input-field/Basic.jsx",
-      title: "Required, optional and a tooltip",
+      component: Default,
+      file: "input-field/Default.jsx",
+      title: "Default",
       caption:
-        "Empty the dataset name: the error shows under the control, the control turns red and is marked invalid. Description says (Optional). Hover or Tab to the ⓘ to read what the layout is for.",
+        "A name over the control. `htmlFor` and the control’s `id` make the name a `<label>` for it.",
+    },
+    {
+      component: WithoutLabel,
+      file: "input-field/WithoutLabel.jsx",
+      title: "Without label",
+      caption:
+        "No `label`: the control is named by its own `aria-label`. For where the place says what it’s for; the placeholder is a hint, not a name.",
+      shows: { axis: "label", value: "not set" },
+    },
+    {
+      component: Required,
+      file: "input-field/Required.jsx",
+      title: "Required",
+      caption:
+        "`required`: an asterisk after the name, and the control marked `aria-required`. For a form where most fields are optional.",
+      shows: { axis: "optional / required", value: "required" },
+    },
+    {
+      component: Optional,
+      file: "input-field/Optional.jsx",
+      title: "Optional",
+      caption:
+        "`optional`: “(Optional)” after the name, and in the control’s name. For a form where most fields are required.",
+      shows: { axis: "optional / required", value: "optional" },
+    },
+    {
+      component: WithTooltip,
+      file: "input-field/WithTooltip.jsx",
+      title: "With tooltip",
+      caption:
+        "What the field is for, behind the ⓘ after its name. Hover it or Tab to it; the control is described by the same words.",
+      shows: { axis: "tooltip", value: "set" },
     },
     {
       component: WithNote,
       file: "input-field/WithNote.jsx",
-      title: "A note",
+      title: "With note",
       caption:
-        "`extra` answers what’s entered, under the control, and changes with it. The control is described by it.",
+        "`extra`: a secondary line under the control, which describes it.",
+      shows: { axis: "help + validateStatus / extra", value: "extra" },
     },
     {
-      component: LabelledBy,
-      file: "input-field/LabelledBy.jsx",
-      title: "A control a label can’t point at",
+      component: Invalid,
+      file: "input-field/Invalid.jsx",
+      title: "Invalid",
       caption:
-        "A Segmented has no element a `<label for>` can name, so the field takes `labelId` and labels the control by it.",
+        '`help` with `validateStatus="error"`: the words show under the control, it turns red and is marked `aria-invalid`. Type an address to clear it.',
+      shows: { state: "Invalid" },
     },
     {
-      component: InACard,
-      file: "input-field/InACard.jsx",
-      title: "In a Section Card",
+      component: Disabled,
+      file: "input-field/Disabled.jsx",
+      title: "Disabled",
       caption:
-        "Fields in `.section-form-fields`, inside the card: two to a row once the form is 720px wide; in this stage they stack. The disabled Dataset’s tooltip says why it can’t change.",
+        "`disabled` turns the control off and dims its name; the note stays readable, since it says why.",
+      shows: { state: "Disabled" },
     },
     {
-      component: Search,
-      file: "input-field/Search.jsx",
-      title: "Search",
+      component: GroupWithLegend,
+      file: "input-field/GroupWithLegend.jsx",
+      title: "Group with legend",
       caption:
-        "Outlined over a list, filled in the playlist panel, and small in a coding page’s head. In light mode the filled one takes Prism’s firmer 5% grey.",
+        "`InputFieldGroup` with a `legend`: a fieldset named by it, a `description` under it, its fields 16px apart.",
+      shows: { axis: "InputFieldGroup legend", value: "set" },
     },
     {
-      component: Sizes,
-      file: "input-field/Sizes.jsx",
-      title: "Sizes",
+      component: Columns,
+      file: "input-field/Columns.jsx",
+      title: "Columns",
       caption:
-        "Small, middle (the default) and large. Middle and large lose the 1px border from their side padding; small keeps antd’s 7px.",
+        "`InputFieldGroup` with `columns={2}`: two fields to a row while the group is 440px wide or more, one under another below that.",
+      shows: { axis: "InputFieldGroup columns", value: "2 or more" },
+    },
+  ],
+
+  parts: [
+    {
+      name: "InputFieldGroup",
+      job: "Several fields as one block of a form, 16px apart (`import { InputFieldGroup } from '@/components/InputField'`). `columns` puts that many to a row while the group is 440px wide or more (one column under that, by the group’s own width); `legend` names the block and makes it a fieldset, with an optional `description` under it.",
     },
   ],
 
@@ -66,21 +114,21 @@ const entry = {
       change:
         "`paddingInline` and `paddingInlineLG` are 11: Figma’s 12, less the 1px border. `paddingInlineSM` stays antd’s 7.",
       why: "Figma measures padding from the outer edge, with the stroke inside; antd adds it inside the border. Small is still antd’s own value, already measured inside the border, so it’s left alone.",
-      source: "theme.js:87–88, 92–96",
+      source: "theme.js:99–100, 104–108",
     },
     {
       what: "Field ground (dark)",
       change:
         "`colorBgContainer` is `#161617`, down from Figma’s `#181819`. Input’s `hoverBg` and `activeBg` keep `#181819` (see Defects).",
       why: "Cards, tables and fields sit a step closer to the page (`#101012`), so they sit in it rather than on it.",
-      source: "theme.js:223–233",
+      source: "theme.js:249–259",
     },
     {
       what: "Filled ground (light)",
       change:
         "`colorFillTertiary`, a filled input’s ground, is 5% black (`#f2f2f2` on white), up from Figma’s 4%. Its hover stays `colorFillSecondary`, 6%.",
       why: "Greys at 4% faded into white. 5% reads, and stays a step under the 6% hover, so the pair stays apart.",
-      source: "theme.js:202–211",
+      source: "theme.js:228–237",
     },
     {
       what: "Focus ring",
@@ -101,34 +149,48 @@ const entry = {
       change:
         "Selected text is black on white in dark mode, and white on the text colour (`#151515`) in light. The app’s rename fields select their whole name on focus.",
       why: "So a selection reads as a block of light (or of ink) rather than the browser’s blue.",
-      source: "selection.css:1–7, providers.jsx:87–89",
+      source: "selection.css:1–7, PrismProvider.jsx:15–17",
     },
   ],
 
   variants: [
     {
-      axis: "htmlFor / labelId",
+      axis: "label",
       values: [
         {
-          value: "htmlFor",
-          job: "The name is antd’s `<label>` for the control’s id: inputs, selects, date pickers, switches. Almost every call site.",
+          value: "set (default)",
+          job: "The name over the control; the control is labelled by its words. Every call site.",
         },
         {
-          value: "labelId (no htmlFor)",
-          job: "For a control a label can’t point at (a Segmented, a group of controls): the name’s words get that id, and the control is labelled by it.",
+          value: "not set",
+          job: "No name row: the control keeps its own `aria-label`, since the field adds no `aria-labelledby` without a label (InputField.jsx:99). For where the place says what it’s for.",
         },
       ],
     },
     {
-      axis: "optional",
+      axis: "optional / required",
       values: [
         {
-          value: "false (default)",
-          job: "Required, with no mark: a form’s fields are required unless they say otherwise.",
+          value: "neither (default)",
+          job: "No mark. In a form where most fields are required, the required ones carry none.",
         },
         {
-          value: "true",
+          value: "optional",
           job: "“(Optional)” after the name, small and secondary, and part of the control’s name.",
+        },
+        {
+          value: "required",
+          job: "An asterisk after the name in the error colour, shown only; the control is `aria-required`. For a form where most fields are optional.",
+        },
+      ],
+    },
+    {
+      axis: "disabled",
+      values: [
+        { value: "false (default)", job: "The control can be used." },
+        {
+          value: "true",
+          job: "The control is disabled and the name’s words dim to `colorTextDisabled`; the note keeps `colorTextSecondary`, since it says why. “(Optional)”, the ⓘ and the asterisk keep their colours.",
         },
       ],
     },
@@ -165,12 +227,35 @@ const entry = {
         },
       ],
     },
+    {
+      axis: "InputFieldGroup legend",
+      values: [
+        {
+          value: "not set (default)",
+          job: "A plain block of fields (a `div`), 16px apart.",
+        },
+        {
+          value: "set",
+          job: "A `fieldset` named by the legend, 16px semibold over the fields, with `description` under it, which describes the group.",
+        },
+      ],
+    },
+    {
+      axis: "InputFieldGroup columns",
+      values: [
+        { value: "1 (default)", job: "One field under another." },
+        {
+          value: "2 or more",
+          job: "That many fields to a row, 24px apart, while the group is 440px wide or more; one column under that, by the group’s own width.",
+        },
+      ],
+    },
   ],
 
   states: [
     {
       name: "Default",
-      does: "The control can be used. The name sits 8px above it.",
+      does: "The control can be used. The name sits 4px above it.",
     },
     {
       name: "Tooltip shown",
@@ -181,7 +266,7 @@ const entry = {
       does: "From the keyboard only (`:focus-visible`): a 2px ring in `colorPrimaryBorder` round the ⓘ, and its tooltip opens.",
     },
     {
-      name: "Error",
+      name: "Invalid",
       does: '`validateStatus="error"` with `help`: the words show under the control in the error colour, the control takes antd’s error border, and it gets `aria-invalid` and is described by the words.',
     },
     {
@@ -190,7 +275,7 @@ const entry = {
     },
     {
       name: "Disabled",
-      does: "The field has no disabled state of its own; the control is disabled, and the tooltip says why (MatchSettings.jsx:150: “Its page comes from this dataset…”).",
+      does: "`disabled`: the control is disabled and the name’s words dim to `colorTextDisabled`; the note keeps `colorTextSecondary`, since it says why. “(Optional)”, the ⓘ and the asterisk keep their colours. Say why in the note or the tooltip (MatchSettings.jsx:150: “Its page comes from this dataset…”).",
     },
   ],
 
@@ -199,7 +284,6 @@ const entry = {
       name: "label",
       type: "ReactNode",
       default: "—",
-      required: true,
       description:
         "The control’s name (Form.Item’s). Its words, with “(Optional)”, become the control’s accessible name.",
     },
@@ -223,6 +307,20 @@ const entry = {
       default: "false",
       description:
         "Prism’s. Says “(Optional)” after the name, and in the control’s name.",
+    },
+    {
+      name: "required",
+      type: "boolean",
+      default: "false",
+      description:
+        "Prism’s. An asterisk after the name (shown, not read) and `aria-required` on the control. For a form where most fields are optional.",
+    },
+    {
+      name: "disabled",
+      type: "boolean",
+      default: "false",
+      description:
+        "Prism’s. Disables the control and dims the name’s words; the note keeps its colour.",
     },
     {
       name: "tooltip",
@@ -272,7 +370,7 @@ const entry = {
       type: "FormItemProps",
       default: "—",
       description:
-        "Passed to antd’s `Form.Item`: `style` for a width or `flex` in a row of fields (MatchPropertiesStep.jsx:305, :308), and the rest. It always lays out vertically.",
+        "Passed to antd’s `Form.Item`: `style` for a width or `flex` in a row of fields (MatchPropertiesStep.jsx:304, :307), and the rest. It always lays out vertically.",
     },
   ],
 
@@ -313,7 +411,7 @@ const entry = {
         id: "rule/input-field-labelled-by",
         rule: "When the control is one a label can’t point at (a Segmented, a group), pass `labelId` instead of `htmlFor`, and leave the control’s `aria-labelledby` to the field, because a `<label for>` names nothing there, and a control’s own `aria-labelledby` replaces the field’s, “(Optional)” and all.",
         evidence:
-          "InputField.jsx:73 (the control’s own `aria-labelledby` wins). labelId call sites: CodeSetEditor.jsx:539, :587, :611; MatchTagEditor.jsx:112.",
+          "InputField.jsx:99 (the control’s own `aria-labelledby` wins). labelId call sites: CodeSetEditor.jsx:539, :587, :611; MatchTagEditor.jsx:112.",
         dont: '<InputField label="Coders pick" htmlFor={id}><Segmented options={options} /></InputField>',
         do: '<InputField label="Coders pick" labelId={id}><Segmented options={options} /></InputField>',
       },
@@ -321,7 +419,7 @@ const entry = {
         id: "rule/input-field-error",
         rule: 'When what’s entered is wrong, pass the words as `help` with `validateStatus="error"`, instead of `help` alone, because the field marks the control invalid only when both are set, and the red border comes from `validateStatus`.',
         evidence:
-          "InputField.jsx:40 (`invalid` needs both) and :75; antd Form.Item passes `validateStatus` to the control’s `status`. Call sites: BasicsStep.jsx:25, :36; CodeSetEditor.jsx:316; NewMatchWizard.jsx:188–189, :239–240; MatchSettings.jsx:138.",
+          "InputField.jsx:61 (`invalid` needs both) and :101; antd Form.Item passes `validateStatus` to the control’s `status`. Call sites: BasicsStep.jsx:25, :36; CodeSetEditor.jsx:316; NewMatchWizard.jsx:188–189, :239–240; MatchSettings.jsx:138.",
         dont: '<InputField label="Dataset name" htmlFor={id} help={missing && "Give the dataset a name to continue."}>',
         do: '<InputField label="Dataset name" htmlFor={id} validateStatus={missing ? "error" : undefined} help={missing ? "Give the dataset a name to continue." : undefined}>',
       },
@@ -337,13 +435,13 @@ const entry = {
         id: "rule/input-field-control-first",
         rule: "When the field holds more than the control, put the control first instead of a preview or wrapper first, because only the first element child is named and described.",
         evidence:
-          "InputField.jsx:65–77. BasicsStep.jsx:61–74: the Select, then its field preview.",
+          "InputField.jsx:91–105. BasicsStep.jsx:61–74: the Select, then its field preview.",
         dont: '<InputField label="Field position layout" htmlFor={id}><FieldPreview layout={field} /><Select id={id} /></InputField>',
         do: '<InputField label="Field position layout" htmlFor={id}><Select id={id} /><FieldPreview layout={field} /></InputField>',
       },
       {
         id: "rule/input-field-mark-optional",
-        rule: "When a setting can be left empty, pass `optional` instead of marking the required ones (an asterisk, or Form.Item’s `required`), because a form’s fields are required unless they say otherwise.",
+        rule: "When most of a form’s fields are required, pass `optional` on the others instead of `required` on the many, because the mark is for the exception; when most are optional, mark the required ones with `required`. Never both in one form.",
         evidence:
           "BasicsStep.jsx:46, :58; NewMatchWizard.jsx:210, :222; MatchSettings.jsx:165; AdvancedStep.jsx:19; CodeSetEditor.jsx:328. No call site marks a required field.",
         dont: '<InputField label="Dataset name *" htmlFor={id}>',
@@ -351,21 +449,22 @@ const entry = {
       },
     ],
     content: [
-      "Label: a noun phrase in sentence case, one to three words, no colon or asterisk: “Dataset name”, “Session name”, “Date and time”, “Before the press”.",
+      "Label: a noun phrase in sentence case, one to three words, no colon; the asterisk comes from `required`, not the words: “Dataset name”, “Session name”, “Date and time”, “Before the press”.",
       "Tooltip: one or two sentences on what the setting is for, ending in a full stop: “The field a Location section draws on. Leave empty if sessions don’t code positions.” For a disabled control, say why: “Its page comes from this dataset, so it stays with the one it was created in.”",
       "Error (`help`): what to do, starting with a verb, ending in a full stop, naming the thing: “Give the dataset a name to continue.”, “Choose a dataset to continue.”",
       "Note (`extra`): a full sentence answering the current value: “Picking another swaps it, like the player who took a shot.”",
       "“(Optional)” is fixed. Don’t write “optional” in the label.",
     ],
     limits: [
-      "Measured (Playwright, 1440×900, dark, the Basic example’s field set to 180px, as the wizard’s Type field, MatchPropertiesStep.jsx:308): with its ⓘ (12px) and “(Optional)” (56px), the label’s words get about 104px, 14 characters of average English words. “Possession” fits; “Field position layout” wraps, and the ⓘ and “(Optional)” drop to a second line. The Type field itself has neither.",
+      "Measured (Playwright, 1440×900, dark, a field set to 180px, as the wizard’s Type field, MatchPropertiesStep.jsx:307): with its ⓘ (12px) and “(Optional)” (56px), the label’s words get about 104px, 14 characters of average English words. “Possession” fits; “Field position layout” wraps, and the ⓘ and “(Optional)” drop to a second line. The Type field itself has neither.",
       "Measured (Playwright, 1440×900 and 375×667, dark): the tooltip wraps at 280px, about 34 characters a line, 22px each. The longest in use (CodeSetEditor.jsx:542) is 235 characters: 7 lines, 166px tall. Nothing cuts it short; at 375×667 about 600 characters (16 lines) no longer fit above the ⓘ and cover it. Taking “readable” as 4 lines or fewer, read at a glance, that’s about 120 characters.",
     ],
   },
 
   accessibility: [
-    "Rests on antd’s `Form.Item`, laid out vertically, used without an antd `Form`. What Form.Item only wires inside a Form with named fields, the field wires itself on the first element child (InputField.jsx:65–77).",
+    "Rests on antd’s `Form.Item`, laid out vertically, used without an antd `Form`. What Form.Item only wires inside a Form with named fields, the field wires itself on the first element child (InputField.jsx:91–105).",
     "Name: the control’s `aria-labelledby` points at the label’s words and, when set, “(Optional)”, so it’s named “Field position layout (Optional)” and the ⓘ isn’t part of the name. With `htmlFor`, the name is also a `<label for>`, so a click on it focuses the control. A control’s own `aria-labelledby` is kept instead.",
+    "A control a `<label for>` can’t point at (a Segmented, a group of controls): give the field `labelId` and no `htmlFor`. The name’s words take that id and the control is labelled by it (InputField.jsx:56, :99; CodeSetEditor.jsx:539, :587, :611; MatchTagEditor.jsx:112).",
     "Description: the tooltip’s words (a visually hidden copy), `help` and `extra` are added to the control’s `aria-describedby`, kept with any it already has, so they’re read with it without opening the tooltip.",
     'Error: `validateStatus="error"` with `help` sets `aria-invalid` on the control (unless it sets its own). Checked in Chromium on the new-dataset flow: after Continue with an empty name, the textbox is named exactly “Dataset name”, is invalid, and is described by “Give the dataset a name to continue.”',
     'The ⓘ is a `span` with `tabIndex={0}`, `role="img"` and the tooltip as its name (antd’s own is `tabIndex={-1}`). Tab reaches it just before its control; its tooltip opens on keyboard focus and on hover. See Defects below.',
@@ -386,9 +485,19 @@ const entry = {
         {
           name: "colorTextSecondary",
           kind: "global",
-          controls: "“(Optional)”, the note, and the ⓘ at rest.",
+          controls:
+            "“(Optional)”, the note (a disabled field’s too), and the ⓘ at rest.",
         },
-        { name: "colorError", kind: "global", controls: "The error (antd’s)." },
+        {
+          name: "colorError",
+          kind: "global",
+          controls: "The error (antd’s), and the required asterisk.",
+        },
+        {
+          name: "colorTextDisabled",
+          kind: "global",
+          controls: "A disabled field’s name (its words only).",
+        },
         {
           name: "colorPrimaryBorder",
           kind: "global",
@@ -410,6 +519,21 @@ const entry = {
           controls:
             "“(Optional)”, the error, the note (12, on a 20px line) and the ⓘ.",
         },
+        {
+          name: "fontSizeLG",
+          kind: "global",
+          controls: "InputFieldGroup’s legend (16).",
+        },
+        {
+          name: "lineHeightLG",
+          kind: "global",
+          controls: "InputFieldGroup’s legend’s line.",
+        },
+        {
+          name: "fontWeightStrong",
+          kind: "global",
+          controls: "InputFieldGroup’s legend.",
+        },
       ],
     },
     {
@@ -419,13 +543,23 @@ const entry = {
           name: "marginXXS",
           kind: "global",
           controls:
-            "The gap between the name’s parts, and from the control to its error or note (4).",
+            "The gap between the name’s parts, from the name to the control, and from the control to its error or note (4).",
         },
         {
           name: "marginXS",
           kind: "global",
+          controls: "Between a control and its preview (8).",
+        },
+        {
+          name: "margin",
+          kind: "global",
           controls:
-            "From the name to the control, and between a control and its preview (8).",
+            "InputFieldGroup: between its fields, and under its legend or description (16).",
+        },
+        {
+          name: "marginLG",
+          kind: "global",
+          controls: "InputFieldGroup: between its columns (24).",
         },
       ],
     },
@@ -464,11 +598,11 @@ const entry = {
     "Call sites that show an error still set the control’s `status` and `aria-invalid` themselves (BasicsStep.jsx:31–32, MatchSettings.jsx:142–143, CodeSetEditor.jsx:322–323), which the field now does from `validateStatus` and `help`. Harmless, since the control’s own `aria-invalid` wins; the examples leave them out.",
   ],
   guessed: [
-    "Grouping `htmlFor`/`labelId`, `tooltip` and `help`/`extra` as variant axes: they change what the field shows and how it’s named; the code has no `variant` prop.",
+    "Grouping `label`, `tooltip` and `help`/`extra` as variant axes: they change what the field shows and how it’s named; the code has no `variant` prop. `htmlFor`/`labelId` only changes how the control is wired, so it’s under Accessibility, not Variants.",
     "“When not to use” for a table row’s or list’s input and the toolbar search: judgement from where fields aren’t used (MatchTagEditor.jsx:160, PageToolbar.jsx:26 name theirs with `aria-label`), not a written rule.",
   ],
   defects: [
-    'The ⓘ is a focusable `role="img"` (InputField.jsx:48): a screen reader lands on a graphic it can’t act on, and hears the tooltip there and again as the control’s description. Its antd icon keeps its own `role="img"` “info-circle” inside it (Chromium’s accessibility tree on this page). Smallest fix: make it a `button type="button"` named “More about {label}”, or drop `tabIndex` and rely on `aria-describedby`, keeping the tooltip for pointer users. Not checked with a screen reader.',
+    'The ⓘ is a focusable `role="img"` (InputField.jsx:69): a screen reader lands on a graphic it can’t act on, and hears the tooltip there and again as the control’s description. Its antd icon keeps its own `role="img"` “info-circle” inside it (Chromium’s accessibility tree on this page). Smallest fix: make it a `button type="button"` named “More about {label}”, or drop `tabIndex` and rely on `aria-describedby`, keeping the tooltip for pointer users. Not checked with a screen reader.',
   ],
 };
 

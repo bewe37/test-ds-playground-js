@@ -1,16 +1,17 @@
-/* Input Field: antd's Form.Item with Prism's spacing. Its name 8px over the control, a note or error 4px
+/* Input Field: antd's Form.Item with Prism's spacing. Its name 4px over the control, a note or error 4px
    under it in the small size; no margin of its own, so the form around it (.section-form-fields, a flow's
    panel) sets the gap between fields. Every size and colour is antd's own token variable. */
 .ant-form-item.input-field {
   margin-bottom: 0;
 }
 
-.input-field .ant-form-item-label {
-  padding-bottom: var(--ant-margin-xs);
+/* Scoped through the row so it outranks antd's vertical-layout label rule (0,3,0). */
+.ant-form-item.input-field > .ant-form-item-row > .ant-form-item-label {
+  padding-bottom: var(--ant-margin-xxs);
   line-height: var(--ant-line-height);
 }
 
-.input-field .ant-form-item-label > label {
+.ant-form-item.input-field > .ant-form-item-row > .ant-form-item-label > label {
   height: auto;
   color: var(--ant-color-text);
   font-size: var(--ant-font-size);
@@ -22,6 +23,20 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--ant-margin-xxs);
+}
+
+/* Required (where most fields aren't): an asterisk right after the name, in the error colour. Shown
+   only; the control's aria-required says it. */
+.input-field-required {
+  margin-inline-start: -2px;
+  color: var(--ant-color-error);
+}
+
+/* Disabled: the name's words dim with the control. The note under it keeps its colour: it says why the
+   field is off, so it has to stay readable. "(Optional)", the ⓘ and the asterisk keep theirs too.
+   Through the row, as the label rule above, so it outranks it. */
+.ant-form-item.input-field.input-field-disabled > .ant-form-item-row > .ant-form-item-label > label {
+  color: var(--ant-color-text-disabled);
 }
 
 .input-field-optional {
@@ -62,8 +77,9 @@
 }
 
 /* An error (help) or a note (extra): 12/20, 4px under the control. */
-.input-field .ant-form-item-explain,
-.input-field .ant-form-item-extra {
+/* .ant-form-item in front, so it outranks antd's own (0,2,0, injected after this file). */
+.ant-form-item.input-field .ant-form-item-explain,
+.ant-form-item.input-field .ant-form-item-extra {
   margin-top: var(--ant-margin-xxs);
   font-size: var(--ant-font-size-sm);
   line-height: 20px;
@@ -82,4 +98,45 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* A group of fields (InputFieldGroup): one under another, 16px apart; in columns when asked and there's
+   room (440px or more), by the group's own width, not the screen's. With a legend, it's a fieldset: the
+   legend and its description over the fields, 16px above them. Sizes and colours come from the theme
+   through InputFieldGroup (antd's variables don't reach outside its components). */
+.input-field-group {
+  container-type: inline-size;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.input-field-group-legend {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+
+.input-field-group-description {
+  margin-bottom: 0;
+  text-wrap: pretty;
+}
+
+.input-field-group-legend ~ .input-field-group-fields,
+.input-field-group-description ~ .input-field-group-fields {
+  margin-top: var(--input-field-group-head-gap);
+}
+
+.input-field-group-fields {
+  display: grid;
+  grid-template-columns: repeat(var(--input-field-group-columns, 1), minmax(0, 1fr));
+  align-items: start;
+  gap: var(--input-field-group-row-gap) var(--input-field-group-column-gap);
+}
+
+@container (max-width: 439px) {
+  .input-field-group-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

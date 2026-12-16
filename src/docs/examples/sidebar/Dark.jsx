@@ -1,0 +1,60 @@
+"use client";
+
+import { useState } from "react";
+import {
+  CodeOutlined,
+  DatabaseOutlined,
+  FolderOutlined,
+  HomeOutlined,
+  PlaySquareOutlined,
+  TagOutlined,
+  TrophyOutlined,
+} from "@ant-design/icons";
+import { theme } from "antd";
+import { Sidebar } from "@/components/Sidebar";
+
+const navigation = [
+  { key: "home", icon: <HomeOutlined />, label: "Home" },
+  { key: "matches", icon: <TrophyOutlined />, label: "Matches" },
+  { key: "playlists", icon: <PlaySquareOutlined />, label: "Playlists" },
+  { key: "code-sets", icon: <CodeOutlined />, label: "Code Sets" },
+  { key: "tags", icon: <TagOutlined />, label: "Tags" },
+  { key: "datasets", icon: <DatabaseOutlined />, label: "Datasets" },
+  { key: "files", icon: <FolderOutlined />, label: "Files" },
+];
+
+// Who's signed in, and the dataset they're in: its initial, white on its colour.
+function Initial() {
+  const { token } = theme.useToken();
+  const style = {
+    color: "#fff",
+    fontSize: token.fontSizeLG,
+    fontWeight: token.fontWeightStrong,
+  };
+  return <span style={style}>D</span>;
+}
+const account = {
+  tenantName: "ATP",
+  datasetLabel: "Demo",
+  tenantColor: "#6d28d9",
+  tenantLogo: <Initial />,
+  userName: "John McGinn",
+};
+
+export default function Dark() {
+  const [collapsed, setCollapsed] = useState(false);
+
+  return (
+    <div style={{ display: "flex", height: "100%" }}>
+      <Sidebar
+        items={navigation}
+        // Dark whatever the page's mode.
+        theme="dark"
+        collapsed={collapsed}
+        onCollapsedChange={setCollapsed}
+        menuProps={{ selectedKeys: ["home"] }}
+        {...account}
+      />
+    </div>
+  );
+}

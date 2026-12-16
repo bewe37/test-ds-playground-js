@@ -70,15 +70,16 @@ export function useInfiniteRows(fetchPage, key) {
 
 /**
  * @param {import('antd').TableProps & {
- *   hasMore: boolean,
+ *   hasMore?: boolean,
  *   loading?: boolean,
- *   onLoadMore: () => void,
+ *   onLoadMore?: () => void,
  *   placeholderRows?: number,
  * }} props `loading` is a batch on its way. With no rows yet and more to come, the table shows antd's
  *   loading state, as tall as `placeholderRows` rows (a batch), rather than "No data": the rows arrive in
- *   the room kept for them. Pagination is always off.
+ *   the room kept for them. Pagination is always off. Without `hasMore` it's a plain table of the rows it's given,
+ *   all at once (an export's files).
  */
-export function DataTable({ hasMore, loading = false, onLoadMore, placeholderRows = 12, dataSource, locale, ...tableProps }) {
+export function DataTable({ hasMore = false, loading = false, onLoadMore, placeholderRows = 12, dataSource, locale, ...tableProps }) {
   const { token } = antdTheme.useToken();
   // Nothing yet, but more to come: the first batch, about to load or loading.
   const firstLoad = hasMore && !dataSource?.length;

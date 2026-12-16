@@ -1,4 +1,6 @@
-import RemoveClip from "../examples/antd-popconfirm/RemoveClip";
+import Default from "../examples/antd-popconfirm/Default";
+import WithDescription from "../examples/antd-popconfirm/WithDescription";
+import NamedButton from "../examples/antd-popconfirm/NamedButton";
 
 const entry = {
   slug: "antd-popconfirm",
@@ -14,11 +16,25 @@ const entry = {
 
   examples: [
     {
-      component: RemoveClip,
-      file: "antd-popconfirm/RemoveClip.jsx",
-      title: "Remove a clip",
+      component: Default,
+      file: "antd-popconfirm/Default.jsx",
+      title: "Default",
       caption:
-        "Click Remove from playlist. The arrow stays and is outlined with the body. With no `okText`, the button says Confirm, not OK.",
+        "Press Delete: the question opens above it. The arrow stays and is outlined with the body. With no `okText`, the button says Confirm, not OK.",
+    },
+    {
+      component: WithDescription,
+      file: "antd-popconfirm/WithDescription.jsx",
+      title: "With description",
+      caption: "`description`: a line under the question.",
+      shows: { axis: "description", value: "set" },
+    },
+    {
+      component: NamedButton,
+      file: "antd-popconfirm/NamedButton.jsx",
+      title: "Named button",
+      caption: "`okText` names the action: the button says Delete.",
+      shows: { axis: "okText", value: "the action’s name" },
     },
   ],
 
@@ -28,35 +44,55 @@ const entry = {
       change:
         "The arrow stays, and its two outer edges get a 1px border in the floating outline colour (12% black light, 10% white dark). ConfigProvider’s `popconfirm` adds the `floating-arrow` class and the `--floating-outline` variable; floating.css draws the border.",
       why: "Its arrow points at the action being confirmed. Outlined, the arrow and the body read as one shape.",
-      source: "theme.js:350–357, 373; floating.css:1–4, 13–18",
+      source: "theme.js:376–383, 399; floating.css:1–4, 13–18",
     },
     {
       what: "Outline and shadow",
       change:
         "No drop-shadow filter (`dropShadowPopover` is `none`). The body takes the floating surfaces’ box-shadow from ConfigProvider’s `popconfirm.styles.container`.",
       why: "antd’s drop-shadow only approximates a box-shadow. Every floating surface shares one outline and shadow.",
-      source: "theme.js:131–155, 355, 373",
+      source: "theme.js:155–179, 381, 399",
     },
     {
       what: "Button label",
       change:
         "With no `okText`, the button says “Confirm”, from Prism’s locale. antd’s says “OK”.",
       why: "No button is labelled in capitals: each says what it does, in sentence case.",
-      source: "theme.js:341–347",
+      source: "theme.js:367–373",
     },
     {
       what: "Padding and surface",
       change:
         "Popover draws it, so it takes Popover’s: `innerPadding` `12px 16px`, and `#ffffff` in light, not Figma’s `#fafafa`.",
       why: "Figma pads popovers 12px top and bottom, 16px at the sides; floating surfaces sit on white in light mode.",
-      source: "theme.js:100–103, 163–181",
+      source: "theme.js:116–119, 189–207",
     },
   ],
 
-  variants: {
-    notApplicable:
-      "The app uses no Popconfirm: it asks before a destructive action with [Confirm Dialog](/docs/confirm-dialog) (15 call sites). See antd’s docs (linked above) for `placement`, `icon` and the rest.",
-  },
+  variants: [
+    {
+      axis: "description",
+      values: [
+        {
+          value: "set",
+          job: "A line under the `title`, for what happens next. antd’s prop; no call site.",
+        },
+      ],
+    },
+    {
+      axis: "okText",
+      values: [
+        {
+          value: "Confirm (default)",
+          job: "From Prism’s locale; antd’s is OK.",
+        },
+        {
+          value: "the action’s name",
+          job: "The button says what it does: Delete, Remove. antd’s prop; no call site.",
+        },
+      ],
+    },
+  ],
   states: {
     notApplicable:
       "No call site in the app. antd’s Popconfirm is closed or open; see its docs.",
@@ -101,7 +137,7 @@ const entry = {
 
   accessibility: [
     'Drawn by Popover: the body is `role="tooltip"`, the trigger points at it with `aria-describedby`, and its title and description are read as the trigger’s description.',
-    "Measured: Enter on the trigger opens it and Escape closes it, but focus stays on the trigger and Tab goes on past Cancel and Confirm, which sit at the end of the page. [Confirm Dialog](/docs/confirm-dialog) moves focus into its dialog.",
+    "Measured: Enter on the trigger opens it and Escape closes it, but focus stays on the trigger and Tab goes on past Cancel and Confirm, which sit at the end of the page. [Dialog](/docs/dialog) moves focus into its dialog.",
     "Text passes AA in both modes: `#151515` on `#ffffff` (18.3:1), `#eeeeee` on `#151516` (15.7:1).",
     "axe, open, light and dark: no failures beyond the best-practice `region` rule (content at the end of the page, outside its landmarks).",
   ],
@@ -152,27 +188,24 @@ const entry = {
 
   related: [
     {
-      slug: "confirm-dialog",
+      slug: "dialog",
       when: "What the app uses to ask before something can’t be undone, like a delete: a centred dialog with the page blurred behind. Use it instead of Popconfirm for a destructive action.",
     },
     {
       slug: "antd-popover",
       when: "More than a question: details or controls. No arrow.",
     },
-    {
-      slug: "antd-modal",
-      when: "A question that needs a field or more words than fit by a button.",
-    },
   ],
 
   sources: [
     "src/theme.js (applyFixes, applyFloatingSurfaces, locale, floatingConfigs)",
     "src/floating.css",
-    "src/app/providers.jsx:143 (ConfigProvider gets locale and floatingConfigs)",
+    "src/components/PrismProvider/PrismProvider.jsx:110–114 (ConfigProvider gets locale and floatingConfigs)",
     "tokens/light.json, tokens/dark.json (Figma’s Popconfirm and Popover values)",
     "src/stories/Popconfirm.stories.jsx",
     "node_modules/antd/es/popconfirm/index.js (passes its own arrow to Popover)",
-    "Call sites counted across src/app, src/components and src/data",
+    "Call sites counted across src/app, src/components and src/data: 0",
+    "antd’s Popconfirm API (https://ant.design/components/popconfirm): `title`, `description`, `okText`",
   ],
   conflicts: [],
   guessed: [],

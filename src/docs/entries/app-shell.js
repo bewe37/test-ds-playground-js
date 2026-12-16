@@ -1,6 +1,10 @@
-import ListPage from "../examples/app-shell/ListPage";
-import SettingsPage from "../examples/app-shell/SettingsPage";
+import Bleed from "../examples/app-shell/Bleed";
+import Default from "../examples/app-shell/Default";
+import WithActions from "../examples/app-shell/WithActions";
 import WithAside from "../examples/app-shell/WithAside";
+import WithBack from "../examples/app-shell/WithBack";
+import WithDescription from "../examples/app-shell/WithDescription";
+import WithToolbar from "../examples/app-shell/WithToolbar";
 
 const entry = {
   slug: "app-shell",
@@ -25,36 +29,73 @@ const entry = {
 
   examples: [
     {
-      component: ListPage,
-      file: "app-shell/ListPage.jsx",
-      title: "A list page",
+      component: Default,
+      file: "app-shell/Default.jsx",
+      title: "Default",
       frame: { width: 960, height: 560 },
       caption:
-        "Title and description, then a Page Toolbar (search and the page’s one action) over the list. Search filters it; the sidebar’s collapse button narrows it to a rail.",
+        "The sidebar beside the page, and the page’s title on the sidebar’s logo line. The sidebar’s collapse button narrows it to a rail.",
     },
     {
-      component: SettingsPage,
-      file: "app-shell/SettingsPage.jsx",
-      title: "A settings page",
+      component: WithDescription,
+      file: "app-shell/WithDescription.jsx",
+      title: "With description",
       frame: { width: 960, height: 560 },
       caption:
-        "Back above the title, Delete at the end of the title’s line, the page held to a form’s width. The sidebar starts as a rail; its logo opens it.",
+        "`description`: one line under the title on what the page holds.",
+      shows: { axis: "header", value: "description" },
+    },
+    {
+      component: WithBack,
+      file: "app-shell/WithBack.jsx",
+      title: "With back",
+      frame: { width: 960, height: 560 },
+      caption: "`onBack`: a Back button above the title.",
+      shows: { axis: "header", value: "onBack" },
+    },
+    {
+      component: WithActions,
+      file: "app-shell/WithActions.jsx",
+      title: "With actions",
+      frame: { width: 960, height: 560 },
+      caption: "`actions`: the page’s own, at the end of the title’s line.",
+      shows: { axis: "header", value: "actions" },
+    },
+    {
+      component: WithToolbar,
+      file: "app-shell/WithToolbar.jsx",
+      title: "With toolbar",
+      frame: { width: 960, height: 560 },
+      caption:
+        "A `PageToolbar` first among the children: the search, then the page’s one action.",
+      shows: { axis: "PageToolbar", value: "first among the children" },
     },
     {
       component: WithAside,
       file: "app-shell/WithAside.jsx",
-      title: "A list beside the page",
+      title: "With aside",
       frame: { width: 960, height: 560 },
       caption:
-        "The page’s own 280px panel between the sidebar and the page, scrolling on its own: pick a code to show it. On a phone it shows one at a time (`narrowShows`).",
+        "`aside`: the page’s own 280px panel between the sidebar and the page. Pick a code to show it.",
+      shows: { axis: "aside", value: "set" },
     },
     {
-      component: ListPage,
-      file: "app-shell/ListPage.jsx",
+      component: Bleed,
+      file: "app-shell/Bleed.jsx",
+      title: "Bleed",
+      frame: { width: 960, height: 560 },
+      caption:
+        "`bleed`: a workspace. No header, padding or max width; the content fills the room and scrolls itself.",
+      shows: { axis: "bleed", value: "true" },
+    },
+    {
+      component: Default,
+      file: "app-shell/Default.jsx",
       title: "On a phone",
       frame: { width: 390, height: 640 },
       caption:
-        "The list page at 390px. Below 768px (`screenSMMax`) the sidebar leaves the page for a drawer, opened from the top bar’s button; the page takes the full width.",
+        "Default at 390px wide. Below 768px the sidebar leaves the page for a drawer, opened from the top bar’s button.",
+      shows: { axis: "screen width (not a prop)", value: "below 768px" },
     },
   ],
 
@@ -79,6 +120,37 @@ const entry = {
         {
           value: "set",
           job: "A 280px panel of the page’s own between the sidebar and the page, with a line after it; the page’s gutter widens to 24px. On a phone it sits above the page.",
+        },
+      ],
+    },
+    {
+      axis: "header",
+      values: [
+        {
+          value: "title",
+          job: "The page’s name, its `h1`, centred on the sidebar’s logo line. Every list and settings page.",
+        },
+        {
+          value: "description",
+          job: "One line under the title on what the page holds, shown only with a `title`. The list pages.",
+        },
+        {
+          value: "onBack",
+          job: "A Back button above the title; on a phone, its arrow at the start of the title’s line. A thing’s own settings page.",
+        },
+        {
+          value: "actions",
+          job: "The page’s own actions at the end of the title’s line, shown only with a `title`; on a phone, a button with an icon shows just its icon. Delete on a settings page.",
+        },
+      ],
+    },
+    {
+      axis: "PageToolbar",
+      values: [
+        { value: "not set", job: "The content starts under the header." },
+        {
+          value: "first among the children",
+          job: "A list page’s search and its action on one line above the list; on a phone, the action shows just its icon.",
         },
       ],
     },
@@ -149,7 +221,8 @@ const entry = {
       name: "description",
       type: "ReactNode",
       default: "—",
-      description: "One line under the title on what the page holds.",
+      description:
+        "One line under the title on what the page holds. Shown only with a `title`.",
     },
     {
       name: "onBack",
@@ -211,7 +284,7 @@ const entry = {
       { text: "A panel of settings inside a page.", instead: "section-card" },
       {
         text: "A task that should keep the page under it, like creating a tag type.",
-        instead: "antd-modal",
+        instead: "dialog",
       },
       {
         text: "Only the navigation, without a page beside it.",
@@ -223,7 +296,7 @@ const entry = {
         id: "rule/app-shell-through-app-frame",
         rule: "When a page in the app needs the shell, use `AppFrame` with the page’s props instead of building an `AppShell` and `Sidebar` yourself, because it brings the shared navigation, the current page selected, the collapsed state, the dataset and notifications kept between pages.",
         evidence:
-          "Every document page: MatchesPage.jsx:10, DatasetsPage.jsx:9, MatchSettings.jsx:118, TagPage.jsx:68, CodingPage.jsx:773. PlaylistWorkspace.jsx:321 is the exception: its own theme state.",
+          "Every document page: MatchesPage.jsx:10, DatasetsPage.jsx:9, MatchSettings.jsx:118, TagPage.jsx:68, CodingPage.jsx:816. PlaylistWorkspace.jsx:321 is the exception: its own theme state.",
         dont: '<AppShell title="Matches" sidebar={<Sidebar items={navigation} … />}>',
         do: '<AppFrame title="Matches" description="Every match you’ve recorded, with its teams and round.">',
       },
@@ -231,7 +304,7 @@ const entry = {
         id: "rule/app-shell-title-prop",
         rule: "When the page has a name, pass it as `title` instead of putting a heading in the content, because the shell makes it the page’s one `h1` and centres it on the sidebar’s logo line.",
         evidence:
-          "Every list and settings page passes `title`: MatchesPage.jsx:10, PlaylistsPage.jsx:11, DatasetSettings.jsx:190, TagTypePage.jsx:95. AppShell.jsx:205–206.",
+          "Every list and settings page passes `title`: MatchesPage.jsx:10, PlaylistsPage.jsx:11, DatasetSettings.jsx:190, TagTypePage.jsx:95. AppShell.jsx:208–218 (the h1) and :67 (centred on the logo line).",
         dont: "<AppShell sidebar={sidebar}><h1>Matches</h1>…</AppShell>",
         do: '<AppShell sidebar={sidebar} title="Matches">…</AppShell>',
       },
@@ -254,7 +327,7 @@ const entry = {
       {
         id: "rule/app-shell-bleed-workspace",
         rule: "When the page is a workspace (a player, a board), pass `bleed` and leave out `title` instead of a document page with a header, because the shell then gives it the whole height and lets it scroll its own parts.",
-        evidence: "CodingPage.jsx:773 and PlaylistWorkspace.jsx:321.",
+        evidence: "CodingPage.jsx:816 and PlaylistWorkspace.jsx:321.",
         dont: '<AppShell title="Coding" sidebar={sidebar}><Player /></AppShell>',
         do: "<AppShell bleed sidebar={sidebar}><Player /></AppShell>",
       },
@@ -477,8 +550,10 @@ const entry = {
   conflicts: [],
   guessed: [
     "Screen width as a variant axis: it changes the layout, though it isn’t a prop.",
-    "The examples follow the page’s colour mode through `useMode`, as AppFrame does, so the footer menu’s Theme row changes the docs page’s mode too.",
-    "“When not to use” for Section Card and antd Modal: judgement, not a written rule.",
+    "`header` and `PageToolbar` as variant axes: `title`, `description`, `onBack` and `actions` are separate props that each add to the header (AppShell.jsx JSDoc, PageHeader), and PageToolbar is a part put first among the children (PageToolbar.jsx), not a prop.",
+    "`narrowShows` has no example: it shows only at a phone’s width, and only makes sense as the page switching between the list and the item picked from it.",
+    "The examples follow the docs page’s colour mode through `useMode`, as AppFrame does.",
+    "“When not to use” for Section Card and Dialog: judgement, not a written rule.",
   ],
   defects: [
     "Narrow: Open sidebar’s `aria-controls` points at the drawer’s id, but antd doesn’t render the drawer until it first opens, so it points at nothing until then. Smallest fix: `forceRender` on the Drawer, or set `aria-controls` only while it’s open.",

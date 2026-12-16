@@ -1,4 +1,8 @@
-import ExportDone from "../examples/antd-notification/ExportDone";
+import Default from "../examples/antd-notification/Default";
+import Success from "../examples/antd-notification/Success";
+import Info from "../examples/antd-notification/Info";
+import Warning from "../examples/antd-notification/Warning";
+import ErrorNotification from "../examples/antd-notification/Error";
 
 const entry = {
   slug: "antd-notification",
@@ -14,11 +18,40 @@ const entry = {
 
   examples: [
     {
-      component: ExportDone,
-      file: "antd-notification/ExportDone.jsx",
-      title: "Export finished",
+      component: Default,
+      file: "antd-notification/Default.jsx",
+      title: "Default",
       caption:
-        "Press a button; the card shows top right. Called through `notification.useNotification()`, with its holder rendered once, so it takes Prism’s theme.",
+        "Press Open: `api.open()` shows a card top right, with a title and description, and no icon. Called through `notification.useNotification()`, with its holder rendered once, so it takes Prism’s theme.",
+    },
+    {
+      component: Success,
+      file: "antd-notification/Success.jsx",
+      title: "Success",
+      caption: "`api.success()`: Something finished.",
+      shows: { axis: "type", value: "success" },
+    },
+    {
+      component: Info,
+      file: "antd-notification/Info.jsx",
+      title: "Info",
+      caption: "`api.info()`: Something is under way.",
+      shows: { axis: "type", value: "info" },
+    },
+    {
+      component: Warning,
+      file: "antd-notification/Warning.jsx",
+      title: "Warning",
+      caption:
+        "`api.warning()`: Something may go wrong unless the person acts.",
+      shows: { axis: "type", value: "warning" },
+    },
+    {
+      component: ErrorNotification,
+      file: "antd-notification/Error.jsx",
+      title: "Error",
+      caption: "`api.error()`: Something failed.",
+      shows: { axis: "type", value: "error" },
     },
   ],
 
@@ -28,21 +61,38 @@ const entry = {
       change:
         "`boxShadow` is a 1px outline (12% black light, 10% white dark), a tight contact shadow and a soft 12px one.",
       why: "Every floating surface shares one outline and shadow, lighter than antd’s three layers. Notification reads a shadow token that non-floating components share, so it’s set on Notification itself.",
-      source: "theme.js:131–147, 159–160",
+      source: "theme.js:155–171, 183–184",
     },
     {
       what: "Surface (light)",
       change:
         "`colorBgElevated` is `#ffffff`, not Figma’s `#fafafa`. Dark keeps `#151516`.",
       why: "In light mode floating surfaces sit on white, outlined, rather than on Figma’s grey.",
-      source: "theme.js:163–181",
+      source: "theme.js:189–207",
     },
   ],
 
-  variants: {
-    notApplicable:
-      "The app shows no antd notification: 0 call sites. The sidebar’s notifications are a list in a popover from its bell ([Sidebar](/docs/sidebar)), not this. See antd’s docs (linked above) for `type`, `placement` and the rest.",
-  },
+  variants: [
+    {
+      axis: "type",
+      values: [
+        {
+          value: "open",
+          job: "Title and description, no icon. antd’s plain call.",
+        },
+        {
+          value: "success",
+          job: "A green tick: something finished.",
+        },
+        { value: "info", job: "A blue i: something is under way." },
+        {
+          value: "warning",
+          job: "An amber !: something may go wrong unless the person acts.",
+        },
+        { value: "error", job: "A red ×: something failed." },
+      ],
+    },
+  ],
   states: {
     notApplicable:
       "No call site in the app. antd’s notification shows, then closes after 4.5 seconds or on its close button; see its docs.",
@@ -97,8 +147,9 @@ const entry = {
     "src/theme.js (applyFloatingSurfaces)",
     "tokens/light.json, tokens/dark.json (Figma’s Notification values)",
     "src/stories/Notification.stories.jsx, src/stories/App.stories.jsx",
-    "src/components/Sidebar/Sidebar.jsx:383–425 (the bell’s popover)",
-    "Call sites counted across src/app, src/components and src/data",
+    "src/components/Sidebar/Sidebar.jsx:506–526 (the bell’s popover)",
+    "Call sites counted across src/app, src/components and src/data: 0 (the Sidebar’s bell list is its own, not this)",
+    "antd’s Notification API (https://ant.design/components/notification): `open`, `success`, `info`, `warning`, `error`",
   ],
   conflicts: [],
   guessed: [

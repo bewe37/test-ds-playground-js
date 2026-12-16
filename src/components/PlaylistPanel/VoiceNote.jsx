@@ -1,8 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { CaretRightFilled, PauseOutlined } from '@ant-design/icons';
+import { CaretRightFilled } from '@ant-design/icons';
 import { Button, theme as antdTheme } from 'antd';
+import { PauseIcon } from '../icons/MediaIcons';
 import { Tooltip } from '../Tooltip';
 import { formatTime } from './labels';
 import './VoiceNote.css';
@@ -218,7 +219,7 @@ export function VoicePlayer({ voice, size = 'small' }) {
         <Button
           type="text"
           size={size}
-          icon={playing ? <PauseOutlined /> : <CaretRightFilled />}
+          icon={playing ? <PauseIcon /> : <CaretRightFilled />}
           aria-label={playing ? 'Pause voice note' : `Play voice note, ${formatTime(voice.duration)}`}
           onClick={toggle}
         />

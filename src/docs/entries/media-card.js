@@ -1,13 +1,12 @@
-import PlaylistClips from "../examples/media-card/PlaylistClips";
-import Reordering from "../examples/media-card/Reordering";
-import Stacked from "../examples/media-card/Stacked";
-import States from "../examples/media-card/States";
+import Default from "../examples/media-card/Default";
+import Draggable from "../examples/media-card/Draggable";
+import Playing from "../examples/media-card/Playing";
 
 const entry = {
   slug: "media-card",
   name: "Media Card",
   description:
-    "Media Card stands for one media item (a video, a clip, a recording) in a list or grid of them, so people can tell it by its picture and title, play or open it with one press, and select, move or act on it.",
+    "Media Card stands for one media item (a video, a clip, a recording) in a list of them, so people can tell it by its picture and title, play or open it with one press, and select, move or act on it.",
   import: "import { MediaCard } from '@/components/MediaCard';",
   source: "src/components/MediaCard/MediaCard.jsx",
   runtime: "client",
@@ -15,49 +14,38 @@ const entry = {
 
   examples: [
     {
-      component: PlaylistClips,
-      file: "media-card/PlaylistClips.jsx",
-      title: "A list",
+      component: Default,
+      file: "media-card/Default.jsx",
+      title: "Default",
       caption:
-        "Rows, here a playlist’s clips: press a card to play it (it takes the playing mark), tick it to select it, and delete it from More. The avatars are who’s commented.",
+        "A clip in a playlist: its checkbox (`onSelectedChange`), its number in the list (`index`), its picture with the duration over the corner, its title, where and when it’s from, and More at the end (`menu`). Pressing anywhere else on it runs `onClick` (in the app, it plays the clip).",
     },
     {
-      component: Reordering,
-      file: "media-card/Reordering.jsx",
-      title: "Reordering",
+      component: Draggable,
+      file: "media-card/Draggable.jsx",
+      title: "Draggable",
       caption:
-        "`draggable` shows a handle in the number’s place on hover. The drag is the app’s to wire, and the same moves sit in More and on Alt+↑/↓ for the keyboard.",
+        "`draggable` shows a handle in the number’s place on hover. Drag a row: it fades (`dragging`) and a line shows where it would land (`dropSide`). The drag is the app’s to wire; the same moves sit in More for the keyboard and touch.",
+      shows: { axis: "draggable", value: "true" },
     },
     {
-      component: Stacked,
-      file: "media-card/Stacked.jsx",
-      title: "Stacked, in a grid",
+      component: Playing,
+      file: "media-card/Playing.jsx",
+      title: "Playing",
       caption:
-        "The picture above the text. The checkbox shows over the picture on hover and stays once ticked; there’s no number or avatars.",
+        "`playing`: the active fill and the playing mark in the number’s place, `aria-current` on the card, and “Now playing” said with the title.",
+      shows: { state: "Playing" },
     },
+  ],
+
+  parts: [
     {
-      component: States,
-      file: "media-card/States.jsx",
-      title: "States",
-      caption:
-        "Default, hovered (forced with `hovered`), playing, selected, and an item with no thumbnail yet.",
+      name: "Thumbnail",
+      job: "The 16:9 picture with its label over the corner, and the dashed empty box: the same piece in [Collection Card](/docs/collection-card) and [Media Card](/docs/media-card) (src/components/Thumbnail). Each card sizes it and says its label with the name; it isn’t used on its own.",
     },
   ],
 
   variants: [
-    {
-      axis: "layout",
-      values: [
-        {
-          value: "'row' (default)",
-          job: "The picture beside the text, after a 34px lead for the checkbox and number: a list. Both call sites use it: the app’s playlist panel (ClipRow.jsx:100) and Home’s split layout (HomePage.jsx:343).",
-        },
-        {
-          value: "'stacked'",
-          job: "The picture above the text, the checkbox and handle over its top corners: a grid. No number and no avatars. Only in the story so far; no page in the app uses it.",
-        },
-      ],
-    },
     {
       axis: "onClick",
       values: [
@@ -69,6 +57,16 @@ const entry = {
           value: "not set",
           job: "The title is plain text and nothing happens on press or hover.",
         },
+      ],
+    },
+    {
+      axis: "index",
+      values: [
+        {
+          value: "set",
+          job: "Its number in the lead, in `itemIndexColor`: its place in the list. Hidden from screen readers; the list says it. The playlist panel sets it (ClipRow.jsx:107).",
+        },
+        { value: "not set", job: "No number." },
       ],
     },
     {
@@ -96,11 +94,11 @@ const entry = {
       values: [
         {
           value: "set",
-          job: "A More button at the end opens the card’s actions (antd menu items) through [Overflow Menu](/docs/overflow-menu).",
+          job: "A More button at the end opens the card’s actions (antd menu items) through [Dropdown](/docs/dropdown).",
         },
         {
           value: "not set",
-          job: "No More button, and a narrower end padding.",
+          job: "No More button, and a wider end padding (`paddingSM`, 12px, rather than 6px).",
         },
       ],
     },
@@ -109,7 +107,7 @@ const entry = {
       values: [
         {
           value: "set",
-          job: "Up to three overlapping avatars and a “+N”, after the text: the people tied to the item (in the app, who’s commented). Row only.",
+          job: "Up to three overlapping avatars and a “+N”, after the text: the people tied to the item (in the app, who’s commented).",
         },
         { value: "[] (default)", job: "No avatars." },
       ],
@@ -123,7 +121,7 @@ const entry = {
     },
     {
       name: "Hovered",
-      does: "With a pointer only: the card takes `itemHoverBg`, at once (no fade). Draggable, the handle takes the number’s place; stacked, the checkbox and handle show over the picture. `hovered` forces this look.",
+      does: "With a pointer only, and only with `onClick`: the card takes `itemHoverBg`, at once (no fade), even when it’s the playing card. Draggable, the handle takes the number’s place. `hovered` forces this look. Unlike [Collection Card](/docs/collection-card)’s surface, which fades in around the card over 150ms, this fill is the row’s own and instant: a pointer runs down a list row after row, and a fade would trail behind it.",
     },
     {
       name: "Focus",
@@ -131,11 +129,15 @@ const entry = {
     },
     {
       name: "Playing",
-      does: "`aria-current` on the card, the `itemActiveBg` fill, and the playing mark in the number’s place (row) or before the title (stacked, with `onClick`). “Now playing” is said with the title.",
+      does: "`aria-current` on the card, the `itemActiveBg` fill, and the playing mark in the number’s place. “Now playing” is said with the title.",
     },
     {
       name: "Selected",
-      does: "The checkbox is ticked. Stacked, it stays over the picture without hover. The card’s fill doesn’t change.",
+      does: "The checkbox is ticked. The card’s fill doesn’t change.",
+    },
+    {
+      name: "Dragging",
+      does: "The card being dragged (`dragging`) fades to half, in place. The card under the pointer shows a 2px `colorPrimary` line on the side it would land (`dropSide`): above or below the row. None where a drop would leave it where it is.",
     },
     {
       name: "No thumbnail",
@@ -186,16 +188,10 @@ const entry = {
         "The card’s action (play or open it). Without it, the title is plain text and there’s no hover.",
     },
     {
-      name: "layout",
-      type: "'row' | 'stacked'",
-      default: "'row'",
-      description: "Picture beside the text, or above it.",
-    },
-    {
       name: "index",
       type: "number",
       default: "—",
-      description: "Its number in the lead (row): its place in the list.",
+      description: "Its number in the lead: its place in the list.",
     },
     {
       name: "playing",
@@ -224,10 +220,25 @@ const entry = {
         "It can be dragged (the app wires the drag events): a handle shows on hover, in place of the number.",
     },
     {
+      name: "dragging",
+      type: "boolean",
+      default: "false",
+      description:
+        "It’s the one being dragged: faded, in place, until it lands.",
+    },
+    {
+      name: "dropSide",
+      type: "'before' | 'after'",
+      default: "—",
+      description:
+        "Where a dragged card would land if dropped here: a line on that side. Leave it unset where a drop wouldn’t move anything.",
+    },
+    {
       name: "people",
       type: "{ name: string, avatar?: string }[]",
       default: "[]",
-      description: "Shown as overlapping avatars, three and a “+N” (row only).",
+      description:
+        "Shown as overlapping avatars, three and a “+N”; hidden on a card under 340px wide inside its padding.",
     },
     {
       name: "peopleLabel",
@@ -279,7 +290,6 @@ const entry = {
     whenToUse: [
       "You’re listing media items that people play in turn, pick several of for a bulk action, or put in order: the app’s playlist panel (src/components/PlaylistPanel) renders each clip as one (ClipRow.jsx:100).",
       "A short list of things with a picture and a line or two, in a narrow column, each opened with one press: Home’s recent playlists in the split layout (HomePage.jsx:343).",
-      "A grid of media items, stacked. Planned: only the story shows it so far.",
     ],
     whenNotToUse: [
       {
@@ -304,7 +314,7 @@ const entry = {
         id: "rule/media-card-duration-is-time",
         rule: "When the badge on the picture isn’t a length of time, leave `duration` out instead of putting other words in it, because the card says it to screen readers as “Duration …”.",
         evidence:
-          "MediaCard.jsx:83 builds “Duration {duration}”. ClipRow.jsx:105 passes the clip’s length. HomePage.jsx:348 passes a clip count, heard as “Duration 12 clips”: the exception, listed under Defects.",
+          "MediaCard.jsx:87 builds “Duration {duration}”. ClipRow.jsx:105 passes the clip’s length. HomePage.jsx:348 passes a clip count, heard as “Duration 12 clips”: the exception, listed under Defects.",
         dont: "duration={`${playlist.clips} clips`}",
         do: 'duration="0:22"',
       },
@@ -320,7 +330,7 @@ const entry = {
         id: "rule/media-card-drag-has-menu",
         rule: "When a card is `draggable`, put the same moves in its `menu` (and on Alt+↑/↓) instead of offering the drag alone, because the handle only works with a pointer; keyboard and touch move items from the More menu.",
         evidence:
-          "MediaCard.jsx:94 (“Only for the pointer: keyboard and touch move clips from the More menu”). ClipRow.jsx:23–25 (Move to top, up, down) and ClipRow.jsx:90–96 (Alt+↑/↓).",
+          "MediaCard.jsx:98 (“Only for the pointer: keyboard and touch move clips from the More menu”). ClipRow.jsx:23–25 (Move to top, up, down) and ClipRow.jsx:90–96 (Alt+↑/↓).",
         dont: "<MediaCard title={item.title} draggable onDragStart={start} onDrop={drop} />",
         do: "<MediaCard title={item.title} draggable onDragStart={start} onDrop={drop} menu={{ items: moveItems, onClick: move }} />",
       },
@@ -328,7 +338,7 @@ const entry = {
         id: "rule/media-card-people-label",
         rule: "When you show `people`, set `peopleLabel` to say what they did instead of leaving the default, because the default only says “With Amy Clarke, John McGinn”, not why they’re there.",
         evidence:
-          "ClipRow.jsx:113 (“Comments from …”) and the story’s args (MediaCard.stories.jsx:50).",
+          "ClipRow.jsx:113 (“Comments from …”) and the story’s args (MediaCard.stories.jsx:49).",
         dont: "<MediaCard title={item.title} people={item.commenters} />",
         do: "<MediaCard title={item.title} people={item.commenters} peopleLabel={`Comments from ${names}`} />",
       },
@@ -343,15 +353,15 @@ const entry = {
     ],
     content: [
       "Title: the item’s name as it was given, sentence case, saying what’s in it: “Kick-off receipt”, “Kolisi carry, short-side press”. One with no name yet is “Untitled {kind}” (the story’s “Untitled clip”). One line, cut with an ellipsis.",
-      "Details, row: up to two lines, where it’s from and then when. In the app: the match, “{Home} vs {Away}”, then the match time and half, “39:47 · 1st half” (ClipRow.jsx:106). Stacked: the time line alone (story). Each one line.",
+      "Details: up to two lines, where it’s from and then when. In the app: the match, “{Home} vs {Away}”, then the match time and half, “39:47 · 1st half” (ClipRow.jsx:106). Each one line.",
       "Duration: minutes and seconds, “0:22”, as `formatTime` (src/components/time.js:9) writes it.",
       "peopleLabel: what the avatars stand for, then the names: “Comments from Amy Clarke, John McGinn”.",
       "`description`: only what’s not already said. The card says “Duration 0:22” and “Now playing” itself.",
     ],
     limits: [
-      "Row: the picture is 112px wide (MediaCard.css:107). The app’s playlist panel narrows it to 80px under 420px and 64px under 320px (PlaylistPanel.css:191–205); the card itself doesn’t. The lead is a fixed 34px; a two-digit number fits in it (15px). Measured (Playwright, 1440×900, dark, the Playlist clips example): a three-digit number is 23px and runs 5px past the lead into the 12px gap before the picture, still clear of it; four digits (“1,024”, 34px) run 16px past and overlap the picture.",
-      "Avatars: three, then “+N” (`Avatar.Group` max 3, MediaCard.jsx:211). The playlist panel hides them under 420px (PlaylistPanel.css:196).",
-      "Measured (Playwright, 1440×900, dark, the Playlist clips example’s row with three avatars and “+1”): the title gets the row’s width less 308px. It keeps 12 characters of average English words down to a 410px row (102px of title), and 17 at 440px. At 320px the title is gone, and by 300px the row runs past its box. Criterion: at least 12 characters before the “…”.",
+      "The picture is 112px wide (MediaCard.css:130); on a card under 380px wide inside its padding (about 398px with More) it’s 80px, and under 340px (about 358px) the avatars go, so the title keeps its room (MediaCard.css:136–146). The app’s playlist panel narrows it further by the panel’s width: 80px under 420px and 64px under 320px (PlaylistPanel.css:168–182). The lead is a fixed 34px; a two-digit number fits in it (15px). Measured (Playwright, 1440×900, dark, a 440px list of clip cards, as the playlist panel’s): a three-digit number is 23px and runs 5px past the lead into the 12px gap before the picture, still clear of it; four digits (“1,024”, 34px) run 16px past and overlap the picture.",
+      "Avatars: three, then “+N” (`Avatar.Group` max 3, MediaCard.jsx:194). Hidden on a card under 340px wide inside its padding; the playlist panel hides them under 420px (PlaylistPanel.css:173).",
+      "Measured (Playwright, 1440×900, dark, a clip card with three avatars and “+1”): the title gets 164px at 440px, 124px at 400px and, with the picture 80px from about 398px, 116px at 360px; with the avatars gone from about 358px, 148px at 340px, 108px at 300px and 68px at 260px. So it keeps 12 characters of average English words (about 100px) down to a 300px card. Nothing runs past the card down to 260px. Criterion: at least 12 characters before the “…”.",
     ],
   },
 
@@ -360,7 +370,7 @@ const entry = {
     "With `onClick`, the title is a native `button` named by the title. Its description (`aria-describedby`) is the details lines plus hidden ones: “Duration 0:22”, “Now playing”, and any `description`. Enter and Space press it. Without `onClick`, the title is text.",
     'Playing sets `aria-current="true"` on the card.',
     "The checkbox is antd’s `Checkbox`, named “Select {title}”; Space ticks it. Its hit area reaches out to the card’s start edge, 12px above and below. Shift+click is passed to the app as `shiftKey`.",
-    "More is an antd `Button` named “More actions for {title}”, with a “More actions” tip. It opens [Overflow Menu](/docs/overflow-menu): a dropdown, or a bottom sheet on a phone, named by the title.",
+    "More is an antd `Button` named “More actions for {title}”, with a “More actions” tip. It opens [Dropdown](/docs/dropdown): a dropdown, or a bottom sheet on a phone, named by the title.",
     'The avatars are one `role="img"` named by `peopleLabel` (or “With {names}”).',
     'The picture has `alt=""` (the title names it); the number, duration badge and drag handle are hidden from screen readers. The drag is pointer only: see the rule above.',
     "Tab order: checkbox, title, More.",
@@ -424,8 +434,7 @@ const entry = {
           name: "thumbnailBadgeBg",
           kind: "component",
           component: "Playlist",
-          controls:
-            "The duration’s plate, and the plate under a stacked card’s handle.",
+          controls: "The duration’s plate.",
           from: "raw `rgba(0, 0, 0, 0.72)`",
         },
         {
@@ -435,7 +444,11 @@ const entry = {
           controls: "The duration’s text.",
           from: "`colorWhite`",
         },
-        { name: "colorPrimary", kind: "global", controls: "The focus ring." },
+        {
+          name: "colorPrimary",
+          kind: "global",
+          controls: "The focus ring and the drop line.",
+        },
         {
           name: "colorBorder",
           kind: "global",
@@ -522,18 +535,18 @@ const entry = {
         {
           name: "paddingXS",
           kind: "global",
-          controls: "The card’s top and bottom padding (all round, stacked).",
+          controls: "The card’s top and bottom padding.",
         },
         {
           name: "marginSM",
           kind: "global",
-          controls:
-            "The gap between its parts in a row, and its start padding.",
+          controls: "The gap between its parts.",
         },
         {
-          name: "marginXS",
+          name: "paddingSM",
           kind: "global",
-          controls: "The gap between picture and text, stacked.",
+          controls:
+            "Its start padding, and its end padding when there’s no More.",
         },
         {
           name: "paddingXXS",
@@ -545,7 +558,7 @@ const entry = {
           name: "controlPaddingHorizontal",
           kind: "global",
           controls:
-            "With `fontSizeIcon` and `controlHeightSM`: the end padding with More, which puts it under a Select’s arrow above (the playlist panel’s Sort, MediaCard.jsx:132–137).",
+            "With `fontSizeIcon` and `controlHeightSM`: the end padding with More, which puts it under a Select’s arrow above (the playlist panel’s Sort, MediaCard.jsx:129–132).",
         },
         {
           name: "fontSizeIcon",
@@ -569,7 +582,7 @@ const entry = {
       when: "A collection (a playlist, a folder) in a grid: a link, with how many things it holds and who owns it.",
     },
     {
-      slug: "overflow-menu",
+      slug: "dropdown",
       when: "What More opens: the card’s actions, as a dropdown or a bottom sheet.",
     },
     {
@@ -586,14 +599,15 @@ const entry = {
   sources: [
     "src/components/MediaCard/MediaCard.jsx (props JSDoc, behaviour)",
     "src/components/MediaCard/MediaCard.css (states, layout, focus)",
-    "src/components/playlistTokens.js and src/theme.js:270 applyCustomComponents (Playlist tokens)",
-    "src/stories/MediaCard.stories.jsx (Playground, States, In a list and grid)",
-    "src/components/PlaylistPanel/PlaylistPanel.css:191–205 (thumbnail and avatars in a narrow panel); PlaylistPanel.jsx:754 (the list), :797 (its empty state)",
+    "src/components/Thumbnail (the picture and its duration, shared with Collection Card)",
+    "src/components/playlistTokens.js and src/theme.js:296 applyCustomComponents (Playlist tokens)",
+    "src/stories/MediaCard.stories.jsx (Playground, States, In a list)",
+    "src/components/PlaylistPanel/PlaylistPanel.css:168–182 (thumbnail and avatars in a narrow panel); PlaylistPanel.jsx:754 (the list), :797 (its empty state)",
     "Call sites: src/components/PlaylistPanel/ClipRow.jsx:100, src/app/(code)/HomePage.jsx:343",
   ],
   conflicts: [
     "Home’s split layout (HomePage.jsx:343) uses it for playlists, which are collections, with a clip count in `duration`, where [Collection Card](/docs/collection-card) is the collection’s card. No rule settles which a narrow column of collections should use; not chosen. The use is documented, and its spoken text is a defect.",
-    "Its tokens live under the `Playlist` component group (playlistTokens.js, theme.js:271), not under the card’s own name.",
+    "Its tokens live under the `Playlist` component group (playlistTokens.js, theme.js:297), not under the card’s own name.",
   ],
   guessed: [
     "Treating `onClick`, `onSelectedChange`, `draggable`, `menu` and `people` as variant axes: each changes what the card shows and does; the code has no `variant` prop.",

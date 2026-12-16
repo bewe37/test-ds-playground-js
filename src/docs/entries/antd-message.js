@@ -1,5 +1,7 @@
-import Saved from "../examples/antd-message/Saved";
-import Undo from "../examples/antd-message/Undo";
+import Default from "../examples/antd-message/Default";
+import ErrorMessage from "../examples/antd-message/Error";
+import Info from "../examples/antd-message/Info";
+import WithUndo from "../examples/antd-message/WithUndo";
 
 const entry = {
   slug: "antd-message",
@@ -15,18 +17,33 @@ const entry = {
 
   examples: [
     {
-      component: Saved,
-      file: "antd-message/Saved.jsx",
-      title: "Success, error and info",
+      component: Default,
+      file: "antd-message/Default.jsx",
+      title: "Default",
       caption:
-        "Press a button; the message shows at the top of the screen. As the app: `message.useMessage()`, with its holder rendered once.",
+        "Press Save: `toast.success()` shows at the top of the screen and goes after 3 seconds. As the app: `message.useMessage()`, with its holder rendered once.",
     },
     {
-      component: Undo,
-      file: "antd-message/Undo.jsx",
+      component: ErrorMessage,
+      file: "antd-message/Error.jsx",
+      title: "Error",
+      caption: "`error`: something didn’t happen.",
+      shows: { axis: "type", value: "error" },
+    },
+    {
+      component: Info,
+      file: "antd-message/Info.jsx",
+      title: "Info",
+      caption: "`info`: what isn’t there, or is under way.",
+      shows: { axis: "type", value: "info" },
+    },
+    {
+      component: WithUndo,
+      file: "antd-message/WithUndo.jsx",
       title: "With Undo",
       caption:
-        "As the coding page deletes an event: `toast.open` with Undo for five seconds, keyed so Undo can put it away.",
+        "`open` with content of its own: Undo for five seconds, keyed so Undo can put the message away, as the coding page deletes an event.",
+      shows: { axis: "type", value: "open" },
     },
   ],
 
@@ -36,14 +53,14 @@ const entry = {
       change:
         "`boxShadow` is a 1px outline (12% black light, 10% white dark), a tight contact shadow and a soft 12px one.",
       why: "Every floating surface shares one outline and shadow, lighter than antd’s three layers. Message reads a shadow token that non-floating components share, so it’s set on Message itself.",
-      source: "theme.js:131–147, 159–160",
+      source: "theme.js:155–171, 183–184",
     },
     {
       what: "Surface (light)",
       change:
         "`contentBg` is `#ffffff`, not Figma’s `#fafafa`. Dark keeps `#151516`.",
       why: "In light mode floating surfaces sit on white, outlined, rather than on Figma’s grey.",
-      source: "theme.js:163–165, 183",
+      source: "theme.js:189–191, 209",
     },
   ],
 
@@ -53,7 +70,7 @@ const entry = {
       values: [
         {
           value: "success",
-          job: "Something was saved, created, deleted or copied: “Lions vs Sharks saved”. 22 calls.",
+          job: "Something was saved, created, deleted or copied: “Lions vs Sharks saved”. 22 calls, the most used: the Default example.",
         },
         {
           value: "error",
@@ -128,7 +145,7 @@ const entry = {
 
   related: [
     {
-      slug: "confirm-dialog",
+      slug: "dialog",
       when: "Asking before a delete. The app says it’s done with a Message once it is.",
     },
     {
@@ -147,6 +164,7 @@ const entry = {
   conflicts: [],
   guessed: [
     "That the static `message.success()` misses Prism’s theme follows antd’s docs (static methods can’t read React context) and the app never calling `ConfigProvider.config()`; it wasn’t measured here.",
+    "The Default example fires `success`: Message has no default type, and `success` is the app’s most-used (22 of 29 calls).",
   ],
   defects: [],
 };

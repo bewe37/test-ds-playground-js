@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "build:package": "node scripts/build-package.mjs"
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
@@ -32,6 +33,8 @@
     "vitest": "latest",
     "@vitest/browser-playwright": "latest",
     "@vitest/coverage-v8": "latest",
-    "playwright": "latest"
+    "playwright": "latest",
+    "@babel/core": "^7.29.20",
+    "@babel/plugin-transform-react-jsx": "^7.29.17"
   }
 }

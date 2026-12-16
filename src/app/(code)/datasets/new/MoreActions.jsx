@@ -2,7 +2,7 @@
 
 import { DeleteOutlined, MoreOutlined } from '@ant-design/icons';
 import { Button } from 'antd';
-import { OverflowMenu } from '../../../../components/OverflowMenu';
+import { Dropdown } from '../../../../components/Dropdown';
 import { Tooltip } from '../../../../components/Tooltip';
 
 // A row's actions, as everywhere else in the app (the tables, the playlist, the dataset's tag types):
@@ -17,10 +17,10 @@ export const deleteItem = { key: 'delete', icon: <DeleteOutlined />, label: 'Del
  */
 export function MoreActions({ name, items = [deleteItem], onAction, className }) {
   return (
-    <OverflowMenu title={name} placement="bottomRight" menu={{ items, onClick: ({ key }) => onAction(key) }}>
+    <Dropdown title={name} placement="bottomRight" menu={{ items, onClick: ({ key }) => onAction(key) }}>
       <Tooltip title="More actions">
         <Button className={className} type="text" size="small" icon={<MoreOutlined />} aria-label={`More actions for ${name}`} />
       </Tooltip>
-    </OverflowMenu>
+    </Dropdown>
   );
 }

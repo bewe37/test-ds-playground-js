@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Button, Dropdown } from 'antd';
+import { Button } from 'antd';
+import { Dropdown } from '../Dropdown';
 import { Chevron } from '../icons/Chevron';
 import { Tooltip } from '../Tooltip';
 
@@ -33,7 +34,7 @@ export function HoldControl({ hold, onChange, fitted, voice, recording }) {
 
   return (
     <Dropdown
-      trigger={['click']}
+      label="Hold the frame"
       placement="top"
       open={open}
       onOpenChange={setOpen}

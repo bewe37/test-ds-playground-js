@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { DeleteOutlined, EditOutlined, MoreOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, message, Modal } from 'antd';
-import { OverflowMenu } from '../components/OverflowMenu';
+import { Dropdown } from '../components/Dropdown';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { PageToolbar } from '../components/AppShell';
@@ -137,11 +137,11 @@ export function TagItemsTable({ typeId }) {
         // Its clicks (and its menu's, which bubble through React's portal) stay out of the row's own click.
         onCell: () => ({ style: { paddingBlock: 0 }, onClick: (e) => e.stopPropagation() }),
         render: (_, tag) => (
-          <OverflowMenu title={tag.name} placement="bottomRight" menu={{ items: menuItems, onClick: ({ key }) => act(key, tag) }}>
+          <Dropdown title={tag.name} placement="bottomRight" menu={{ items: menuItems, onClick: ({ key }) => act(key, tag) }}>
             <Tooltip title="More actions">
               <Button type="text" size="small" icon={<MoreOutlined />} aria-label={`More actions for ${tagName(tag)}`} />
             </Tooltip>
-          </OverflowMenu>
+          </Dropdown>
         ),
       },
     ];

@@ -1,6 +1,11 @@
+import AccountMenu from "../examples/sidebar/AccountMenu";
+import BottomItems from "../examples/sidebar/BottomItems";
 import Collapsed from "../examples/sidebar/Collapsed";
-import Navigation from "../examples/sidebar/Navigation";
+import Dark from "../examples/sidebar/Dark";
+import Default from "../examples/sidebar/Default";
 import Resizing from "../examples/sidebar/Resizing";
+import ThemeSwitch from "../examples/sidebar/ThemeSwitch";
+import WithNotifications from "../examples/sidebar/WithNotifications";
 
 const entry = {
   slug: "sidebar",
@@ -37,20 +42,67 @@ const entry = {
 
   examples: [
     {
-      component: Navigation,
-      file: "sidebar/Navigation.jsx",
-      title: "The app’s navigation",
+      component: Default,
+      file: "sidebar/Default.jsx",
+      title: "Default",
       frame: { width: 760, height: 520 },
       caption:
-        "Pick a page; Help sits apart above the foot. The bell shows two unread; open it and read them. Press the footer row for Account settings, Switch dataset and the Theme switch.",
+        "The app’s pages, the current one selected, and who’s signed in at the foot. Pick a page; Collapse sidebar, top right, makes it a rail.",
     },
     {
       component: Collapsed,
       file: "sidebar/Collapsed.jsx",
-      title: "Collapsed to a rail",
+      title: "Collapsed",
       frame: { width: 760, height: 520 },
       caption:
-        "Icons only, each named in a tooltip. The logo becomes the way back out: hover it and it shows the sidebar icon.",
+        "`collapsed`: a 56px rail of icons, each named in a tooltip. The logo is the way back out.",
+      shows: { axis: "collapsed", value: "true" },
+    },
+    {
+      component: Dark,
+      file: "sidebar/Dark.jsx",
+      title: "Dark",
+      frame: { width: 760, height: 520 },
+      caption:
+        "`theme: 'dark'`: dark even on a light page. Its buttons and menus follow the sidebar’s mode.",
+      shows: { axis: "theme", value: "'dark'" },
+    },
+    {
+      component: WithNotifications,
+      file: "sidebar/WithNotifications.jsx",
+      title: "With notifications",
+      frame: { width: 760, height: 520 },
+      caption:
+        "`notifications`: a bell at the footer row’s end, with a green dot while any are unread. Open it and read them.",
+      shows: { axis: "notifications", value: "set" },
+    },
+    {
+      component: AccountMenu,
+      file: "sidebar/AccountMenu.jsx",
+      title: "Account menu",
+      frame: { width: 760, height: 520 },
+      caption: "`userMenu`: pressing the footer row opens a menu above it.",
+      shows: { axis: "userMenu / onThemeChange", value: "userMenu" },
+    },
+    {
+      component: ThemeSwitch,
+      file: "sidebar/ThemeSwitch.jsx",
+      title: "Theme switch",
+      frame: { width: 760, height: 520 },
+      caption:
+        "`userMenu` and `onThemeChange`: the footer menu gets a Theme row with a Light / Dark switch.",
+      shows: {
+        axis: "userMenu / onThemeChange",
+        value: "userMenu and onThemeChange",
+      },
+    },
+    {
+      component: BottomItems,
+      file: "sidebar/BottomItems.jsx",
+      title: "Bottom items",
+      frame: { width: 760, height: 520 },
+      caption: "`bottomItems`: Help, kept above the footer and never selected.",
+      shows: { axis: "bottomItems", value: "set" },
     },
     {
       component: Resizing,
@@ -58,7 +110,8 @@ const entry = {
       title: "Resizing",
       frame: { width: 760, height: 520 },
       caption:
-        "Drag the right edge between 220 and 360px, or Tab to it and use the arrows (Shift for bigger steps). A quick flick left collapses it.",
+        "Drag the right edge between 220 and 360px, or Tab to it and use the arrows. `onWidthChange` hears the width when a resize ends.",
+      shows: { state: "Resizing" },
     },
   ],
 
@@ -106,7 +159,10 @@ const entry = {
           value: "neither",
           job: "The footer row shows who and where, and does nothing when pressed.",
         },
-        { value: "userMenu", job: "The row opens a menu above itself." },
+        {
+          value: "userMenu",
+          job: "The row opens a menu above itself; over the page on a phone, a sheet from the bottom.",
+        },
         {
           value: "userMenu and onThemeChange",
           job: "The menu gets a Theme row, above its last divider, with a Light / Dark switch.",
@@ -148,7 +204,7 @@ const entry = {
     },
     {
       name: "Footer menu open",
-      does: "The row stays lit and the menu opens above it (beside the rail when collapsed). Picking an item closes it; the Theme row keeps it open.",
+      does: "The row stays lit and the menu opens above it (beside the rail when collapsed). Picking an item closes it; the Theme row keeps it open. Over the page on a phone, it’s a sheet up from the bottom, the screen’s width, with 48px rows.",
     },
     {
       name: "Footer menu drilled in",
@@ -156,7 +212,7 @@ const entry = {
     },
     {
       name: "Notifications open",
-      does: "A panel above the bell: Mark all as read, All / Mentions / Unread tabs, notifications under day headings. Picking one opens it and closes the panel.",
+      does: "A panel above the bell: Mark all as read, All / Mentions / Unread tabs, notifications under day headings. Picking one opens it and closes the panel. Over the page on a phone, it’s a sheet up from the bottom, min(640px, 85dvh) tall.",
     },
     {
       name: "Unread",
@@ -344,7 +400,7 @@ const entry = {
         id: "rule/sidebar-collapsed-controlled",
         rule: "When you render the Sidebar, keep `collapsed` in state above the page and pass `onCollapsedChange`, instead of a fixed `collapsed`, because its collapse button, logo and edge only ask through `onCollapsedChange`, and a page that drops it gets buttons that do nothing.",
         evidence:
-          "AppFrame.jsx:39-40 and PlaylistWorkspace.jsx:329-330. Sidebar.jsx:587 and :609.",
+          "AppFrame.jsx:39-40 and PlaylistWorkspace.jsx:329-330. Sidebar.jsx:652 and :674.",
         dont: "<Sidebar collapsed={false} … />",
         do: "<Sidebar collapsed={collapsed} onCollapsedChange={setCollapsed} … />",
       },
@@ -367,7 +423,7 @@ const entry = {
         id: "rule/sidebar-top-line",
         rule: "When a page draws its own header or top bar beside the sidebar, centre it on `sidebarTopLine(token)` instead of a number, because the logo row moves with the theme’s control height and the page’s header should stay level with it.",
         evidence:
-          "CodingPage.jsx:786, CodeSetEditor.jsx:164, PlaylistWorkspace.jsx:185.",
+          "CodingPage.jsx:829, CodeSetEditor.jsx:164, PlaylistWorkspace.jsx:185.",
         dont: "style={{ '--coding-top-line': '32px' }}",
         do: "style={{ '--coding-top-line': `${sidebarTopLine(token)}px` }}",
       },
@@ -389,7 +445,7 @@ const entry = {
     ],
     limits: [
       "Expanded width 220–400px by default; collapsed 56px. Over the page on a phone, at most 400px.",
-      "The notifications panel is 384px wide (or the screen less 16px) and its list 400px tall, less on short screens.",
+      "The notifications panel is 384px wide (or the screen less 16px) and its list 400px tall, less on short screens; on a phone it’s a bottom sheet the screen’s width, min(640px, 85dvh) tall.",
       "Measured (Playwright, 1440×900, dark; the app’s sidebar on / taken to 220px with Home on its edge, words swapped in): an item’s label has 154px at 14px before it’s cut with an ellipsis, about 21 characters (“Training sessions and”, 143px). Every current label fits; the longest, “Tenant groups”, is 95px. The footer’s two lines share 68px beside the avatar and ⋯: a user name of about 9 characters at 14px (“Alexandra”) and a dataset name of about 10 at 12px (“Springboks”). The app’s own user, “John McGinn” (87px), is already cut at 220px.",
     ],
   },
@@ -397,7 +453,7 @@ const entry = {
   accessibility: [
     "A `nav` named “Main”. The pages are an antd inline `Menu`; collapsed, each item’s name is its tooltip and a submenu opens as a flyout.",
     'Expanded: Collapse sidebar (or Close sidebar, over the page) is a button with `aria-expanded="true"`. Collapsed: it’s hidden and the logo is the Expand sidebar button, `aria-expanded="false"`. The wordmark is an image named “Code”.',
-    'The footer row is a native `button` named by its dataset and person (“Demo John McGinn”), with `aria-haspopup="menu"` and `aria-expanded`. Opened with Enter or Space, focus moves into the menu; by pointer it stays put. When the menu closes, focus goes back to the row.',
+    'The footer row is a native `button` named by its dataset and person (“Demo John McGinn”), with `aria-haspopup="menu"` (`"dialog"` over the page on a phone, where it opens a bottom sheet named “Account”) and `aria-expanded`. Opened with Enter or Space, focus moves into the menu; by pointer it stays put. When the desktop menu closes, focus goes back to the row.',
     "The Theme row’s switch is an antd `Segmented`, its options named Light and Dark.",
     'The bell is named “Notifications” or “Notifications, 2 unread”, with `aria-haspopup="dialog"` and `aria-expanded`. Its panel is a `role="dialog"` named Notifications; opened from the keyboard it takes focus, and Escape closes it and puts focus back on the bell. Each notification is a button; an unread one starts “Unread:” for screen readers.',
     'The edge is a focusable `role="separator"` named “Resize sidebar” with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`. Left and Right arrows move it 16px (64px with Shift), Home and End go to the limits, Enter collapses it.',
@@ -767,7 +823,7 @@ const entry = {
       when: "The frame the Sidebar goes in; on a phone it opens the Sidebar over the page.",
     },
     {
-      slug: "overflow-menu",
+      slug: "dropdown",
       when: "A row’s own actions, rather than the person’s.",
     },
   ],
@@ -782,12 +838,12 @@ const entry = {
     "Call sites: AppFrame.jsx, PlaylistWorkspace.jsx, useAccount.jsx, navigation.jsx, CodingPage.jsx, CodeSetEditor.jsx",
   ],
   conflicts: [
-    "The edge’s colours are written in Sidebar.jsx:289-290 (`rgba(0, 0, 0, 0.08)`, `#4ade80` and their dark pair), and again in theme.js (Playlist `panelBorderColor`) and PlaylistWorkspace.jsx. They aren’t tokens, so they aren’t listed under Tokens.",
-    "The footer avatar is 36px by a value in the code (Sidebar.jsx:250: “no token sits at 36”), not a token.",
+    "The edge’s colours are written in Sidebar.jsx:306-307 (`rgba(0, 0, 0, 0.08)`, `#4ade80` and their dark pair), and again in theme.js (Playlist `panelBorderColor`) and PlaylistWorkspace.jsx. They aren’t tokens, so they aren’t listed under Tokens.",
+    "The footer avatar is 36px by a value in the code (Sidebar.jsx:266: “no token sits at 36”), not a token.",
   ],
   guessed: [
     "Grouping `collapsed`, `theme`, `notifications`, `userMenu`/`onThemeChange` and `bottomItems` as variant axes: they change what it looks like and does; there’s no `variant` prop.",
-    "The examples follow the page’s colour mode through `useMode`, as AppFrame does, so the Theme row changes the docs page’s mode too.",
+    "The examples follow the docs page’s colour mode through `useMode`, as AppFrame does; Theme switch’s Theme row switches its own frame’s mode.",
     "“When not to use” for antd Tabs and antd Breadcrumb: judgement, not a written rule.",
   ],
   defects: [

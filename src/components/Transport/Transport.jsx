@@ -1,7 +1,8 @@
 'use client';
 
-import { CaretRightFilled, PauseOutlined, StepBackwardOutlined, StepForwardOutlined } from '@ant-design/icons';
+import { CaretRightFilled } from '@ant-design/icons';
 import { Button } from 'antd';
+import { PauseIcon, StepBackIcon, StepForwardIcon } from '../icons/MediaIcons';
 import { KeyboardShortcut } from '../KeyboardShortcut';
 import { Tooltip } from '../Tooltip';
 import './Transport.css';
@@ -36,7 +37,7 @@ export function Transport({ playing, onPlayPause, onSkip, onStep, secondSteps = 
       <Tooltip title={tip(direction < 0 ? 'Previous frame' : 'Next frame', direction < 0 ? ',' : '.')}>
         <Button
           type="text"
-          icon={direction < 0 ? <StepBackwardOutlined /> : <StepForwardOutlined />}
+          icon={direction < 0 ? <StepBackIcon /> : <StepForwardIcon />}
           aria-label={direction < 0 ? 'Previous frame' : 'Next frame'}
           aria-keyshortcuts={direction < 0 ? ',' : '.'}
           onClick={() => onStep(direction)}
@@ -55,7 +56,7 @@ export function Transport({ playing, onPlayPause, onSkip, onStep, secondSteps = 
           shape="circle"
           size="large"
           className="player-play"
-          icon={playing ? <PauseOutlined /> : <CaretRightFilled />}
+          icon={playing ? <PauseIcon /> : <CaretRightFilled />}
           aria-label={playing ? 'Pause' : 'Play'}
           aria-keyshortcuts="Space"
           disabled={disabled}

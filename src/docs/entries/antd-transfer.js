@@ -1,4 +1,8 @@
-import PlaylistMatches from "../examples/antd-transfer/PlaylistMatches";
+import Default from "../examples/antd-transfer/Default";
+import WithSearch from "../examples/antd-transfer/WithSearch";
+import OneWay from "../examples/antd-transfer/OneWay";
+import Invalid from "../examples/antd-transfer/Invalid";
+import Disabled from "../examples/antd-transfer/Disabled";
 
 const entry = {
   slug: "antd-transfer",
@@ -14,11 +18,41 @@ const entry = {
 
   examples: [
     {
-      component: PlaylistMatches,
-      file: "antd-transfer/PlaylistMatches.jsx",
-      title: "Matches in a playlist",
+      component: Default,
+      file: "antd-transfer/Default.jsx",
+      title: "Default",
       caption:
-        "Tick matches on one side, then Add or Remove. Ticked rows take the selected fill and keep it under the pointer rather than turning antd blue.",
+        "Tick fields on one side, then the arrow moves them across. Ticked rows take the selected fill and keep it under the pointer rather than turning antd blue.",
+    },
+    {
+      component: WithSearch,
+      file: "antd-transfer/WithSearch.jsx",
+      title: "With search",
+      caption: "`showSearch`: a box above each list filters it.",
+      shows: { axis: "showSearch", value: "true" },
+    },
+    {
+      component: OneWay,
+      file: "antd-transfer/OneWay.jsx",
+      title: "One way",
+      caption:
+        "`oneWay`: items only move right; each one there has its own remove button.",
+      shows: { axis: "oneWay", value: "true" },
+    },
+    {
+      component: Invalid,
+      file: "antd-transfer/Invalid.jsx",
+      title: "Invalid",
+      caption: '`status="error"`: still usable; the lists’ borders turn red.',
+      shows: { state: "Error" },
+    },
+    {
+      component: Disabled,
+      file: "antd-transfer/Disabled.jsx",
+      title: "Disabled",
+      caption:
+        "`disabled`: the lists show, greyed, but nothing can be ticked or moved.",
+      shows: { state: "Disabled" },
     },
   ],
 
@@ -28,38 +62,64 @@ const entry = {
       change:
         "`controlItemBgActiveHover` is `controlItemBgActive` (`#f4f4f4` light, `#29292e` dark), replacing Figma’s leftover antd blues (`#bae0ff` light, `#112545` dark).",
       why: "The blues were antd defaults left in Figma for hover states; a ticked row now stays the neutral selected grey.",
-      source: "theme.js:109–114",
+      source: "theme.js:125–130",
     },
     {
       what: "Ticked row (dark)",
       change: "`controlItemBgActive` is `#29292e`, not Figma’s `#303036`.",
       why: "`#303036` read too light, near a hover.",
-      source: "theme.js:303–311",
+      source: "theme.js:329–337",
     },
     {
       what: "Lists’ ground (dark)",
       change:
         "Transfer’s own copy of `colorBgContainer` goes from `#181819` to `#161617`.",
       why: "Cards, tables and inputs took the darker ground to sit in the page rather than on it; the export gave Transfer its own copy, which follows.",
-      source: "theme.js:223–233",
+      source: "theme.js:249–259",
     },
     {
       what: "Shared with Checkbox and Input",
       change:
-        "Its checkboxes are antd Checkboxes, so their tick is the on-primary colour (theme.js:75–79). Its search box is an antd Input: its side padding loses the 1px border (theme.js:92–96), and it’s 16px on iPhones and iPads (globals.css:44–59).",
+        "Its checkboxes are antd Checkboxes, so their tick is the on-primary colour (theme.js:75–79). Its search box is an antd Input: its side padding loses the 1px border (theme.js:104–108), and it’s 16px on iPhones and iPads (globals.css:44–59).",
       why: "Transfer builds on those components and takes their adjustments; nothing else is changed for it.",
-      source: "theme.js:75–79, 92–96; globals.css:44–59",
+      source: "theme.js:75–79, 104–108; globals.css:44–59",
     },
   ],
 
-  variants: {
-    notApplicable:
-      "The app has no Transfer yet (no call site in src/app, src/components or src/data). For its variants, see the antd docs (linked above).",
-  },
-  states: {
-    notApplicable:
-      "No call site. For its states, see the antd docs (linked above).",
-  },
+  variants: [
+    {
+      axis: "showSearch",
+      values: [
+        {
+          value: "true",
+          job: "A search box above each list, for lists too long to scan.",
+        },
+      ],
+    },
+    {
+      axis: "oneWay",
+      values: [
+        {
+          value: "true",
+          job: "Items only move right, one move button; each item on the right has its own remove button.",
+        },
+      ],
+    },
+  ],
+  states: [
+    {
+      name: "Ticked",
+      does: "A ticked row takes the selected fill, and the arrow towards the other list is enabled.",
+    },
+    {
+      name: "Error",
+      does: '`status="error"`: still usable; the lists’ borders turn red.',
+    },
+    {
+      name: "Disabled",
+      does: "`disabled`: the lists show, greyed, but nothing can be ticked or moved.",
+    },
+  ],
 
   props: {
     notApplicable:
@@ -68,8 +128,8 @@ const entry = {
 
   accessibility: [
     "Each row is a list item with a checkbox; a click anywhere on the row ticks it. The search boxes are named by their placeholder.",
-    "Left alone, the move buttons are named by their icons (“right”, “left”). Give them words with `actions`, as the example does (“Add”, “Remove”).",
-    "axe finds three of its checkboxes with no name, among them the select-all one at the head of each list (axe: label; antd’s). No contrast failures on this page in either mode.",
+    "Left alone, the move buttons are named by their icons (“right”, “left”). Give them words with `actions` (“Add”, “Remove”).",
+    "axe finds every checkbox with no name, the rows’ and the select-all at the head of each list (axe: label; antd’s): 33 on this page. The Disabled example’s greyed rows are under AA (3.3:1), as disabled text may be. Nothing else fails contrast.",
   ],
 
   tokens: [
@@ -121,7 +181,8 @@ const entry = {
     "src/app/globals.css",
     "tokens/light.json, tokens/dark.json (Figma’s Transfer values)",
     "node_modules/antd/es/transfer/style",
-    "src/stories/Transfer.stories.jsx",
+    "src/stories/Transfer.stories.jsx (AllVariants: showSearch, oneWay, error, disabled)",
+    "node_modules/antd/es/transfer/index.d.ts (antd 6.6.8’s props). Variants and states are antd’s own: the app has no Transfer",
     "Call sites: none in src/app, src/components or src/data",
     "Measured on this page: computed colours, axe (dark and light)",
   ],

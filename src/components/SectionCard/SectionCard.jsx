@@ -62,7 +62,7 @@ export function SectionCard({ title, description, extra, collapsible = false, de
             color: token.colorTextSecondary,
             fontSize: token.fontSize,
             lineHeight: `${Math.round(token.fontSize * token.lineHeight)}px`,
-            fontWeight: 400,
+            fontWeight: token.fontWeightLight,
             letterSpacing: 'normal',
           }}
         >

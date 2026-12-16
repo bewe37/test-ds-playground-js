@@ -6,7 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createContext, useContext, useSyncExternalStore } from 'react';
-import { OverflowMenu } from '../../components/OverflowMenu';
+import { Dropdown } from '../../components/Dropdown';
 import { CellMeta } from '../../components/DataTable';
 import { CollectionCard } from '../../components/CollectionCard';
 import { SectionCard, useSectionCardTokens } from '../../components/SectionCard';
@@ -274,7 +274,7 @@ function RecentMatches({ matches }) {
         onClick: (e) => e.stopPropagation(),
       }),
       render: (_, match) => (
-        <OverflowMenu
+        <Dropdown
           title={match.name}
           placement="bottomRight"
           menu={{
@@ -285,7 +285,7 @@ function RecentMatches({ matches }) {
           <Tooltip title="More actions">
             <Button type="text" size="small" icon={<MoreOutlined />} aria-label={`More actions for ${match.name}`} />
           </Tooltip>
-        </OverflowMenu>
+        </Dropdown>
       ),
     },
   ];

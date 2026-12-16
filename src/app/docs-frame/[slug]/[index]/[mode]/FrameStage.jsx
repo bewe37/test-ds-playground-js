@@ -9,6 +9,7 @@ import {
   themes,
   typography,
 } from "../../../../../theme";
+import { StayHere, stayOnPage } from "../../../../docs/_components/StayHere";
 
 const STAGE_THEMES = {
   light: { ...themes.light, inherit: false },
@@ -35,7 +36,9 @@ export function FrameStage({ mode: initial, children }) {
         locale={locale}
         {...floatingConfigs[mode]}
       >
-        <Canvas mode={mode}>{children}</Canvas>
+        <StayHere>
+          <Canvas mode={mode}>{children}</Canvas>
+        </StayHere>
       </ConfigProvider>
     </AppState>
   );
@@ -45,6 +48,7 @@ function Canvas({ mode, children }) {
   const { token } = antdTheme.useToken();
   return (
     <div
+      onClickCapture={stayOnPage}
       style={{
         height: "100dvh",
         background: themes[mode].components.Layout.bodyBg,

@@ -1,91 +1,81 @@
-// The docs' sidebar: Prism's components by what they're for, grouped as antd groups its own (layout, data
-// entry, data display, overlays), so a component sits where someone looking for it in antd would look.
+// The docs' sidebar: the guides, then every component in one list, A–Z: Prism's own and the antd ones
+// its theme changes, side by side (antd's carry `antd: true`, so a link can still say "antd Badge").
 // Each slug is a page, /docs/<slug>, whose entry is src/docs/entries/<slug>.js.
 
 export const guides = [
   { slug: "", name: "Introduction" },
+  { slug: "installation", name: "Installation" },
+  { slug: "components", name: "Components" },
   { slug: "tokens", name: "Tokens" },
+  { slug: "migrating", name: "Migrating to Prism" },
 ];
 
-export const groups = [
+const prism = [
+  { slug: "collection-card", name: "Collection Card" },
+  { slug: "color-picker", name: "Color Picker" },
+  { slug: "dialog", name: "Dialog", aliases: ["Modal"] },
+  { slug: "data-table", name: "Data Table", aliases: ["Table"] },
+  { slug: "empty-state", name: "Empty State" },
+  { slug: "input-field", name: "Input Field" },
+  { slug: "media-card", name: "Media Card" },
   {
-    name: "Shell",
-    items: [
-      { slug: "app-shell", name: "App Shell" },
-      { slug: "sidebar", name: "Sidebar" },
-    ],
+    slug: "player-controls",
+    name: "Player Controls",
+    aliases: ["Video controls", "Transport", "Player"],
   },
   {
-    name: "Layout",
-    items: [{ slug: "section-card", name: "Section Card" }],
+    slug: "dropdown",
+    name: "Dropdown",
+    aliases: ["Overflow Menu", "More menu", "Menu"],
   },
-  {
-    name: "Data entry",
-    items: [
-      { slug: "input-field", name: "Input Field" },
-      { slug: "color-picker", name: "Color Picker" },
-    ],
-  },
-  {
-    name: "Data display",
-    items: [
-      { slug: "data-table", name: "Data Table" },
-      { slug: "tag", name: "Tag" },
-      { slug: "tree", name: "Tree" },
-      { slug: "media-card", name: "Media Card" },
-      { slug: "collection-card", name: "Collection Card" },
-      { slug: "empty-state", name: "Empty State" },
-    ],
-  },
-  {
-    name: "Overlays and actions",
-    items: [
-      { slug: "tooltip", name: "Tooltip" },
-      { slug: "overflow-menu", name: "Overflow Menu" },
-      { slug: "confirm-dialog", name: "Confirm Dialog" },
-    ],
-  },
+  { slug: "section-card", name: "Section Card" },
+  { slug: "sidebar", name: "Sidebar" },
+  { slug: "tag", name: "Tag" },
+  { slug: "timeline", name: "Timeline" },
+  { slug: "tooltip", name: "Tooltip" },
+  { slug: "tree", name: "Tree" },
+  { slug: "app-shell", name: "App Shell" },
 ];
 
 // antd's own components that Prism's theme changes (src/theme.js, and the global CSS it loads). Their
 // pages say what's changed and why; usage and rules are hidden for now (`hide: ["usage"]`).
-groups.push({
-  name: "Ant Design",
-  items: [
-    { slug: "antd-auto-complete", name: "Auto Complete" },
-    { slug: "antd-badge", name: "Badge" },
-    { slug: "antd-button", name: "Button" },
-    { slug: "antd-cascader", name: "Cascader" },
-    { slug: "antd-checkbox", name: "Checkbox" },
-    { slug: "antd-date-picker", name: "Date Picker" },
-    { slug: "antd-dropdown", name: "Dropdown" },
-    { slug: "antd-message", name: "Message" },
-    { slug: "antd-modal", name: "Modal" },
-    { slug: "antd-notification", name: "Notification" },
-    { slug: "antd-popconfirm", name: "Popconfirm" },
-    { slug: "antd-popover", name: "Popover" },
-    { slug: "antd-radio", name: "Radio" },
-    { slug: "antd-segmented", name: "Segmented" },
-    { slug: "antd-select", name: "Select" },
-    { slug: "antd-slider", name: "Slider" },
-    { slug: "antd-splitter", name: "Splitter" },
-    { slug: "antd-steps", name: "Steps" },
-    { slug: "antd-switch", name: "Switch" },
-    { slug: "antd-table", name: "Table" },
-    { slug: "antd-time-picker", name: "Time Picker" },
-    { slug: "antd-tooltip", name: "Tooltip" },
-    { slug: "antd-tour", name: "Tour" },
-    { slug: "antd-transfer", name: "Transfer" },
-    { slug: "antd-tree", name: "Tree" },
-    { slug: "antd-tree-select", name: "Tree Select" },
-  ],
-});
+const antd = [
+  { slug: "antd-auto-complete", name: "Auto Complete" },
+  { slug: "antd-badge", name: "Badge" },
+  { slug: "antd-button", name: "Button" },
+  { slug: "antd-cascader", name: "Cascader" },
+  { slug: "antd-checkbox", name: "Checkbox" },
+  { slug: "antd-date-picker", name: "Date Picker" },
+  { slug: "antd-message", name: "Message" },
+  { slug: "antd-notification", name: "Notification" },
+  { slug: "antd-popconfirm", name: "Popconfirm" },
+  { slug: "antd-popover", name: "Popover" },
+  { slug: "antd-radio", name: "Radio" },
+  { slug: "antd-segmented", name: "Segmented" },
+  { slug: "antd-select", name: "Select" },
+  { slug: "antd-slider", name: "Slider" },
+  { slug: "antd-splitter", name: "Splitter" },
+  { slug: "antd-steps", name: "Steps" },
+  { slug: "antd-switch", name: "Switch" },
+  { slug: "antd-time-picker", name: "Time Picker" },
+  { slug: "antd-tour", name: "Tour" },
+  { slug: "antd-transfer", name: "Transfer" },
+  { slug: "antd-tree-select", name: "Tree Select" },
+].map((item) => ({ ...item, antd: true }));
 
-export const components = groups.flatMap((g) =>
-  g.items.map((item) => ({ ...item, group: g.name })),
+export const components = [...prism, ...antd].sort((a, b) =>
+  a.name.localeCompare(b.name),
 );
 
 /** @param {string} slug */
 export function findComponent(slug) {
   return components.find((c) => c.slug === slug);
+}
+
+// Usage (when to use, when not to, rules) is hidden on every page for now, and from Copy page with it.
+// Set to true to bring it back; an entry can still hide its own (`hide: ["usage"]`).
+const USAGE_ON = false;
+
+export function showsUsage(entry) {
+  return USAGE_ON && !(entry.hide ?? []).includes("usage");
 }

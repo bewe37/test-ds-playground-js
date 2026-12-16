@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadEntry } from "../../../docs/entries";
 import { entryToMarkdown } from "../../../docs/markdown";
-import { components, findComponent } from "../../../docs/registry";
+import { components } from "../../../docs/registry";
 import { ComponentDoc } from "../_components/ComponentDoc";
 
 // A component's page, built at build time for every component in the registry.
@@ -61,12 +61,10 @@ export default async function ComponentPage({ params }) {
 }
 
 function Stub({ name, slug }) {
-  const meta = findComponent(slug);
   return (
     <div className="docs-page">
       <article className="docs-article">
         <header className="docs-header">
-          <p className="docs-breadcrumb-text">{meta?.group}</p>
           <h1 className="docs-h1">{name}</h1>
           <p className="docs-lede">
             This entry is being written from the component’s code, its stories

@@ -5,3 +5,7 @@ export const STORYBOOK_URL =
 
 /** @param {string} id A story's id, as Storybook's index lists it. */
 export const storyUrl = (id) => `${STORYBOOK_URL}/?path=/story/${id}`;
+
+// Storybook links are off for now: no "Storybook" button on a page. Set to true to bring them back; the
+// entries keep their story ids.
+export const SHOW_STORYBOOK = false;

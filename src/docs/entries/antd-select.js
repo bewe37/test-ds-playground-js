@@ -1,5 +1,12 @@
-import Single from "../examples/antd-select/Single";
+import Default from "../examples/antd-select/Default";
 import Multiple from "../examples/antd-select/Multiple";
+import Tags from "../examples/antd-select/Tags";
+import WithSearch from "../examples/antd-select/WithSearch";
+import Filled from "../examples/antd-select/Filled";
+import WithPrefix from "../examples/antd-select/WithPrefix";
+import AllowClear from "../examples/antd-select/AllowClear";
+import Invalid from "../examples/antd-select/Invalid";
+import Disabled from "../examples/antd-select/Disabled";
 
 const entry = {
   slug: "antd-select",
@@ -15,18 +22,72 @@ const entry = {
 
   examples: [
     {
-      component: Single,
-      file: "antd-select/Single.jsx",
-      title: "One value",
+      component: Default,
+      file: "antd-select/Default.jsx",
+      title: "Default",
       caption:
-        "Open one: the list sits on white in light mode, its options at the body size, and the picked one keeps the others’ weight. There’s 4px between options.",
+        "One value from a short list. Open it: the list sits on white in light mode, options at the body size, and the picked one keeps the others’ weight, with 4px between options.",
     },
     {
       component: Multiple,
       file: "antd-select/Multiple.jsx",
-      title: "Several values",
+      title: "Multiple",
       caption:
-        'Picked from a list (`mode="multiple"`), or typed and kept as chips with no list (`mode="tags"`), as the app’s option editors do.',
+        '`mode="multiple"`: several values from the list, kept as chips.',
+      shows: { axis: "mode", value: "multiple" },
+    },
+    {
+      component: Tags,
+      file: "antd-select/Tags.jsx",
+      title: "Tags",
+      caption:
+        '`mode="tags"`: values typed and kept as chips, with no list (`open={false}`, no arrow), as the app’s option editors do.',
+      shows: { axis: "mode", value: "tags" },
+    },
+    {
+      component: WithSearch,
+      file: "antd-select/WithSearch.jsx",
+      title: "With search",
+      caption:
+        "`showSearch`: typing filters a long list by the options’ labels.",
+      shows: { axis: "showSearch", value: "{ optionFilterProp: 'label' }" },
+    },
+    {
+      component: Filled,
+      file: "antd-select/Filled.jsx",
+      title: "Filled",
+      caption: '`variant="filled"`: a tinted ground and no border.',
+      shows: { axis: "variant", value: "filled" },
+    },
+    {
+      component: WithPrefix,
+      file: "antd-select/WithPrefix.jsx",
+      title: "With prefix",
+      caption:
+        "`prefix`: words in the field, before the value, that say what it is.",
+      shows: { axis: "prefix", value: "text" },
+    },
+    {
+      component: AllowClear,
+      file: "antd-select/AllowClear.jsx",
+      title: "Allow clear",
+      caption:
+        "`allowClear`: a cross on hover empties the field, back to its placeholder.",
+      shows: { state: "Cleared" },
+    },
+    {
+      component: Invalid,
+      file: "antd-select/Invalid.jsx",
+      title: "Invalid",
+      caption: '`status="error"`: still usable; the border turns red.',
+      shows: { state: "Error" },
+    },
+    {
+      component: Disabled,
+      file: "antd-select/Disabled.jsx",
+      title: "Disabled",
+      caption: "`disabled`: can’t be opened or focused; greyed.",
+      shows: { state: "Disabled" },
     },
   ],
 
@@ -35,42 +96,42 @@ const entry = {
       what: "Option text size",
       change: "`optionFontSize` is `fontSize`, 14.",
       why: "Figma’s export gave it the font’s name, “Inter”. It’s fixed in Figma but not yet re-exported.",
-      source: "theme.js:105–107",
+      source: "theme.js:121–123",
     },
     {
       what: "Picked option’s weight",
       change:
         "`optionSelectedFontWeight` is `normal`, not Figma’s and antd’s 600.",
       why: "The tick and the fill already mark it.",
-      source: "theme.js:105–107",
+      source: "theme.js:121–123",
     },
     {
       what: "Picked option’s fill (dark)",
       change:
         "`optionSelectedBg` and `controlItemBgActive` are `#29292e`, down from Figma’s `#303036`.",
       why: "`#303036` read too light, close to a hover. `#29292e` is a step darker, near the sidebar’s own selected fill.",
-      source: "theme.js:303–311",
+      source: "theme.js:329–337",
     },
     {
       what: "Picked option on hover",
       change:
         "`controlItemBgActiveHover` is the picked fill (`#f4f4f4` light, `#29292e` dark), not Figma’s `#bae0ff` and `#112545`.",
       why: "Those are antd’s default blues, left in Figma. Hovering the picked option keeps its neutral fill.",
-      source: "theme.js:109–111",
+      source: "theme.js:125–127",
     },
     {
       what: "List surface (light)",
       change:
         "`colorBgElevated` is white (`#ffffff`), not Figma’s grey `#fafafa`.",
       why: "Light mode’s floating surfaces sit on white, framed by their outline, rather than on a grey.",
-      source: "theme.js:163–182",
+      source: "theme.js:189–208",
     },
     {
       what: "List outline and shadow (shared)",
       change:
         "`boxShadowSecondary` is a 1px translucent outline (12% black light, 10% white dark) over a tight contact shadow and a soft wide one, in place of antd’s three-layer shadow.",
       why: "Every floating surface has the same edge. The outline is translucent, so it tints what’s behind it and reads as an edge.",
-      source: "theme.js:131–152",
+      source: "theme.js:155–176",
     },
     {
       what: "Space between options",
@@ -84,7 +145,7 @@ const entry = {
       change:
         "`colorFillTertiary`, a filled select’s ground, is 5% black, up from Figma’s 4%.",
       why: "Greys at 4% faded into white. 5% reads, and stays a step under the 6% hover.",
-      source: "theme.js:202–211",
+      source: "theme.js:228–237",
     },
     {
       what: "Text size on iPhone and iPad (shared)",
@@ -273,7 +334,7 @@ const entry = {
       when: "The options are nested.",
     },
     {
-      slug: "antd-dropdown",
+      slug: "dropdown",
       when: "A list of actions to run, not a value to keep.",
     },
   ],
@@ -290,8 +351,8 @@ const entry = {
   conflicts: [],
   guessed: [],
   defects: [
-    "Dark mode: the field’s ground is `#181819` (measured), not the `#161617` of an Input beside it. antd paints the field with `selectorBg`, which Figma’s export gives its own `#181819`; theme.js:229–231 only rewrites `colorBgContainer` keys, so the darker ground never reaches it (`clearBg` is the same). Smallest fix: in that loop, also rewrite `selectorBg` and `clearBg` when they equal the old container colour.",
-    "The placeholder fails AA contrast: 3.0:1 dark, 2.4:1 light (axe). Smallest fix: `colorTextPlaceholder` of `#737373` in light (4.7:1, the grey theme.js:197 already uses) and `colorTextTertiary` (`#848484`, 4.7:1 on `#181819`) in dark.",
+    "Dark mode: the field’s ground is `#181819` (measured), not the `#161617` of an Input beside it. antd paints the field with `selectorBg`, which Figma’s export gives its own `#181819`; theme.js:255–257 only rewrites `colorBgContainer` keys, so the darker ground never reaches it (`clearBg` is the same). Smallest fix: in that loop, also rewrite `selectorBg` and `clearBg` when they equal the old container colour.",
+    "The placeholder fails AA contrast: 3.0:1 dark, 2.4:1 light (axe). Smallest fix: `colorTextPlaceholder` of `#737373` in light (4.7:1, the grey theme.js:223 already uses) and `colorTextTertiary` (`#848484`, 4.7:1 on `#181819`) in dark.",
   ],
 };
 

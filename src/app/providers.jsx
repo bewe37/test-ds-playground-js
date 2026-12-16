@@ -1,13 +1,13 @@
 'use client';
 
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
-import { ConfigProvider, theme as antdTheme } from 'antd';
-import { TooltipLayer } from '../components/Tooltip';
-import { floatingConfigs, locale, themes, typography } from '../theme';
+import { theme as antdTheme } from 'antd';
+import { PrismProvider } from '../components/PrismProvider';
+import { themes } from '../theme';
 import { sampleNotifications } from './(code)/navigation';
 
-// The app's equivalent of Storybook's preview decorator: our theme for the current colour mode,
-// which the sidebar's Theme row switches.
+// The app's equivalent of Storybook's preview decorator: our theme for the current colour mode
+// (PrismProvider), which the sidebar's Theme row switches.
 
 const ModeContext = createContext({ mode: 'light', setMode: () => {} });
 
@@ -79,20 +79,11 @@ export function useMode() {
   return useContext(ModeContext);
 }
 
-// Paints the page with the active theme's background so dark mode isn't drawn on white.
-function Canvas({ mode, children }) {
+// The phone's status bar in the colour at the top of the page (the shell's), light or dark as the app
+// is, not as the phone is: the mode is the app's own. (PrismProvider paints the rest of the page.)
+function ThemeColor({ mode }) {
   const { token } = antdTheme.useToken();
   useLayoutEffect(() => {
-    document.documentElement.style.colorScheme = mode;
-    // Selected text, turned around from the page's (see selection.css): white with black text on dark.
-    document.documentElement.style.setProperty('--app-selection-bg', mode === 'dark' ? '#ffffff' : token.colorText);
-    document.documentElement.style.setProperty('--app-selection-color', mode === 'dark' ? '#000000' : '#ffffff');
-    document.body.style.backgroundColor = token.colorBgContainer;
-    document.body.style.color = token.colorText;
-    // The root too: layout.js paints it dark for the first paint, so light mode repaints it.
-    document.documentElement.style.backgroundColor = token.colorBgContainer;
-    // The phone's status bar in the colour at the top of the page (the shell's), light or dark as the
-    // app is, not as the phone is: the mode is the app's own.
     const bar = themes[mode]?.components?.Layout?.bodyBg ?? token.colorBgLayout;
     let meta = document.querySelector('meta[name="theme-color"]');
     if (!meta) {
@@ -101,8 +92,8 @@ function Canvas({ mode, children }) {
       document.head.append(meta);
     }
     meta.content = bar;
-  }, [mode, token.colorBgContainer, token.colorBgLayout, token.colorText]);
-  return children;
+  }, [mode, token.colorBgLayout]);
+  return null;
 }
 
 /**
@@ -140,11 +131,10 @@ export function Providers({ children }) {
   const [mode, setMode] = useState('dark');
   return (
     <AppState mode={mode} setMode={setMode}>
-      <ConfigProvider theme={themes[mode]} typography={typography} locale={locale} {...floatingConfigs[mode]}>
-        <Canvas mode={mode}>{children}</Canvas>
-        {/* The page's one tooltip, which every Tooltip uses. */}
-        <TooltipLayer />
-      </ConfigProvider>
+      <PrismProvider mode={mode}>
+        <ThemeColor mode={mode} />
+        {children}
+      </PrismProvider>
     </AppState>
   );
 }

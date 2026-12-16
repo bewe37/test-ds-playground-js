@@ -1,4 +1,8 @@
-import Options from "../examples/antd-checkbox/Options";
+import Default from "../examples/antd-checkbox/Default";
+import WithoutLabel from "../examples/antd-checkbox/WithoutLabel";
+import Group from "../examples/antd-checkbox/Group";
+import PartTicked from "../examples/antd-checkbox/PartTicked";
+import Disabled from "../examples/antd-checkbox/Disabled";
 
 const entry = {
   slug: "antd-checkbox",
@@ -14,11 +18,40 @@ const entry = {
 
   examples: [
     {
-      component: Options,
-      file: "antd-checkbox/Options.jsx",
-      title: "A set and an option",
+      component: Default,
+      file: "antd-checkbox/Default.jsx",
+      title: "Default",
       caption:
-        "Which outcomes count as a success, with a box for all of them that is part-ticked when some are, and whether the code has a receiver. In dark mode the tick is dark on the light box.",
+        "One option, on or off. In dark mode the tick is dark on the light box.",
+    },
+    {
+      component: WithoutLabel,
+      file: "antd-checkbox/WithoutLabel.jsx",
+      title: "Without label",
+      caption:
+        "No words, as on a selectable row or card: `aria-label` names it.",
+      shows: { axis: "children", value: "none" },
+    },
+    {
+      component: Group,
+      file: "antd-checkbox/Group.jsx",
+      title: "Group",
+      caption: "`Checkbox.Group` with `options`: any number of a set.",
+      shows: { axis: "Checkbox.Group", value: "options" },
+    },
+    {
+      component: PartTicked,
+      file: "antd-checkbox/PartTicked.jsx",
+      title: "Part-ticked",
+      caption: "`indeterminate`: some of a set are ticked.",
+      shows: { state: "Part-ticked" },
+    },
+    {
+      component: Disabled,
+      file: "antd-checkbox/Disabled.jsx",
+      title: "Disabled",
+      caption: "`disabled`: can’t be ticked or focused.",
+      shows: { state: "Disabled" },
     },
   ],
 
@@ -35,14 +68,34 @@ const entry = {
       change:
         "An unticked box’s `colorBgContainer` is `#161617`, down from Figma’s `#181819`.",
       why: "Cards, tables and fields sit a step closer to the page (`#101012`), so they sit in it rather than on it.",
-      source: "theme.js:223–233",
+      source: "theme.js:249–259",
     },
   ],
 
-  variants: {
-    notApplicable:
-      "Checkbox has no props that change its look, only its state. The app uses it alone (5 call sites) and as a Checkbox.Group (1, BlockSettings.jsx:145); tables’ column filters draw it too. See the antd docs (linked above).",
-  },
+  variants: [
+    {
+      axis: "children",
+      values: [
+        {
+          value: "words",
+          job: "The words after the box name it, and a click on them ticks it. 3 call sites.",
+        },
+        {
+          value: "none",
+          job: "The box alone, named by `aria-label`: a code’s row (CodeSetEditor.jsx:560) and a selectable card (MediaCard.jsx:91). 2 call sites.",
+        },
+      ],
+    },
+    {
+      axis: "Checkbox.Group",
+      values: [
+        {
+          value: "options",
+          job: "A set from `options`, any number ticked: which outcomes count as a success (BlockSettings.jsx:145). 1 call site; tables’ column filters draw it too.",
+        },
+      ],
+    },
+  ],
 
   states: [
     {
@@ -59,7 +112,7 @@ const entry = {
     },
     {
       name: "Disabled",
-      does: "Not used in the app.",
+      does: "Can’t be ticked or focused; greyed. Not used in the app.",
     },
   ],
 
@@ -70,7 +123,7 @@ const entry = {
 
   accessibility: [
     'A native `input type="checkbox"`, visually hidden under the drawn box, so Space toggles it and it’s in the tab order. A Checkbox.Group is a `group`.',
-    "Its name is its words. Without words it needs an `aria-label`: both of the app’s (CodeSetEditor.jsx:560, MediaCard.jsx:87) pass one.",
+    "Its name is its words. Without words it needs an `aria-label`: both of the app’s (CodeSetEditor.jsx:560, MediaCard.jsx:90) pass one.",
     "The tick is `#101012` on `#eeeeee` in dark (16.4:1), so a ticked box reads (see Prism adjustments).",
     "Keyboard focus is a 4px `colorPrimaryBorder` outline: `#27272a` in dark (1.2:1 against `#161617`) and `#d9d9d9` in light (1.4:1 against white), measured. It’s hard to see (see Defects). axe finds no violations on this page in either mode.",
   ],
@@ -136,6 +189,7 @@ const entry = {
     "src/stories/Checkbox.stories.jsx",
     "node_modules/antd/es/checkbox/style/index.js and es/style/index.js (genFocusOutline)",
     "Call sites counted across src/app, src/components and src/data: 5 Checkbox, 1 Checkbox.Group",
+    "antd’s Checkbox API (https://ant.design/components/checkbox): `children`, `Checkbox.Group` `options`, `indeterminate`, `disabled`",
     "Computed styles on this page in both modes, focus reached with the keyboard; axe-core on this page in both modes",
   ],
   conflicts: [],

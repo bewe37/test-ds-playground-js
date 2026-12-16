@@ -34,7 +34,7 @@ export function EmptyState({ figure, title, description, action, plate }) {
       <div style={{ marginBlock: `-${token.marginMD}px -${token.marginLG}px` }}>
         <HairlineFigure name={figure} plate={plate} />
       </div>
-      <p style={{ margin: `${token.marginXS}px 0 0`, color: token.colorText, fontSize: token.fontSize, lineHeight: token.lineHeight, fontWeight: 500 }}>
+      <p style={{ margin: `${token.marginXS}px 0 0`, color: token.colorText, fontSize: token.fontSize, lineHeight: token.lineHeight, fontWeight: token.fontWeightNormal }}>
         {title}
       </p>
       {description && (

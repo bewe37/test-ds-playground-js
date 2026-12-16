@@ -16,20 +16,41 @@ import './InputField.css';
 // - the control is named by the label's words alone (aria-labelledby), so the ⓘ isn't read as part of its name;
 // - the tooltip, the help (an error) and the extra (a note) describe the control (aria-describedby), so a
 //   screen reader hears them with it; an error marks it aria-invalid;
-// - the ⓘ takes focus, so its tooltip opens from the keyboard (antd's is tabIndex -1).
+// - the ⓘ takes focus, so its tooltip opens from the keyboard (antd's is tabIndex -1);
+// - `disabled` reaches the control and dims the name with it, so the field reads as off as a whole;
+// - `required` marks the name with an asterisk (shown, not read) and the control aria-required (read), for
+//   a form where most fields are optional. Where most are required, mark the optional ones instead.
 
 /**
  * @param {import('antd').FormItemProps & {
  *   optional?: boolean,
+ *   required?: boolean,
+ *   disabled?: boolean,
  *   labelId?: string,
  *   tooltip?: string,
  * }} props
  *   optional: says "(Optional)" after the name.
+ *   required: an asterisk after the name, and the control marked aria-required.
+ *   disabled: the control is disabled and the name dimmed.
  *   labelId: the name's id, for a control a `<label>` can't point at (a Segmented): give it no htmlFor, and
  *     the control is labelled by this id.
  *   tooltip: what it's for, behind the ⓘ. Words only.
  */
-export function InputField({ label, htmlFor, labelId, optional = false, tooltip, help, validateStatus, extra, className, children, ...rest }) {
+export function InputField({
+  label,
+  htmlFor,
+  labelId,
+  optional = false,
+  required = false,
+  disabled = false,
+  tooltip,
+  help,
+  validateStatus,
+  extra,
+  className,
+  children,
+  ...rest
+}) {
   const uid = useId();
   const base = htmlFor ?? labelId ?? uid;
   const nameId = labelId ?? `${base}-label`;
@@ -54,6 +75,11 @@ export function InputField({ label, htmlFor, labelId, optional = false, tooltip,
           </span>
         </>
       )}
+      {required && (
+        <span className="input-field-required" aria-hidden>
+          *
+        </span>
+      )}
       {optional && (
         <span id={optionalId} className="input-field-optional">
           (Optional)
@@ -73,6 +99,8 @@ export function InputField({ label, htmlFor, labelId, optional = false, tooltip,
       'aria-labelledby': own['aria-labelledby'] ?? (label ? [nameId, optionalId].filter(Boolean).join(' ') : undefined),
       'aria-describedby': [own['aria-describedby'], describedBy].filter(Boolean).join(' ') || undefined,
       'aria-invalid': own['aria-invalid'] ?? (invalid || undefined),
+      'aria-required': own['aria-required'] ?? (required || undefined),
+      ...(disabled ? { disabled: true } : {}),
     });
   });
 
@@ -84,7 +112,7 @@ export function InputField({ label, htmlFor, labelId, optional = false, tooltip,
       help={help && <span id={helpId}>{help}</span>}
       validateStatus={validateStatus}
       extra={extra && <span id={extraId}>{extra}</span>}
-      className={['input-field', className].filter(Boolean).join(' ')}
+      className={['input-field', disabled && 'input-field-disabled', className].filter(Boolean).join(' ')}
       {...rest}
     >
       {items.length > 1 ? <div className="input-field-control">{wired}</div> : wired}

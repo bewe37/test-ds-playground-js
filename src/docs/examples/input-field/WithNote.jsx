@@ -1,31 +1,20 @@
 "use client";
 
-import { useId, useState } from "react";
-import { InputNumber } from "antd";
+import { useId } from "react";
+import { Input } from "antd";
 import { InputField } from "@/components/InputField";
 
-// A note (extra) answers what's entered, under the control, and changes with it.
+// `extra`: a note under the control, which describes it.
 export default function WithNote() {
   const id = useId();
-  const [before, setBefore] = useState(3);
-  const start = Math.max(0, 30 - before);
-
   return (
-    <div style={{ maxWidth: 360, marginInline: "auto" }}>
+    <div style={{ width: "100%", maxWidth: 320 }}>
       <InputField
-        label="Before the press"
-        htmlFor={`${id}-before`}
-        extra={`A press at 0:30 starts the clip at 0:${String(start).padStart(2, "0")}.`}
+        label="Email"
+        htmlFor={id}
+        extra="We’ll never share your email."
       >
-        <InputNumber
-          id={`${id}-before`}
-          min={0}
-          max={30}
-          suffix="s"
-          style={{ width: "100%" }}
-          value={before}
-          onChange={(v) => setBefore(v ?? 0)}
-        />
+        <Input id={id} type="email" placeholder="name@example.com" />
       </InputField>
     </div>
   );

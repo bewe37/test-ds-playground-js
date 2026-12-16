@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { findComponent } from "../../../docs/registry";
+import { findComponent, showsUsage } from "../../../docs/registry";
 import { CodeView } from "./CodeView";
 import { CopyButton } from "./CopyButton";
+import { CustomTag } from "./CustomTag";
 import { ExternalLink } from "./ExternalLink";
+import { PageActions } from "./PageActions";
 import { Preview } from "./Preview";
-import { storyUrl } from "./storybook";
+import { SHOW_STORYBOOK, storyUrl } from "./storybook";
 import { Text } from "./Text";
 import { Toc } from "./Toc";
 import { TokenTable } from "./TokenTable";
@@ -27,17 +29,100 @@ const SECTIONS = [
   { id: "related", label: "Related" },
 ];
 
-// The Usage section and its parts, which an entry can hide (`hide: ["usage"]`), as antd's pages do
-// while their usage is still being written.
+// The Usage section and its parts, hidden for now (showsUsage, src/docs/registry.js).
 const USAGE_IDS = new Set(["usage", "when-to-use", "when-not-to-use", "rules"]);
 
-/** The page's sections, less the hidden ones, with Prism adjustments after Examples when it has any. */
-function sectionsFor(entry) {
+/** An example's heading id: its title, as an anchor ("In a Status column" → "example-in-a-status-column"). */
+const exampleId = (example) =>
+  `example-${example.title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")}`;
+
+/** The key of a variant value, for matching an example's `shows: { axis, value }`. */
+const variantKey = (axis, value) => `${axis}\u0000${value}`;
+
+// Entries and examples already warned about, so each mismatch is said once, not on every render.
+const warned = new Set();
+
+/**
+ * Which examples show each variant value and state, from each example's `shows` ({ axis, value } or
+ * { state }), so the Variants and States sections can link to them. In development, an example whose
+ * `shows` matches no variant value or state is warned about once (a warning, not an error).
+ */
+function previewsFor(entry, examples) {
+  const variants = new Map();
+  const states = new Map();
+  const add = (map, key, ex) => map.set(key, [...(map.get(key) ?? []), ex]);
+  const axes = Array.isArray(entry.variants) ? entry.variants : [];
+  const stateNames = Array.isArray(entry.states)
+    ? entry.states.map((s) => s.name)
+    : [];
+
+  for (const ex of examples) {
+    const shows = ex.shows;
+    if (!shows) continue;
+    const matches =
+      shows.state != null
+        ? stateNames.includes(shows.state)
+        : axes.some(
+            (a) =>
+              a.axis === shows.axis &&
+              a.values.some((v) => v.value === shows.value),
+          );
+    if (matches && shows.state != null) add(states, shows.state, ex);
+    else if (matches) add(variants, variantKey(shows.axis, shows.value), ex);
+    else warnUnmatched(entry, ex);
+  }
+  return { variants, states };
+}
+
+function warnUnmatched(entry, example) {
+  if (process.env.NODE_ENV !== "development") return;
+  const key = `${entry.slug}/${example.file}`;
+  if (warned.has(key)) return;
+  warned.add(key);
+  console.warn(
+    `[docs] ${entry.slug}: the example “${example.title}” (${example.file}) has \`shows\` ${JSON.stringify(example.shows)}, which matches no value in \`variants\` or name in \`states\`.`,
+  );
+}
+
+/** Links from a variant value or state to the examples that show it. */
+function PreviewLinks({ examples }) {
+  if (!examples?.length) return null;
+  return examples.map((ex) => (
+    <a
+      key={ex.file}
+      href={`#${exampleId(ex)}`}
+      className="docs-link docs-preview-link"
+      aria-label={`Preview: ${ex.title}`}
+    >
+      Preview
+      <ArrowUpIcon />
+    </a>
+  ));
+}
+
+/**
+ * The page's sections, less the hidden ones (Usage while it's off, any the entry hides). The examples
+ * after the top one have no heading of their own, so they're listed by their titles, where Examples
+ * would be, with Prism adjustments after them.
+ */
+function sectionsFor(entry, { examples }) {
+  const usage = showsUsage(entry);
   const hidden = new Set(entry.hide ?? []);
   return SECTIONS.flatMap((s) => {
-    if (hidden.has("usage") && USAGE_IDS.has(s.id)) return [];
-    if (s.id === "examples" && entry.adjustments?.length)
-      return [s, { id: "adjustments", label: "Prism adjustments" }];
+    if (!usage && USAGE_IDS.has(s.id)) return [];
+    if (hidden.has(s.id)) return [];
+    if (s.id === "examples") {
+      const adjust = entry.adjustments?.length
+        ? [{ id: "adjustments", label: "Prism adjustments" }]
+        : [];
+      return [
+        ...examples.map((ex) => ({ id: exampleId(ex), label: ex.title })),
+        ...adjust,
+      ];
+    }
     return [s];
   });
 }
@@ -95,7 +180,7 @@ function Ref({ to }) {
   if (c) {
     return (
       <Link href={`/docs/${c.slug}`} className="docs-link">
-        {c.group === "Ant Design" ? `antd ${c.name}` : c.name}
+        {c.antd ? `antd ${c.name}` : c.name}
       </Link>
     );
   }
@@ -106,36 +191,30 @@ function Ref({ to }) {
  * @param {{ entry: object, examples: { title: string, caption?: string, file: string, code: string, element: import('react').ReactNode }[], markdown: string }} props
  */
 export function ComponentDoc({ entry, examples, markdown }) {
-  const meta = findComponent(entry.slug);
   const [hero, ...more] = examples;
   const usage = entry.usage ?? {};
-  const showUsage = !(entry.hide ?? []).includes("usage");
+  const showUsage = showsUsage(entry);
   const tokenItems = notApplicable(entry.tokens) ? [] : entry.tokens;
+  // The top example has no heading to link to, so only the rest can be a variant's preview.
+  const previews = previewsFor(entry, more);
 
   return (
     <div className="docs-page">
       <article className="docs-article">
         <header className="docs-header">
-          <nav aria-label="Breadcrumb">
-            <ol className="docs-breadcrumb">
-              <li>
-                <Link href="/docs">Components</Link>
-              </li>
-              <li aria-current="page">{meta?.group}</li>
-            </ol>
-          </nav>
           <div className="docs-title-row">
-            <h1 className="docs-h1">{entry.name}</h1>
+            <div className="docs-title">
+              <h1 className="docs-h1">{entry.name}</h1>
+              {findComponent(entry.slug)?.antd ? null : <CustomTag />}
+            </div>
             <div className="docs-actions">
-              <CopyButton text={markdown} label="Copy page as Markdown">
-                Copy page
-              </CopyButton>
+              <PageActions markdown={markdown} />
               {entry.antd?.url && (
                 <ExternalLink href={entry.antd.url} className="docs-button">
                   antd docs
                 </ExternalLink>
               )}
-              {entry.storybook && (
+              {SHOW_STORYBOOK && entry.storybook && (
                 <ExternalLink
                   href={storyUrl(entry.storybook)}
                   className="docs-button"
@@ -172,13 +251,19 @@ export function ComponentDoc({ entry, examples, markdown }) {
 
         {hero && <Example example={hero} hero />}
 
-        <Section id="examples" title="Examples">
-          {more.length ? (
-            more.map((ex) => <Example key={ex.file} example={ex} />)
-          ) : (
-            <p className="docs-muted">The example above is the only one.</p>
-          )}
-        </Section>
+        {/* The rest of the examples, straight after the top one: each has its own title, so the group's
+            heading is for screen readers only (it keeps the outline h1, h2, h3); "On this page" lists the
+            examples themselves. With none, the page goes straight on to what's different. */}
+        {more.length > 0 && (
+          <section className="docs-examples" aria-labelledby="examples">
+            <h2 id="examples" className="docs-visually-hidden">
+              Examples
+            </h2>
+            {more.map((ex) => (
+              <Example key={ex.file} example={ex} />
+            ))}
+          </section>
+        )}
 
         {entry.adjustments?.length > 0 && (
           <Section id="adjustments" title="Prism adjustments">
@@ -204,31 +289,39 @@ export function ComponentDoc({ entry, examples, markdown }) {
           </Section>
         )}
 
-        <Section id="variants" title="Variants">
-          {notApplicable(entry.variants) ? (
-            <NotApplicable reason={entry.variants.notApplicable} />
-          ) : (
-            entry.variants.map((axis) => (
-              <Sub
-                key={axis.axis}
-                title={<code className="docs-code-inline">{axis.axis}</code>}
-              >
-                <dl className="docs-defs">
-                  {axis.values.map((v) => (
-                    <div key={v.value}>
-                      <dt>
-                        <code className="docs-code-inline">{v.value}</code>
-                      </dt>
-                      <dd>
-                        <Text>{v.job}</Text>
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </Sub>
-            ))
-          )}
-        </Section>
+        {/* An entry whose Variants example shows them can hide the written list (`hide: ["variants"]`). */}
+        {!(entry.hide ?? []).includes("variants") && (
+          <Section id="variants" title="Variants">
+            {notApplicable(entry.variants) ? (
+              <NotApplicable reason={entry.variants.notApplicable} />
+            ) : (
+              entry.variants.map((axis) => (
+                <Sub
+                  key={axis.axis}
+                  title={<code className="docs-code-inline">{axis.axis}</code>}
+                >
+                  <dl className="docs-defs">
+                    {axis.values.map((v) => (
+                      <div key={v.value}>
+                        <dt>
+                          <code className="docs-code-inline">{v.value}</code>
+                          <PreviewLinks
+                            examples={previews.variants.get(
+                              variantKey(axis.axis, v.value),
+                            )}
+                          />
+                        </dt>
+                        <dd>
+                          <Text>{v.job}</Text>
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </Sub>
+              ))
+            )}
+          </Section>
+        )}
 
         <Section id="states" title="States">
           {notApplicable(entry.states) ? (
@@ -237,7 +330,10 @@ export function ComponentDoc({ entry, examples, markdown }) {
             <dl className="docs-defs">
               {entry.states.map((s) => (
                 <div key={s.name}>
-                  <dt>{s.name}</dt>
+                  <dt>
+                    {s.name}
+                    <PreviewLinks examples={previews.states.get(s.name)} />
+                  </dt>
                   <dd>
                     <Text>{s.does}</Text>
                   </dd>
@@ -460,7 +556,7 @@ export function ComponentDoc({ entry, examples, markdown }) {
       </article>
 
       <aside className="docs-aside">
-        <Toc items={sectionsFor(entry)} />
+        <Toc items={sectionsFor(entry, { examples: more })} />
       </aside>
     </div>
   );
@@ -471,12 +567,9 @@ function Example({ example, hero = false }) {
     <figure className="docs-example" data-hero={hero || undefined}>
       {!hero && (
         <figcaption className="docs-example-caption">
-          <h3 className="docs-h3">{example.title}</h3>
-          {example.caption && (
-            <p>
-              <Text>{example.caption}</Text>
-            </p>
-          )}
+          <h3 id={exampleId(example)} className="docs-h3">
+            {example.title}
+          </h3>
         </figcaption>
       )}
       <Preview
@@ -488,11 +581,6 @@ function Example({ example, hero = false }) {
       >
         {example.element}
       </Preview>
-      {hero && example.caption && (
-        <figcaption className="docs-example-caption docs-example-caption-hero">
-          <Text>{example.caption}</Text>
-        </figcaption>
-      )}
     </figure>
   );
 }
@@ -511,6 +599,25 @@ function DoIcon() {
       aria-hidden="true"
     >
       <path d="m5 12 5 5L20 7" />
+    </svg>
+  );
+}
+
+/** Points up the page, to the examples above Variants and States. */
+function ArrowUpIcon() {
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.25"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 19V5M5 12l7-7 7 7" />
     </svg>
   );
 }

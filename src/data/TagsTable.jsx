@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { DeleteOutlined, EditOutlined, MoreOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, Flex, Input, message, Modal, theme as antdTheme } from 'antd';
-import { OverflowMenu } from '../components/OverflowMenu';
+import { Dropdown } from '../components/Dropdown';
 import { PageToolbar } from '../components/AppShell';
 import { useConfirm } from '../components/ConfirmDialog';
 import { CellMeta, DataTable, useInfiniteRows } from '../components/DataTable';
@@ -140,7 +140,7 @@ export function TagsTable({ onAction }) {
         onCell: () => ({ style: { paddingBlock: 0 }, onClick: (e) => e.stopPropagation() }),
         render: (_, record) =>
           !isEditing(record) && (
-            <OverflowMenu
+            <Dropdown
               title={record.name}
               placement="bottomRight"
               menu={{
@@ -155,7 +155,7 @@ export function TagsTable({ onAction }) {
               <Tooltip title="More actions">
                 <Button type="text" size="small" icon={<MoreOutlined />} aria-label={`More actions for ${record.name}`} />
               </Tooltip>
-            </OverflowMenu>
+            </Dropdown>
           ),
       },
     ];

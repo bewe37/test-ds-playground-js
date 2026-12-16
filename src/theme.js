@@ -80,6 +80,18 @@ function applyFixes(token, components) {
   components.Radio = { ...components.Radio, radioColor: token.colorTextLightSolid };
   // Same for the switch handle on the checked track.
   components.Switch = { ...components.Switch, handleBg: token.colorTextLightSolid };
+  // And for Tour's primary Next button: colorPrimary words on colorWhite, on a colorPrimary card, all
+  // #eeeeee in dark mode. The button is an antd Button, which declares the global colours again on
+  // itself, so a colorWhite set on Tour stops short of it: set it on Button, whose own styles never
+  // read it. Its hover, fixed by Figma at #f0f0f0, follows the new fill as antd derives it
+  // (colorBgTextHover laid over it), which in light is the same #f0f0f0.
+  const textHover = token.colorBgTextHover.match(/[\d.]+/g).map(Number);
+  const textHoverHex = `#${textHover.slice(0, 3).map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+  components.Button = { ...components.Button, colorWhite: token.colorTextLightSolid };
+  components.Tour = {
+    ...components.Tour,
+    primaryNextBtnHoverBg: mixHex(token.colorTextLightSolid, textHoverHex, textHover[3]),
+  };
 
   // Solid danger buttons use dangerColor, which Figma sets to the on-primary colour: dark text in
   // dark mode, where the primary is light. On red it needs light text in both modes.
@@ -96,6 +108,10 @@ function applyFixes(token, components) {
   }
   // Badge counts and ribbons sit on status colours (red, green, ...), so the same applies.
   components.Badge = { ...components.Badge, colorTextLightSolid: token.colorWhite };
+  // A ribbon with no `color` is filled with Badge's colorPrimary, which nothing else in Badge reads.
+  // Where the primary is as light as those words (dark mode: both #eeeeee), fill it with the primary's
+  // background instead (#303036), a dark grey the words read on. Light keeps its #151515 ribbon.
+  if (token.colorPrimary === token.colorWhite) components.Badge.colorPrimary = token.colorPrimaryBg;
 
   // antd pads the popover body with innerPadding, fixed at 12 on every side. Figma pads it with
   // paddingSM top and bottom and padding left and right.
@@ -125,7 +141,15 @@ function applyFixes(token, components) {
   // the white dialog; it takes the dialog's instead.
   components.Modal = { ...components.Modal, fontWeightStrong: token.fontWeightNormal ?? 500, headerBg: 'transparent' };
   components.Steps = { ...components.Steps, finishIconBorderColor: token.colorPrimary };
-  components.Slider = { ...components.Slider, trackHoverBg: token.colorTextQuaternary };
+  // The slider's hover and focus colours are antd's blue in Figma: the track and the handle's ring on
+  // hover (colorPrimaryBorderHover), and the 6px halo round a focused or held handle. Neutral instead,
+  // the halo the theme's hover fill (a soft step of the text colour, as antd's own is of colorPrimary).
+  components.Slider = {
+    ...components.Slider,
+    trackHoverBg: token.colorTextQuaternary,
+    colorPrimaryBorderHover: token.colorTextQuaternary,
+    handleActiveOutlineColor: token.colorFillContentHover,
+  };
 }
 
 // Floating surfaces (tooltips, popovers, dropdowns, menus, pickers, modals, notifications) get a
@@ -159,6 +183,8 @@ function applyFloatingSurfaces(token, components, mode) {
   // These read the general shadow tokens, which non-floating components share, so override them per component.
   for (const name of ['Modal', 'Notification', 'Message']) components[name] = { ...components[name], boxShadow };
   components.Tour = { ...components.Tour, boxShadowTertiary: boxShadow };
+  // Drawers (the phone sidebar, bottom sheets) too: antd's own are soft white glows in dark.
+  for (const side of ['Left', 'Right', 'Up', 'Down']) components.Drawer = { ...components.Drawer, [`boxShadowDrawer${side}`]: boxShadow };
 
   // In light mode they sit on white, outlined, rather than on Figma's grey #fafafa / #f4f4f4.
   // Figma sets colorBgElevated per component too, so override it on each floating one.

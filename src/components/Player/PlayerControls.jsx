@@ -13,7 +13,8 @@ import {
   ZoomInOutlined,
   ZoomOutOutlined,
 } from '@ant-design/icons';
-import { Button, Dropdown } from 'antd';
+import { Button } from 'antd';
+import { Dropdown } from '../Dropdown';
 import { Chevron, submenuArrow } from '../icons/Chevron';
 import { Tooltip } from '../Tooltip';
 import { typography } from '../../theme';
@@ -741,7 +742,7 @@ export function PlayerControls({
           )}
           {onRateChange && (
             <Dropdown
-              trigger={['click']}
+              label="Playback speed"
               menu={{
                 items: rates.map((r) => ({ key: String(r), label: `${r}×` })),
                 selectable: true,
@@ -757,7 +758,7 @@ export function PlayerControls({
             </Dropdown>
           )}
           {settingsMenu && (
-            <Dropdown trigger={['click']} menu={{ expandIcon: submenuArrow, ...settingsMenu }}>
+            <Dropdown label="Settings" menu={{ expandIcon: submenuArrow, ...settingsMenu }}>
               <Tooltip title="Settings">
                 <Button type="text" icon={<SettingOutlined />} aria-label="Settings" />
               </Tooltip>
@@ -765,7 +766,7 @@ export function PlayerControls({
           )}
           {streams?.length > 1 && (
             <Dropdown
-              trigger={['click']}
+              label="Stream"
               menu={{
                 items: streams.map((s) => ({ key: s.key, label: s.label })),
                 selectable: true,

@@ -3,22 +3,25 @@
 import { useId } from 'react';
 import { HolderOutlined, MoreOutlined } from '@ant-design/icons';
 import { Avatar, Button, Checkbox, theme as antdTheme } from 'antd';
-import { OverflowMenu } from '../OverflowMenu';
+import { Dropdown } from '../Dropdown';
 import { typography } from '../../theme';
 import { PlayingIcon } from '../icons/PlayingIcon';
 import { avatarColor } from '../people';
 import { usePlaylistTokens } from '../playlistTokens';
+import { Thumbnail } from '../Thumbnail';
 import { Tooltip } from '../Tooltip';
 import './MediaCard.css';
 
 // Prism "Playlist / Clip row" (Figma 26211:67692) as a card for any list or grid of media: a 16:9
 // thumbnail with the duration over its corner, the title and a line or two of details, and around them
 // whatever the app gives it: a checkbox to select it, its number (or the playing mark), a drag handle,
-// the people who've commented, and a More menu. In a row (a list) or stacked (a grid).
+// the people who've commented, and a More menu. A row in a list; for a grid of groups, see Collection
+// Card. Under 380px wide inside its padding the picture is 80px; under 340px the avatars go, so the
+// title keeps its room. The picture is Thumbnail, shared with it.
 //
 // States: hovered (a light fill, pointer only), playing (aria-current: the active fill, the playing mark
 // in place of the number), selected (the checkbox ticked), draggable (the handle replaces the number on
-// hover). The title is the card's one action: a button whose hit area covers the card, under the
+// hover; while dragging, faded, with a line where it would land). The title is the card's one action: a button whose hit area covers the card, under the
 // checkbox, handle, people and More, which keep their own clicks.
 
 /**
@@ -33,13 +36,14 @@ import './MediaCard.css';
  * @param {import('react').ReactNode[]} [props.details] Lines under the title, each cut with an ellipsis (e.g. where and when).
  * @param {string[]} [props.description] Said to screen readers with the title, not shown.
  * @param {(e: import('react').MouseEvent<HTMLButtonElement>) => void} [props.onClick] The card's action (play it). Without it, the title is plain text and there's no hover.
- * @param {'row' | 'stacked'} [props.layout] Thumbnail beside the text, or above it. Row by default.
- * @param {number} [props.index] Its number, in the lead (row): its place in the list.
+ * @param {number} [props.index] Its number, in the lead: its place in the list.
  * @param {boolean} [props.playing] The one playing: the active fill, the playing mark for its number, and "Now playing" said.
  * @param {boolean} [props.selected]
  * @param {(selected: boolean, shiftKey: boolean) => void} [props.onSelectedChange] Shows the checkbox. Shift says a range was meant.
  * @param {boolean} [props.draggable] It can be dragged (the app wires the drag events): a handle shows on hover, in place of the number.
- * @param {MediaCardPerson[]} [props.people] Shown as overlapping avatars, three and a "+N" (row, wide enough).
+ * @param {boolean} [props.dragging] It's the one being dragged: faded, in place, until it lands.
+ * @param {'before' | 'after'} [props.dropSide] Where a dragged card would land if dropped here: a line on that side.
+ * @param {MediaCardPerson[]} [props.people] Shown as overlapping avatars, three and a "+N"; hidden on a card under 340px wide inside its padding.
  * @param {string} [props.peopleLabel] What the avatars mean, e.g. "Comments from Amy, John".
  * @param {import('antd').MenuProps} [props.menu] Shows the More button and its menu.
  * @param {boolean} [props.hovered] Shows the hover look without a pointer over it, for previews and docs.
@@ -55,12 +59,13 @@ export function MediaCard({
   details = [],
   description = [],
   onClick,
-  layout = 'row',
   index,
   playing = false,
   selected = false,
   onSelectedChange,
   draggable = false,
+  dragging = false,
+  dropSide,
   people = [],
   peopleLabel,
   menu,
@@ -73,7 +78,6 @@ export function MediaCard({
   const { token } = antdTheme.useToken();
   const pl = usePlaylistTokens();
   const detailsId = useId();
-  const stacked = layout === 'stacked';
   const meta = { fontSize: token.fontSizeSM, lineHeight: token.lineHeightSM, fontWeight: token.fontWeightLight };
   const titleStyle = { fontSize: token.fontSize, lineHeight: token.lineHeight, fontWeight: token.fontWeightNormal };
   // Text SM's 12/20 pair. With 12px alone, avatars keep the body ratio (18.86px), and the fractional
@@ -81,7 +85,7 @@ export function MediaCard({
   const initialsStyle = { fontSize: token.fontSizeSM, lineHeight: token.lineHeightSM };
   const shownDetails = details.filter(Boolean);
   const said = [duration && `Duration ${duration}`, playing && 'Now playing', ...description].filter(Boolean);
-  const hasLead = !stacked && (Boolean(onSelectedChange) || index != null || playing || draggable);
+  const hasLead = Boolean(onSelectedChange) || index != null || playing || draggable;
 
   const checkbox = onSelectedChange && (
     <Checkbox
@@ -94,21 +98,22 @@ export function MediaCard({
   // Only for the pointer: keyboard and touch move items from the More menu.
   const grip = draggable && <HolderOutlined className="media-card-grip media-card-raised" aria-hidden />;
   const more = menu && (
-    <OverflowMenu title={title} placement="bottomRight" menu={menu}>
+    <Dropdown title={title} placement="bottomRight" menu={menu}>
       <Tooltip title="More actions">
         <Button type="text" size="small" icon={<MoreOutlined />} aria-label={`More actions for ${title}`} className="media-card-raised media-card-more" />
       </Tooltip>
-    </OverflowMenu>
+    </Dropdown>
   );
 
   return (
     <Root
       className={['media-card', className].filter(Boolean).join(' ')}
-      data-layout={layout}
       data-interactive={onClick ? '' : undefined}
       data-hovered={hovered || undefined}
       data-selected={selected || undefined}
       data-draggable={draggable || undefined}
+      data-dragging={dragging || undefined}
+      data-drop={dropSide}
       aria-current={playing || undefined}
       draggable={draggable || undefined}
       {...rest}
@@ -119,22 +124,12 @@ export function MediaCard({
         '--media-card-index': pl.itemIndexColor,
         '--media-card-title': pl.itemTitleColor,
         '--media-card-details': pl.itemDescriptionColor,
-        '--media-card-thumbnail-bg': pl.thumbnailBg,
-        '--media-card-thumbnail-radius': `${pl.thumbnailBorderRadius}px`,
-        '--media-card-thumbnail-outline': pl.thumbnailOutline,
-        '--media-card-line': `${token.lineWidth}px`,
-        '--media-card-badge-bg': pl.thumbnailBadgeBg,
-        '--media-card-badge-color': pl.thumbnailBadgeColor,
-        '--media-card-badge-radius': `${pl.thumbnailBadgeBorderRadius}px`,
-        '--media-card-badge-inset': `${token.paddingXXS}px`,
         '--media-card-focus': token.colorPrimary,
-        gap: stacked ? token.marginXS : token.marginSM,
-        // In a row, the end padding puts the small More button's centre under a select's arrow above it
+        gap: token.marginSM,
+        // The end padding puts the small More button's centre under a select's arrow above it
         // (e.g. a Sort select over the list): the select's padding plus half its arrow, less half the
         // button (12 + 6 - 12 = 6).
-        padding: stacked
-          ? token.paddingXS
-          : `${token.paddingXS}px ${menu ? token.controlPaddingHorizontal + token.fontSizeIcon / 2 - token.controlHeightSM / 2 : token.marginSM}px ${token.paddingXS}px ${token.marginSM}px`,
+        padding: `${token.paddingXS}px ${menu ? token.controlPaddingHorizontal + token.fontSizeIcon / 2 - token.controlHeightSM / 2 : token.paddingSM}px ${token.paddingXS}px ${token.paddingSM}px`,
         // The theme's type, so it reads the same wherever it's put.
         fontFamily: token.fontFamily,
         letterSpacing: typography.style.letterSpacing,
@@ -158,18 +153,7 @@ export function MediaCard({
         </div>
       )}
 
-      <div className="media-card-thumbnail">
-        {/* draggable={false}: dragging the card carries the card, not a copy of the image. */}
-        {thumbnail && <img src={thumbnail} alt="" loading="lazy" decoding="async" draggable={false} />}
-        {duration && (
-          <span className="media-card-duration" aria-hidden style={{ ...meta, paddingInline: token.paddingXXS }}>
-            {duration}
-          </span>
-        )}
-        {/* Stacked, the checkbox and handle sit over the picture's top corners. */}
-        {stacked && checkbox && <span className="media-card-overlay media-card-overlay-start">{checkbox}</span>}
-        {stacked && grip && <span className="media-card-overlay media-card-overlay-end">{grip}</span>}
-      </div>
+      <Thumbnail className="media-card-thumbnail" size="small" src={thumbnail} badge={duration} />
 
       <div className="media-card-body">
         <div className="media-card-info">
@@ -181,7 +165,6 @@ export function MediaCard({
               onClick={onClick}
               style={titleStyle}
             >
-              {stacked && playing && <PlayingIcon className="media-card-title-mark" />}
               {title}
             </button>
           ) : (
@@ -205,7 +188,7 @@ export function MediaCard({
           )}
         </div>
 
-        {people.length > 0 && !stacked && (
+        {people.length > 0 && (
           <div className="media-card-people media-card-raised" role="img" aria-label={peopleLabel ?? `With ${people.map((p) => p.name).join(', ')}`}>
             {/* The "+N" avatar is solid (overlapping avatars don't show through) with body text, so it reads in both modes. */}
             <Avatar.Group size="small" max={{ count: 3, style: { ...initialsStyle, backgroundColor: token.colorBorder, color: token.colorText } }}>

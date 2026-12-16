@@ -1,6 +1,5 @@
-import CodeSet from "../examples/empty-state/CodeSet";
-import InATable from "../examples/empty-state/InATable";
-import NoAction from "../examples/empty-state/NoAction";
+import Default from "../examples/empty-state/Default";
+import OnAnotherSurface from "../examples/empty-state/OnAnotherSurface";
 
 const entry = {
   slug: "empty-state",
@@ -20,25 +19,19 @@ const entry = {
 
   examples: [
     {
-      component: CodeSet,
-      file: "empty-state/CodeSet.jsx",
-      title: "A new code set",
+      component: Default,
+      file: "empty-state/Default.jsx",
+      title: "Default",
       caption:
-        "A keypad with its key wells empty, on the page’s ground. Move the pointer over it; then add a code and the empty state gives way to the list.",
+        "In a table with no rows, as the app’s lists use it: `locale.emptyText` fills the body with an index drawer with no cards, what’s missing and what it’s for, and `action`, the way to add the first. Move the pointer over the drawer: a divider stands up under it.",
     },
     {
-      component: InATable,
-      file: "empty-state/InATable.jsx",
-      title: "In a table’s body",
+      component: OnAnotherSurface,
+      file: "empty-state/OnAnotherSurface.jsx",
+      title: "On another surface",
       caption:
-        "No datasets at all: the header stays and the body holds an empty index drawer. The toolbar above has the primary button, so this one is a default one.",
-    },
-    {
-      component: NoAction,
-      file: "empty-state/NoAction.jsx",
-      title: "No action here",
-      caption:
-        "An empty playlist: clips are added under the video, so there’s no button, and the description says where.",
+        "Straight on the page’s ground: `plate` is that colour, so the figure’s solids are filled with it rather than showing as patches.",
+      shows: { axis: "plate", value: "a colour" },
     },
   ],
 
@@ -48,7 +41,7 @@ const entry = {
       values: [
         {
           value: "'drawer'",
-          job: "An open card-index drawer with dividers and no cards: a list of datasets (DatasetsTable.jsx:87).",
+          job: "An open card-index drawer with dividers and no cards: a list of datasets (DatasetsTable.jsx:128).",
         },
         {
           value: "'keypad'",
@@ -139,7 +132,7 @@ const entry = {
     {
       name: "plate",
       type: "string",
-      default: "`colorBgContainer`",
+      default: "colorBgContainer",
       description:
         "The colour of the surface behind it, which the figure’s solids are filled with.",
     },
@@ -170,7 +163,7 @@ const entry = {
         id: "rule/empty-state-figure-is-the-container",
         rule: "When you pick the figure, choose the one that draws what holds these things, empty, instead of any figure that looks nice, because the drawing is what the page would look like with nothing in it.",
         evidence:
-          "Each figure’s file says what it’s the empty state of (public/hairline/drawer.js, keypad.js, slots.js), and each is used for exactly that: DatasetsTable.jsx:87, CodeSetEditor.jsx:255, PlaylistPanel.jsx:798.",
+          "Each figure’s file says what it’s the empty state of (public/hairline/drawer.js, keypad.js, slots.js), and each is used for exactly that: DatasetsTable.jsx:128, CodeSetEditor.jsx:255, PlaylistPanel.jsx:798.",
         dont: '<EmptyState figure="drawer" title="No clips yet" … />',
         do: '<EmptyState figure="slots" title="No clips yet" … />',
       },
@@ -186,7 +179,7 @@ const entry = {
         id: "rule/empty-state-none-at-all",
         rule: "When a search or filter finds nothing, show a plain line instead of the Empty State, and keep the Empty State for when there are none at all, because they’re different absences: one needs a first thing, the other a different search.",
         evidence:
-          "DatasetsTable.jsx:83–96 and PlaylistPanel.jsx:788–803 both split them this way.",
+          "DatasetsTable.jsx:122–137 and PlaylistPanel.jsx:788–803 both split them this way.",
         dont: 'emptyText: <EmptyState figure="drawer" title="No datasets yet" … />',
         do: 'emptyText: query.trim() ? <p>No datasets match “{query.trim()}”</p> : <EmptyState figure="drawer" title="No datasets yet" … />',
       },
@@ -194,7 +187,7 @@ const entry = {
         id: "rule/empty-state-action-repeats-the-page",
         rule: "When the page has its own way to add one, repeat it as `action` with the same words and icon; when the way is elsewhere on the screen, leave `action` out and say where in the description, instead of inventing a second way to add.",
         evidence:
-          "DatasetsTable.jsx:66 and :91 (Add New Dataset, both with `PlusOutlined`); CodeSetEditor.jsx:260 (Add code); PlaylistPanel.jsx:801 (“press Clip under the video”, no action).",
+          "DatasetsTable.jsx:102 and :132 (Add New Dataset, both with `PlusOutlined`); CodeSetEditor.jsx:260 (Add code); PlaylistPanel.jsx:801 (“press Clip under the video”, no action).",
         dont: "action={<Button>Create your first dataset</Button>}",
         do: "action={<Button icon={<PlusOutlined />} onClick={add}>Add New Dataset</Button>}",
       },
@@ -202,7 +195,7 @@ const entry = {
         id: "rule/empty-state-one-primary",
         rule: "When the page’s toolbar already shows the primary add button, make the Empty State’s button a default one; make it primary only when it’s the page’s one way to add, because a page has one primary action.",
         evidence:
-          "DatasetsTable.jsx:66 (primary in the toolbar) with :91 (default in the Empty State); CodeSetEditor.jsx:260 (primary: the code set page has no toolbar button for it).",
+          "DatasetsTable.jsx:102 (primary in the toolbar) with :132 (default in the Empty State); CodeSetEditor.jsx:260 (primary: the code set page has no toolbar button for it).",
         dont: '<PageToolbar actions={<Button type="primary">Add New Dataset</Button>} /> … action={<Button type="primary">Add New Dataset</Button>}',
         do: '<PageToolbar actions={<Button type="primary">Add New Dataset</Button>} /> … action={<Button icon={<PlusOutlined />}>Add New Dataset</Button>}',
       },
@@ -214,7 +207,7 @@ const entry = {
     ],
     limits: [
       "The description wraps at 360px (EmptyState.jsx:44), balanced; the figure is a fixed 200px and doesn’t shrink, so it spills out of a room under 200px.",
-      "Measured (Playwright, 1440×900, dark, the code set example in rooms from 400px down): it reads well down to 232px, the 200px figure plus 16px each side. There the code set’s description takes 3 lines and the datasets’ (97 characters) 4. Narrower, the figure doesn’t shrink: at 200px it meets the edges, and below that it spills out. Criterion: the whole figure inside the room and the description in 4 lines or fewer.",
+      "Measured (Playwright, 1440×900, dark, the keypad figure with the code set’s words, in rooms from 400px down): it reads well down to 232px, the 200px figure plus 16px each side. There the code set’s description takes 3 lines and the datasets’ (97 characters) 4. Narrower, the figure doesn’t shrink: at 200px it meets the edges, and below that it spills out. Criterion: the whole figure inside the room and the description in 4 lines or fewer.",
     ],
   },
 
@@ -325,7 +318,7 @@ const entry = {
     "src/components/EmptyState/HairlineFigure.jsx (loading, colours, aria-hidden)",
     "public/hairline/drawer.js, keypad.js, slots.js (what each figure is the empty state of; what it does under the pointer)",
     "public/hairline/kernel.js (prefers-reduced-motion)",
-    "Call sites: src/data/DatasetsTable.jsx:86, src/app/(code)/code-sets/[id]/CodeSetEditor.jsx:254, src/components/PlaylistPanel/PlaylistPanel.jsx:797 (the playlist panel has no docs page of its own)",
+    "Call sites: src/data/DatasetsTable.jsx:127, src/app/(code)/code-sets/[id]/CodeSetEditor.jsx:254, src/components/PlaylistPanel/PlaylistPanel.jsx:797 (the playlist panel has no docs page of its own)",
     "No story: src/stories/Empty.stories.jsx is antd’s Empty, not this.",
   ],
   conflicts: [],

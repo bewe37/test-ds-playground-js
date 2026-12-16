@@ -1,4 +1,7 @@
-import Settings from "../examples/antd-switch/Settings";
+import Default from "../examples/antd-switch/Default";
+import Small from "../examples/antd-switch/Small";
+import Disabled from "../examples/antd-switch/Disabled";
+import Loading from "../examples/antd-switch/Loading";
 
 const entry = {
   slug: "antd-switch",
@@ -14,11 +17,33 @@ const entry = {
 
   examples: [
     {
-      component: Settings,
-      file: "antd-switch/Settings.jsx",
-      title: "Settings",
+      component: Default,
+      file: "antd-switch/Default.jsx",
+      title: "Default",
       caption:
-        "Whether a property is required, whether a detail shows in the table, and a small one in a dense row. In dark mode the handle is dark on the light track.",
+        "One setting, off, named by its label. Flip it: on, the track is the primary colour, and in dark mode the handle is dark on it.",
+    },
+    {
+      component: Small,
+      file: "antd-switch/Small.jsx",
+      title: "Small",
+      caption: '`size="small"`: for a dense row of settings.',
+      shows: { axis: "size", value: "small" },
+    },
+    {
+      component: Disabled,
+      file: "antd-switch/Disabled.jsx",
+      title: "Disabled",
+      caption: "`disabled`: shows its setting, greyed, but can’t be flipped.",
+      shows: { state: "Disabled" },
+    },
+    {
+      component: Loading,
+      file: "antd-switch/Loading.jsx",
+      title: "Loading",
+      caption:
+        "`loading`: a spinner in the handle while the change is saved; it can’t be flipped until then.",
+      shows: { state: "Loading" },
     },
   ],
 
@@ -61,8 +86,12 @@ const entry = {
       does: "Space or Enter, or a click, flips it. Off, the track is `colorTextQuaternary` grey; on, the primary colour.",
     },
     {
-      name: "Disabled and loading",
-      does: "Not used in the app.",
+      name: "Disabled",
+      does: "`disabled`: shows its setting, greyed, but can’t be focused or flipped. Not used in the app (antd’s).",
+    },
+    {
+      name: "Loading",
+      does: "`loading`: a spinner in the handle, and it can’t be flipped, while a change is saved. Not used in the app (antd’s).",
     },
   ],
 
@@ -143,7 +172,7 @@ const entry = {
     "src/theme.js (applyFixes)",
     "src/app/globals.css",
     "tokens/light.json, tokens/dark.json (Figma’s Switch values)",
-    "src/stories/Switch.stories.jsx",
+    "src/stories/Switch.stories.jsx (AllVariants: small, loading, disabled)",
     "node_modules/antd/es/switch/style/index.js (handleBg paints the handle in both states; genFocusStyle)",
     "Call sites counted across src/app, src/components and src/data: 4",
     "Computed styles on this page in both modes, focus reached with the keyboard; axe-core on this page in both modes",

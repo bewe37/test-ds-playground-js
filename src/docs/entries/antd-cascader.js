@@ -1,5 +1,7 @@
-import Round from "../examples/antd-cascader/Round";
-import EventTags from "../examples/antd-cascader/EventTags";
+import Default from "../examples/antd-cascader/Default";
+import Multiple from "../examples/antd-cascader/Multiple";
+import Panel from "../examples/antd-cascader/Panel";
+import Disabled from "../examples/antd-cascader/Disabled";
 
 const entry = {
   slug: "antd-cascader",
@@ -15,18 +17,33 @@ const entry = {
 
   examples: [
     {
-      component: Round,
-      file: "antd-cascader/Round.jsx",
-      title: "Round",
+      component: Default,
+      file: "antd-cascader/Default.jsx",
+      title: "Default",
       caption:
-        "A match’s round, through its competition and season. The path picked takes the toned-down selected fill in each column; the menu floats on the outlined surface.",
+        "A country, then a city in it. Open it: the menu floats on the outlined surface, and the path picked takes the toned-down selected fill.",
     },
     {
-      component: EventTags,
-      file: "antd-cascader/EventTags.jsx",
-      title: "Several tags, in the page",
+      component: Multiple,
+      file: "antd-cascader/Multiple.jsx",
+      title: "Multiple",
       caption:
-        "`Cascader.Panel` with `multiple`: the columns without a field, each option with a checkbox. A whole tag type checked (Phase) shows the tick, drawn in the on-primary colour; a part-checked one (Event) a square.",
+        "`multiple`: a checkbox on each option. A whole country ticked shows the tick, drawn in the on-primary colour; part of one, a square.",
+      shows: { axis: "multiple", value: "true" },
+    },
+    {
+      component: Panel,
+      file: "antd-cascader/Panel.jsx",
+      title: "Panel",
+      caption: "`Cascader.Panel`: the columns in the page, with no field.",
+      shows: { axis: "Cascader.Panel", value: "Cascader.Panel" },
+    },
+    {
+      component: Disabled,
+      file: "antd-cascader/Disabled.jsx",
+      title: "Disabled",
+      caption: "`disabled`: can’t be opened or focused.",
+      shows: { state: "Disabled" },
     },
   ],
 
@@ -43,21 +60,21 @@ const entry = {
       change:
         "A 1px translucent outline and a faint two-part shadow (`boxShadowSecondary`), not antd’s heavy three-layer shadow.",
       why: "One edge for every floating surface, on white and on dark pages alike.",
-      source: "theme.js:131–152",
+      source: "theme.js:155–176",
     },
     {
       what: "Menu colour (light)",
       change:
         "Cascader’s `colorBgElevated` is white (`#ffffff`), outlined, not `#fafafa`.",
       why: "Floating surfaces sit on white in light mode.",
-      source: "theme.js:163–182",
+      source: "theme.js:189–208",
     },
     {
       what: "Selected fill (dark)",
       change:
         "`optionSelectedBg` and `controlItemBgActive` are `#29292e`, not Figma’s `#303036`.",
       why: "`#303036` read too light, near a hover.",
-      source: "theme.js:303–311",
+      source: "theme.js:329–337",
     },
     {
       what: "Field text on iPhone and iPad",
@@ -67,14 +84,36 @@ const entry = {
     },
   ],
 
-  variants: {
-    notApplicable:
-      "The app has no Cascader yet (no call site in src/app, src/components or src/data). For its variants, see the antd docs (linked above).",
-  },
-  states: {
-    notApplicable:
-      "No call site. For its states, see the antd docs (linked above).",
-  },
+  variants: [
+    {
+      axis: "multiple",
+      values: [
+        {
+          value: "true",
+          job: "Several values, as chips in the field; each option has a checkbox. antd’s prop; no call site.",
+        },
+      ],
+    },
+    {
+      axis: "Cascader.Panel",
+      values: [
+        {
+          value: "Cascader.Panel",
+          job: "The columns laid out in the page, with no field or popup. antd’s; no call site.",
+        },
+      ],
+    },
+  ],
+  states: [
+    {
+      name: "Open",
+      does: "The columns show; arrow keys move within and across them, Enter picks.",
+    },
+    {
+      name: "Disabled",
+      does: "`disabled`: can’t be opened or focused; greyed.",
+    },
+  ],
 
   props: {
     notApplicable:
@@ -83,8 +122,8 @@ const entry = {
 
   accessibility: [
     "The field is a combobox, named by its label (`htmlFor` and `id`). Each column is a menu of `menuitemcheckbox` items: arrow keys move within and across columns, Enter picks.",
-    "Each option’s name includes its arrow icon’s (“Premier League right”): antd’s.",
-    "axe flags the open field’s `aria-owns`, which points at a listbox id that isn’t rendered (antd’s). No contrast failures on this page in either mode.",
+    "Each option’s name includes its arrow icon’s (“France right”): antd’s.",
+    "axe flags the open field’s `aria-owns`, which points at a listbox id that isn’t rendered (antd’s). axe fails the placeholder (“Select a city”), Select’s `colorTextPlaceholder`: 3.0:1 dark, 2.4:1 light, as on [Auto Complete](/docs/antd-auto-complete).",
   ],
 
   tokens: [
@@ -157,15 +196,16 @@ const entry = {
     "node_modules/antd/es/cascader/style",
     "src/stories/Cascader.stories.jsx",
     "Call sites: none in src/app, src/components or src/data",
+    "antd’s Cascader API (https://ant.design/components/cascader): `multiple`, `Cascader.Panel`, `disabled`",
     "Measured on this page: computed colours, axe (dark and light)",
   ],
   conflicts: [
-    "theme.js:105–107 keeps a Select’s picked option at the normal weight, since the tick and fill already mark it; Cascader’s picked options stay bold (Figma’s `optionSelectedFontWeight` 600, measured 600 here).",
+    "theme.js:121–123 keeps a Select’s picked option at the normal weight, since the tick and fill already mark it; Cascader’s picked options stay bold (Figma’s `optionSelectedFontWeight` 600, measured 600 here).",
     "floating.css:44–50 pads `.ant-select-dropdown`, a class Cascader’s menu also has, but antd’s own padding wins: measured 0px. Not counted as an adjustment.",
   ],
   guessed: [],
   defects: [
-    "Dark: the field’s ground is `#181819` (Select’s `selectorBg`, as Figma exports it), not the `#161617` of inputs and date pickers beside it, because theme.js:229–231 moves only `colorBgContainer`. Smallest fix: move `selectorBg` there too when it equals the old container colour.",
+    "Dark: the field’s ground is `#181819` (Select’s `selectorBg`, as Figma exports it), not the `#161617` of inputs and date pickers beside it, because theme.js:255–257 moves only `colorBgContainer`. Smallest fix: move `selectorBg` there too when it equals the old container colour.",
   ],
 };
 

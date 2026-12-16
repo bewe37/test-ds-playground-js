@@ -119,8 +119,8 @@ export const ClipRow = memo(function ClipRow({
         if (e.detail < 2) onPlay(clip);
       }}
       data-clip-id={clip.id}
-      data-dragging={dragging || undefined}
-      data-drop={dropSide}
+      dragging={dragging}
+      dropSide={dropSide}
       data-leaving={leaving || undefined}
       inert={leaving || undefined}
       aria-hidden={leaving || undefined}

@@ -1,4 +1,8 @@
-import Venue from "../examples/antd-auto-complete/Venue";
+import Default from "../examples/antd-auto-complete/Default";
+import Small from "../examples/antd-auto-complete/Small";
+import Large from "../examples/antd-auto-complete/Large";
+import Disabled from "../examples/antd-auto-complete/Disabled";
+import Invalid from "../examples/antd-auto-complete/Invalid";
 
 const entry = {
   slug: "antd-auto-complete",
@@ -14,11 +18,39 @@ const entry = {
 
   examples: [
     {
-      component: Venue,
-      file: "antd-auto-complete/Venue.jsx",
-      title: "Suggestions",
+      component: Default,
+      file: "antd-auto-complete/Default.jsx",
+      title: "Default",
       caption:
-        "Type “st” to see the venues that match. Any other venue can be typed too. The list is a Select’s, with Select’s adjustments.",
+        "Type a name: it suggests the address at each domain, and any other address can be typed. The list is a Select’s, with Select’s adjustments.",
+    },
+    {
+      component: Small,
+      file: "antd-auto-complete/Small.jsx",
+      title: "Small",
+      caption: '`size="small"`: 24px tall.',
+      shows: { axis: "size", value: "small" },
+    },
+    {
+      component: Large,
+      file: "antd-auto-complete/Large.jsx",
+      title: "Large",
+      caption: '`size="large"`: 40px tall.',
+      shows: { axis: "size", value: "large" },
+    },
+    {
+      component: Disabled,
+      file: "antd-auto-complete/Disabled.jsx",
+      title: "Disabled",
+      caption: "`disabled`: can’t be typed in or focused.",
+      shows: { state: "Disabled" },
+    },
+    {
+      component: Invalid,
+      file: "antd-auto-complete/Invalid.jsx",
+      title: "Invalid",
+      caption: '`status="error"`: a red border for a value that won’t do.',
+      shows: { state: "Invalid" },
     },
   ],
 
@@ -29,18 +61,40 @@ const entry = {
         "Auto Complete is drawn by Select, with Select’s tokens, so it takes Select’s adjustments: a white list in light mode, options at 14px, the picked option at normal weight on `#29292e` in dark, no blue on a hovered pick, 4px between options, the floating outline and shadow, and 16px text on iPhone and iPad.",
       why: "antd renders AutoComplete as a Select (its class is `ant-select-auto-complete`), and has no token set of its own for it.",
       source:
-        "theme.js:105–111, 131–152, 163–182, 303–311; floating.css:44–56; globals.css:44–64",
+        "theme.js:121–127, 155–176, 189–208, 329–337; floating.css:44–56; globals.css:44–64",
     },
   ],
 
-  variants: {
-    notApplicable:
-      "The app doesn’t use Auto Complete (0 call sites). See the antd docs (linked above).",
-  },
-  states: {
-    notApplicable:
-      "The app doesn’t use Auto Complete (0 call sites). See the antd docs (linked above).",
-  },
+  variants: [
+    {
+      axis: "size",
+      values: [
+        {
+          value: "small",
+          job: "24px tall (`controlHeightSM`). antd’s prop; no call site.",
+        },
+        { value: "middle", job: "The default: 32px tall." },
+        {
+          value: "large",
+          job: "40px tall (`controlHeightLG`). antd’s prop; no call site.",
+        },
+      ],
+    },
+  ],
+  states: [
+    {
+      name: "Open",
+      does: "Typing shows the suggestions that match; arrow keys move through them, Enter picks one.",
+    },
+    {
+      name: "Disabled",
+      does: "`disabled`: can’t be typed in or focused; greyed.",
+    },
+    {
+      name: "Invalid",
+      does: '`status="error"`: a red border. Say what’s wrong in words beside it, as [Input Field](/docs/input-field) does.',
+    },
+  ],
 
   props: {
     notApplicable:
@@ -49,7 +103,7 @@ const entry = {
 
   accessibility: [
     "A `combobox` with a `listbox` popup of suggestions. Arrow keys move through them, Enter picks one, Escape closes the list; typing goes on as normal.",
-    "Its name comes from a `label` `htmlFor` its `id`, as in the example, or an `aria-label`.",
+    "Its name comes from a `label` `htmlFor` its `id`, as in the examples, or an `aria-label`.",
     "axe fails the placeholder in both modes: `#656565` on `#181819` in dark (3.0:1) and `#a8a8a8` on white in light (2.4:1), as Select’s (see Defects). Nothing else fails.",
   ],
 
@@ -120,10 +174,11 @@ const entry = {
     "src/stories/AutoComplete.stories.jsx",
     "node_modules/antd/es/auto-complete/AutoComplete.js (renders Select with prefixCls `select`); antd’s theme interface has no AutoComplete entry",
     "Call sites counted across src/app, src/components and src/data: 0",
+    "antd’s AutoComplete API (https://ant.design/components/auto-complete): `size`, `disabled`, `status`",
     "Computed styles on this page in both modes, with the list open; axe-core on this page in both modes",
   ],
   conflicts: [
-    "theme.js:171 gives AutoComplete its own white `colorBgElevated`, and Figma exports an AutoComplete token set (dark’s `optionActiveBg` there is 4% black, which wouldn’t show). Neither reaches it: antd v6 draws it with Select’s tokens. Measured, a keyboard-active suggestion in dark is Select’s 8% white, and the list is white in light because Select’s is.",
+    "theme.js:197 gives AutoComplete its own white `colorBgElevated`, and Figma exports an AutoComplete token set (dark’s `optionActiveBg` there is 4% black, which wouldn’t show). Neither reaches it: antd v6 draws it with Select’s tokens. Measured, a keyboard-active suggestion in dark is Select’s 8% white, and the list is white in light because Select’s is.",
   ],
   guessed: [],
   defects: [

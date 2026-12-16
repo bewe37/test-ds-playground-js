@@ -342,12 +342,6 @@ svg.wizard-pitch * {
   }
 }
 
-.wizard-drag {
-  flex-shrink: 0;
-  color: var(--wizard-color-text-quaternary);
-  cursor: grab;
-}
-
 /* A row's grip: drag it to move the row, or focus it and press the up or down arrow. */
 .wizard-grip {
   display: flex;
@@ -391,11 +385,15 @@ svg.wizard-pitch * {
   position: relative;
 }
 
-[data-dragging] {
+/* Scoped to the rows that sort: bare, these matched anything on any page with the attribute (the coding
+   page's timeline, while it's dragged), since every stylesheet is global. */
+.wizard-card[data-dragging],
+.wizard-detail-row[data-dragging] {
   opacity: 0.4;
 }
 
-[data-drop]::before {
+.wizard-card[data-drop]::before,
+.wizard-detail-row[data-drop]::before {
   content: '';
   position: absolute;
   inset-inline: 0;
@@ -765,15 +763,6 @@ svg.wizard-pitch * {
     column-gap: 8px;
     row-gap: 4px;
     padding: 10px 4px 10px 12px;
-  }
-
-  .wizard-card-head:has(> .wizard-drag) {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: 'drag name end' 'drag chips end';
-  }
-
-  .wizard-card-head > .wizard-drag {
-    grid-area: drag;
   }
 
   .wizard-card-name {

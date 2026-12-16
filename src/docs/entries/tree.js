@@ -1,5 +1,8 @@
-import MatchTags from "../examples/tree/MatchTags";
-import WithEditor from "../examples/tree/WithEditor";
+import Default from "../examples/tree/Default";
+import MoreMenu from "../examples/tree/MoreMenu";
+import Pending from "../examples/tree/Pending";
+import Selected from "../examples/tree/Selected";
+import WithMeta from "../examples/tree/WithMeta";
 
 const entry = {
   slug: "tree",
@@ -13,18 +16,41 @@ const entry = {
 
   examples: [
     {
-      component: MatchTags,
-      file: "tree/MatchTags.jsx",
-      title: "A match’s tags",
+      component: Default,
+      file: "tree/Default.jsx",
+      title: "Default",
       caption:
-        "Pick a row to select it; it’s outlined. Delete Team from its ⋯ menu: Player and Coach go with it, so it asks first. Delete Venue and it goes at once.",
+        "A root and the items under it, each nested a step in and joined to its parent by lines.",
     },
     {
-      component: WithEditor,
-      file: "tree/WithEditor.jsx",
-      title: "Beside its editor",
+      component: WithMeta,
+      file: "tree/WithMeta.jsx",
+      title: "With meta",
       caption:
-        "The editor beside the tree sets up the tag picked in it. Change How many and the row’s quieter text follows, with “per team” for a tag under Team.",
+        "`meta`: quieter text after the label, a short fact about the item.",
+      shows: { axis: "item.meta", value: "set" },
+    },
+    {
+      component: MoreMenu,
+      file: "tree/MoreMenu.jsx",
+      title: "More menu",
+      caption:
+        "`menuItems`: a ⋯ at each row’s end, named for the row by its `name`. Delete takes the items under it too.",
+      shows: { axis: "menuItems", value: "set" },
+    },
+    {
+      component: Pending,
+      file: "tree/Pending.jsx",
+      title: "Pending",
+      caption: "`pending`: being added. Outlined, and it can’t be opened yet.",
+      shows: { axis: "item.pending", value: "true" },
+    },
+    {
+      component: Selected,
+      file: "tree/Selected.jsx",
+      title: "Selected",
+      caption: "`selectedId` and `onSelect`: pick a row and it’s outlined.",
+      shows: { state: "Selected" },
     },
   ],
 
@@ -80,7 +106,7 @@ const entry = {
     },
     {
       name: "Menu open",
-      does: "antd’s dropdown beside the ⋯ on wider screens; a sheet from the bottom on a phone (Overflow Menu).",
+      does: "antd’s dropdown beside the ⋯ on wider screens; a sheet from the bottom on a phone (Dropdown).",
     },
   ],
 
@@ -150,17 +176,13 @@ const entry = {
         text: "A short flat list of things each opened in place to edit, with nothing nested.",
         instead: "section-card",
       },
-      {
-        text: "A file-browser hierarchy people expand, collapse and move with the arrow keys.",
-        instead: "antd-tree",
-      },
     ],
     rules: [
       {
         id: "rule/tree-item-name",
         rule: "When rows have a More menu, give every item a `name` (its label as text) instead of only a `label`, because its More button is named “More actions for {name}” and its menu’s sheet takes the name; without it every button is just “More actions”.",
         evidence:
-          "Tree.jsx:62 and :69. MatchPropertiesStep.jsx:101–102 passes `name` with `label`. The app’s other More buttons all name their row (MoreActions.jsx:22, datasets.jsx:77).",
+          "Tree.jsx:62 and :69. MatchPropertiesStep.jsx:101–102 passes `name` with `label`. The app’s other More buttons all name their row (MoreActions.jsx:22, datasets.jsx:90).",
         dont: "{ id: 'm-player', parentId: 'm-team', label: 'Player' }",
         do: "{ id: 'm-player', parentId: 'm-team', label: 'Player', name: 'Player' }",
       },
@@ -204,7 +226,7 @@ const entry = {
     'A `div` with `role="region"` named by `label`. The root is a plain `div`; the items are nested `ul`/`li` lists, so a screen reader hears each level as a list inside a list.',
     "Each row’s label is a native `button` stretched over the whole row, with `aria-pressed` saying whether it’s selected. Enter or Space selects it. See Defects below.",
     "It isn’t an ARIA tree: there are no arrow keys. Tab moves row button, then its More button, then the next row: two stops a row.",
-    "The More button is an antd text `Button` named “More actions for {name}” (“More actions” without `name`), with a “More actions” tooltip; the menu is an Overflow Menu titled with the item’s name.",
+    "The More button is an antd text `Button` named “More actions for {name}” (“More actions” without `name`), with a “More actions” tooltip; the menu is a Dropdown titled with the item’s name.",
     "A pending row’s button is `disabled`, so it’s skipped by Tab and read as unavailable.",
     "The lines between rows are CSS borders on pseudo-elements: not read.",
     "From the code. Not checked with a screen reader.",
@@ -261,11 +283,7 @@ const entry = {
   ],
 
   related: [
-    {
-      slug: "antd-tree",
-      when: "A hierarchy people expand, collapse and move through with the arrow keys.",
-    },
-    { slug: "overflow-menu", when: "The More menu on each row." },
+    { slug: "dropdown", when: "The More menu on each row." },
     { slug: "input-field", when: "The fields in the editor beside it." },
   ],
 
@@ -280,7 +298,7 @@ const entry = {
   conflicts: [],
   guessed: [
     "One call site, rendered in two places (the flow and Settings). Rules rest on it and the component’s code; a second use may show other needs.",
-    "`pending` and leaving out `menuItems` are in the code but no page uses them; written as such, with no example.",
+    "`pending` and leaving out `menuItems` are in the code but no page uses them; written as such. Their examples show the code’s behaviour, not a page’s.",
     "“When not to use” for Section Card and antd Tree: judgement. In MatchPropertiesStep.jsx, stream tags and fields are rows that open in place (its own `Row`, :271), not tree items; Section Card’s `collapsible` is the system’s nearest component for that.",
   ],
   defects: [

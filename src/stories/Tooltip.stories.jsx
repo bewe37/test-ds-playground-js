@@ -1,9 +1,16 @@
-import { Button, Flex, Tooltip } from 'antd';
+import { Button } from 'antd';
+import { Tooltip } from '../components/Tooltip';
+
+// Prism's Tooltip, the one the app uses: the page's one tooltip (TooltipLayer, mounted once in
+// .storybook/preview.jsx as in providers.jsx), moved to whatever is hovered or focused. It has no prop to
+// hold it open, so rest the pointer on a button (half a second), or Tab onto it and it shows at once.
 
 const meta = {
-  title: 'Ant Design/Data Display/Tooltip',
+  title: 'Prism/Data Display/Tooltip',
   component: Tooltip,
-  args: { title: 'Tooltip text' },
+  parameters: { layout: 'centered' },
+  args: { title: 'Tooltip text', placement: 'top' },
+  argTypes: { placement: { control: 'inline-radio', options: ['top', 'bottom', 'left', 'right'] } },
   render: (args) => (
     <Tooltip {...args}>
       <Button>Hover me</Button>
@@ -14,21 +21,30 @@ export default meta;
 
 export const Playground = {};
 
-// Tooltips are forced open so every variant is visible at once.
-export const AllVariants = {
-  render: () => (
-    <Flex vertical gap={80} align="center" style={{ padding: '64px 0' }}>
-      <Flex gap={120}>
-        <Tooltip open title="Top" placement="top"><Button>Top</Button></Tooltip>
-        <Tooltip open title="No arrow" arrow={false}><Button>No arrow</Button></Tooltip>
-        <Tooltip open title="Blue" color="blue"><Button>Preset colour</Button></Tooltip>
-        <Tooltip open title="Custom" color="#1F6FEB"><Button>Custom colour</Button></Tooltip>
-      </Flex>
-      <Flex gap={200}>
-        <Tooltip open title="Left" placement="left"><Button>Left</Button></Tooltip>
-        <Tooltip open title="Right" placement="right"><Button>Right</Button></Tooltip>
-      </Flex>
-      <Tooltip open title="Bottom" placement="bottom"><Button>Bottom</Button></Tooltip>
-    </Flex>
+// Each side, named on its button. With no room there, it flips to the other side.
+const placed = (placement, label) => ({
+  args: { placement },
+  render: (args) => (
+    <Tooltip {...args}>
+      <Button>{label}</Button>
+    </Tooltip>
+  ),
+});
+
+export const Top = placed('top', 'Top');
+export const Bottom = placed('bottom', 'Bottom');
+export const Left = placed('left', 'Left');
+export const Right = placed('right', 'Right');
+
+// A disabled button takes no pointer events, so Tooltip wraps it in a span that does: the tip says why
+// it's off and what to do about it.
+export const DisabledReason = {
+  args: { title: 'Add a title to publish' },
+  render: (args) => (
+    <Tooltip {...args}>
+      <Button type="primary" disabled>
+        Publish
+      </Button>
+    </Tooltip>
   ),
 };

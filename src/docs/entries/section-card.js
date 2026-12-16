@@ -1,7 +1,7 @@
-import Basic from "../examples/section-card/Basic";
+import ActionInTheHead from "../examples/section-card/ActionInTheHead";
 import Collapsible from "../examples/section-card/Collapsible";
-import HeadAction from "../examples/section-card/HeadAction";
-import SettingsPage from "../examples/section-card/SettingsPage";
+import Default from "../examples/section-card/Default";
+import WithSave from "../examples/section-card/WithSave";
 
 const entry = {
   slug: "section-card",
@@ -25,18 +25,27 @@ const entry = {
 
   examples: [
     {
-      component: Basic,
-      file: "section-card/Basic.jsx",
-      title: "Saving changes",
+      component: Default,
+      file: "section-card/Default.jsx",
+      title: "Default",
       caption:
-        "Edit the name: a dot marks unsaved changes, Cancel appears, and Save says Saved once they’re kept. Empty the name and Save can’t be pressed.",
+        "A title and a line on what the section is for in the head, its settings in the body.",
     },
     {
-      component: HeadAction,
-      file: "section-card/HeadAction.jsx",
-      title: "An action in the head",
+      component: WithSave,
+      file: "section-card/WithSave.jsx",
+      title: "With save",
       caption:
-        "One action that adds to the section sits at the head’s end, level with the title.",
+        "Edit the name: a dot marks unsaved changes, Cancel appears, and Save says Saved once they’re kept. Empty the name and Save can’t be pressed.",
+      shows: { axis: "save", value: "{ dirty, onSave, onCancel, invalid? }" },
+    },
+    {
+      component: ActionInTheHead,
+      file: "section-card/ActionInTheHead.jsx",
+      title: "Action in the head",
+      caption:
+        "`extra`: one action at the head’s end, level with the title. Below 768px it becomes an icon button.",
+      shows: { axis: "extra", value: "set" },
     },
     {
       component: Collapsible,
@@ -44,13 +53,7 @@ const entry = {
       title: "Collapsible",
       caption:
         "The whole head opens and closes the body. Closed, the body can’t be reached by Tab or a screen reader.",
-    },
-    {
-      component: SettingsPage,
-      file: "section-card/SettingsPage.jsx",
-      title: "A settings page",
-      caption:
-        "Cards stacked 16px apart; a card of fields lays them two to a row once it’s 720px wide.",
+      shows: { axis: "collapsible", value: "true" },
     },
   ],
 
@@ -65,6 +68,19 @@ const entry = {
         {
           value: "{ dirty, onSave, onCancel, invalid? }",
           job: "Its changes wait for Save: a dot by the title while there are any, Cancel and Save at the foot.",
+        },
+      ],
+    },
+    {
+      axis: "extra",
+      values: [
+        {
+          value: "not set (default)",
+          job: "The head is the title and description alone.",
+        },
+        {
+          value: "set",
+          job: "One action at the head’s end, level with the title: something that adds to the section, or a link to everything of its kind. Below 768px a button with an icon shows only its icon (SectionCard.jsx:95, narrowActions.css).",
         },
       ],
     },
@@ -116,7 +132,7 @@ const entry = {
     },
     {
       name: "Open",
-      does: "A collapsible card’s body grows in and fades up; the chevron turns over. Save shows under it.",
+      does: "A collapsible card’s body grows in and fades in; the chevron turns over. Save shows under it.",
     },
     {
       name: "Focus",
@@ -189,7 +205,7 @@ const entry = {
       },
       {
         text: "You’re asking someone to confirm something they can’t undo, like discarding changes.",
-        instead: "confirm-dialog",
+        instead: "dialog",
       },
       {
         text: "It’s a step of a multi-step flow (a wizard): lay it out in the flow’s own panel instead.",
@@ -216,7 +232,7 @@ const entry = {
         id: "rule/section-card-head-action-icon",
         rule: "When the head has an action, give it an icon as well as words instead of words alone, because below 768px it becomes an icon button to keep the head on one line, its words kept as its name for screen readers.",
         evidence:
-          "Every head action with words uses an icon: CodeSetEditor.jsx:344 and TagTypePage.jsx:139 (Add detail). narrowActions.css. Home’s All matches (HomePage.jsx:118) is the exception: a link, kept as words.",
+          "Every head action with words uses an icon: CodeSetEditor.jsx:345 and TagTypePage.jsx:139 (Add detail). narrowActions.css. Home’s All matches (HomePage.jsx:118) is the exception: a link, kept as words.",
         dont: "extra={<Button>Add detail</Button>}",
         do: "extra={<Button icon={<PlusOutlined />}>Add detail</Button>}",
       },
@@ -224,7 +240,7 @@ const entry = {
         id: "rule/section-card-one-action",
         rule: "When a section needs more than one action, keep one in the head and put the rest by what they act on, instead of a row of buttons in `extra`, because the head holds one action level with the title.",
         evidence:
-          "Every call site has at most one control in `extra`: CodeSetEditor.jsx:344, TagTypePage.jsx:139, HomePage.jsx:118, DatasetSettings.jsx:61.",
+          "Every call site has at most one control in `extra`: CodeSetEditor.jsx:345, TagTypePage.jsx:139, HomePage.jsx:118, DatasetSettings.jsx:61.",
         dont: "extra={<><Button>Import</Button><Button>Add detail</Button></>}",
         do: "extra={<Button icon={<PlusOutlined />}>Add detail</Button>}",
       },
@@ -260,7 +276,7 @@ const entry = {
     "Collapsible: the head is a native `button` with `aria-expanded` and `aria-controls` pointing at the body. Enter and Space open and close it. Closed, the body is `inert`.",
     'The unsaved dot is `role="img"` with the name “Unsaved changes”, so it’s read with the title.',
     "Save and Cancel are antd `Button`s. Save is `disabled` while there’s nothing to save or something’s missing, so it can’t be focused then; the field’s error says what’s missing.",
-    "The chevron’s turn and the body’s reveal stop under `prefers-reduced-motion: reduce`.",
+    "The chevron’s turn and the body’s growing stop under `prefers-reduced-motion: reduce`; the body still fades.",
     "From the code. Not checked with a screen reader.",
   ],
 
@@ -349,7 +365,7 @@ const entry = {
       when: "One control in the card: its label, tooltip, note and error.",
     },
     {
-      slug: "confirm-dialog",
+      slug: "dialog",
       when: "Asking before unsaved changes are thrown away (`useUnsavedChanges` asks through it).",
     },
     {
@@ -371,7 +387,7 @@ const entry = {
   ],
   conflicts: [],
   guessed: [
-    "Grouping `save`, `collapsible` and `children` as variant axes: they change what the card looks like and does; the code has no `variant` prop.",
+    "Grouping `save`, `extra`, `collapsible` and `children` as variant axes: they change what the card looks like and does; the code has no `variant` prop.",
     "“When not to use” for Data Table and the wizard’s panels: judgement from where each is used, not a written rule.",
   ],
   defects: [

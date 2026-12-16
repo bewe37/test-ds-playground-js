@@ -1,5 +1,5 @@
-import Basic from "../examples/color-picker/Basic";
-import InToolbar from "../examples/color-picker/InToolbar";
+import Bottom from "../examples/color-picker/Bottom";
+import Default from "../examples/color-picker/Default";
 import FewerColours from "../examples/color-picker/FewerColours";
 
 const entry = {
@@ -15,31 +15,36 @@ const entry = {
   parts: [
     {
       name: "presetColors",
-      job: "The drawing colours, each `{ label, value }`: a strong row from Black to Magenta over a light row of the same hues, 21 in all. Fixed, not themed, since they’re drawn on video.",
+      job: "The drawing colours, each `{ label, value }`: a strong row from Black to White over a light row of the same hues, 21 in all. Fixed, not themed, since they’re drawn on video.",
     },
   ],
 
   examples: [
     {
-      component: Basic,
-      file: "color-picker/Basic.jsx",
-      title: "Picking a colour",
+      component: Default,
+      file: "color-picker/Default.jsx",
+      title: "Default",
       caption:
         "The trigger shows the colour as a dot. Open it and the grid opens above, the chosen colour ringed; each swatch says its name on hover. Picking one closes the grid and puts focus back on the trigger.",
     },
     {
-      component: InToolbar,
-      file: "color-picker/InToolbar.jsx",
-      title: "In a drawing toolbar",
-      caption:
-        "As the annotation card has it: after the tools and a divider, the same height as the tool buttons.",
-    },
-    {
       component: FewerColours,
       file: "color-picker/FewerColours.jsx",
-      title: "Fewer colours, opening below",
+      title: "Fewer colours",
       caption:
-        "`colors`, `columns`, `label` and `placement` set: ten colours, five to a row. No page does this yet; the annotation card uses the defaults.",
+        "Your own `colors`, `columns` to a row: ten colours, five to a row. No page does this yet.",
+      shows: { axis: "colors and columns", value: "your own" },
+    },
+    {
+      component: Bottom,
+      file: "color-picker/Bottom.jsx",
+      title: "Bottom",
+      caption:
+        '`placement="bottom"`: the grid opens below the trigger. No page does this yet; the annotation card opens it above.',
+      shows: {
+        axis: "placement",
+        value: "'bottom' and the rest of antd Popover’s",
+      },
     },
   ],
 
@@ -195,7 +200,7 @@ const entry = {
     ],
     limits: [
       "21 colours, 11 to a row (presetColors): a 348px grid (28px swatches, 4px apart) plus the popover’s padding.",
-      "Measured (Playwright, 375×800, dark, the Basic example): 11 columns, the default, just fit. Their grid is 348px (28px swatches, 4px apart), so the popover fills the screen edge to edge and the last column takes 5px of its 16px right padding. 12 columns run 21px off the screen; 10 leave 27px spare.",
+      "Measured (Playwright, 375×800, dark, the default picker): 11 columns, the default, just fit. Their grid is 348px (28px swatches, 4px apart), so the popover fills the screen edge to edge and the last column takes 5px of its 16px right padding. 12 columns run 21px off the screen; 10 leave 27px spare.",
     ],
   },
 
@@ -264,12 +269,12 @@ const entry = {
   sources: [
     "src/components/ColorPicker/ColorPicker.jsx (props JSDoc, keys, focus, presetColors)",
     "src/components/ColorPicker/ColorPicker.css (sizes, ring, hover, focus)",
-    "src/stories/ColorPicker.stories.jsx (Playground; titled under Ant Design/Data Entry, but it renders Prism’s ColorPicker)",
-    "src/theme.js:176 (Popover colorBgElevated, light mode)",
+    "src/stories/ColorPicker.stories.jsx (Playground)",
+    "src/theme.js:202 (Popover colorBgElevated, light mode)",
     "Call site: AnnotationCard.jsx:298 (the only one)",
   ],
   conflicts: [
-    "Only one call site (AnnotationCard.jsx:298), which uses every default, so `colors`, `columns`, `label` and `placement` have no real use yet; their examples are marked as such.",
+    "Only one call site (AnnotationCard.jsx:298), which uses every default, so `colors`, `columns`, `label` and `placement` have no real use yet; their examples say so.",
   ],
   guessed: [
     "“When not to use” pointing at antd ColorPicker, Select and Segmented: judgement, not a written rule.",

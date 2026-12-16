@@ -1,4 +1,6 @@
-import MatchDetails from "../examples/antd-popover/MatchDetails";
+import Default from "../examples/antd-popover/Default";
+import Click from "../examples/antd-popover/Click";
+import WithTitle from "../examples/antd-popover/WithTitle";
 import OwnLayout from "../examples/antd-popover/OwnLayout";
 
 const entry = {
@@ -15,18 +17,34 @@ const entry = {
 
   examples: [
     {
-      component: MatchDetails,
-      file: "antd-popover/MatchDetails.jsx",
-      title: "Title and content",
+      component: Default,
+      file: "antd-popover/Default.jsx",
+      title: "Default",
       caption:
-        "Click Match details. The body is padded 12px top and bottom and 16px at the sides, as in Figma, on the elevated surface, outlined, with no arrow.",
+        "Rest the pointer on Open. The body is padded 12px top and bottom and 16px at the sides, as in Figma, on the elevated surface, outlined, with no arrow.",
+    },
+    {
+      component: Click,
+      file: "antd-popover/Click.jsx",
+      title: "Click",
+      caption:
+        '`trigger="click"`: opens on a click and stays until a click outside, as every popover in the app does.',
+      shows: { axis: "trigger", value: '"click"' },
+    },
+    {
+      component: WithTitle,
+      file: "antd-popover/WithTitle.jsx",
+      title: "With title",
+      caption: "`title` over the content.",
+      shows: { axis: "title", value: "set" },
     },
     {
       component: OwnLayout,
       file: "antd-popover/OwnLayout.jsx",
-      title: "Its own layout",
+      title: "Own layout",
       caption:
-        "As the app’s popovers are: opened by a click, with the container’s padding at 0 so the content sets its own. Focus moves to the first switch on open, since Tab from the button wouldn’t reach it.",
+        "`styles.container.padding` 0, so the content sets its own, as the app’s popovers do. Opened by a click, since it holds controls; focus moves to the first switch on open.",
+      shows: { axis: "styles.container.padding", value: "0" },
     },
   ],
 
@@ -36,28 +54,28 @@ const entry = {
       change:
         "`innerPadding` is `12px 16px`: `paddingSM` top and bottom, `padding` at the sides. antd pads it 12px on every side.",
       why: "Figma pads the popover body that way; antd’s `innerPadding` is fixed at 12.",
-      source: "theme.js:100–103",
+      source: "theme.js:116–119",
     },
     {
       what: "Surface (light)",
       change:
         "`colorBgElevated` is `#ffffff`, not Figma’s `#fafafa`. Dark keeps `#151516`.",
       why: "In light mode floating surfaces sit on white, outlined, rather than on Figma’s grey.",
-      source: "theme.js:163–181",
+      source: "theme.js:189–207",
     },
     {
       what: "Outline and shadow",
       change:
         "No drop-shadow filter (`dropShadowPopover` is `none`). The body takes a box-shadow from ConfigProvider’s `popover.styles.container`: a 1px outline (12% black light, 10% white dark), a tight contact shadow and a soft 12px one.",
       why: "antd shadows the whole popover with `filter: drop-shadow`, which only approximates a box-shadow. Every floating surface shares one outline and shadow; the outline is translucent, so it reads as an edge on whatever is behind.",
-      source: "theme.js:131–155, 353–355, 372",
+      source: "theme.js:155–179, 379–381, 398",
     },
     {
       what: "No arrow",
       change:
         "`arrow` is `false` by default, from ConfigProvider’s `popover`. antd’s default is `true`.",
       why: "Tooltips and popovers drop the arrow. Only Popconfirm keeps one, since it points at the action being confirmed.",
-      source: "theme.js:350–352, 372",
+      source: "theme.js:376–378, 398",
     },
   ],
 
@@ -66,8 +84,21 @@ const entry = {
       axis: "trigger",
       values: [
         {
+          value: '"hover" (default)',
+          job: "antd’s default: opens while the pointer is on the trigger or it has focus. No call site.",
+        },
+        {
           value: '"click"',
-          job: "Every call site (4): the sidebar’s notifications (Sidebar.jsx:385), the coding page’s states and settings (CodingPage.jsx:954, 1119) and Color Picker’s swatches (ColorPicker.jsx:130). antd’s default is hover.",
+          job: "Every call site (4): the sidebar’s notifications (Sidebar.jsx:507), the coding page’s states and settings (CodingPage.jsx:954, 1119) and Color Picker’s swatches (ColorPicker.jsx:130). antd’s default is hover.",
+        },
+      ],
+    },
+    {
+      axis: "title",
+      values: [
+        {
+          value: "set",
+          job: "A heading over the content, inside the body’s padding. antd’s prop; no call site.",
         },
       ],
     },
@@ -121,7 +152,7 @@ const entry = {
 
   accessibility: [
     'antd gives the body `role="tooltip"` and points the trigger at it with `aria-describedby`, whatever the content is.',
-    "Enter or a click on the trigger opens it; Escape closes it, and focus stays on the trigger. Measured: focus stays on the trigger when it opens, and the content sits at the end of the page, so Tab goes on past it. Move focus in on open (`afterOpenChange`), as Color Picker (ColorPicker.jsx:141) and the sidebar’s bell (Sidebar.jsx:419) do, and as Its own layout does.",
+    "Enter or a click on the trigger opens it; Escape closes it, and focus stays on the trigger. Measured: focus stays on the trigger when it opens, and the content sits at the end of the page, so Tab goes on past it. Move focus in on open (`afterOpenChange`), as Color Picker (ColorPicker.jsx:141) and the sidebar’s bell (Sidebar.jsx:520) do, and as the Own layout example does.",
     'A trigger that opens controls says so: `aria-haspopup="dialog"` and `aria-expanded`, as the coding page’s settings button does.',
     "Text passes AA in both modes: `#151515` on `#ffffff` (18.3:1), `#eeeeee` on `#151516` (15.7:1).",
     "axe, open, light and dark: no failures beyond the best-practice `region` rule, which flags the popover’s content, rendered at the end of the page outside its landmarks.",
@@ -167,15 +198,15 @@ const entry = {
 
   related: [
     {
-      slug: "antd-tooltip",
-      when: "A label only, on hover. In the app, Prism’s [Tooltip](/docs/tooltip).",
+      slug: "tooltip",
+      when: "A label only, on hover or focus.",
     },
     {
       slug: "antd-popconfirm",
       when: "A yes-or-no question by a button. It keeps the arrow.",
     },
     {
-      slug: "antd-dropdown",
+      slug: "dropdown",
       when: "A list of actions or choices.",
     },
     {
@@ -190,10 +221,11 @@ const entry = {
 
   sources: [
     "src/theme.js (applyFixes, applyFloatingSurfaces, floatingConfigs)",
-    "src/app/providers.jsx:143 (ConfigProvider gets floatingConfigs)",
+    "src/components/PrismProvider/PrismProvider.jsx:111–114 (ConfigProvider gets floatingConfigs)",
     "tokens/light.json, tokens/dark.json (Figma’s Popover values)",
     "src/stories/Popover.stories.jsx",
-    "Call sites: Sidebar.jsx:385, CodingPage.jsx:954 and 1119, ColorPicker.jsx:130",
+    "Call sites: Sidebar.jsx:507, CodingPage.jsx:954 and 1119, ColorPicker.jsx:130",
+    "antd’s Popover API (https://ant.design/components/popover): `trigger`, `title`, `arrow`, `styles`",
   ],
   conflicts: [],
   guessed: [

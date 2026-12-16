@@ -20,9 +20,8 @@ function preparePlaylistTokens(token) {
     thumbnailBadgeBg: 'rgba(0, 0, 0, 0.72)',
     thumbnailBadgeColor: token.colorWhite,
     thumbnailBadgeBorderRadius: token.borderRadiusXS,
-    // The Playlists thumbnail view's card (Prism "Playlist / Playlist card", 26440:2133): a larger
-    // picture than a clip row's, so rounder, and dimmed under Play on hover.
-    cardThumbnailBorderRadius: token.borderRadiusLG,
+    // The Playlists thumbnail view's card (Prism "Playlist / Playlist card", 26440:2133): its picture
+    // dimmed on hover. Its corners are thumbnailBorderRadius, the same as a clip row's.
     cardMaskBg: token.colorBgMask,
     commentColor: token.colorText,
     commentMetaColor: token.colorTextSecondary,

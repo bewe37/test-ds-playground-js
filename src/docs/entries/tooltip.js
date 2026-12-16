@@ -1,7 +1,10 @@
-import Toolbar from "../examples/tooltip/Toolbar";
-import WithMenu from "../examples/tooltip/WithMenu";
+import Default from "../examples/tooltip/Default";
+import Right from "../examples/tooltip/Right";
+import Bottom from "../examples/tooltip/Bottom";
+import Left from "../examples/tooltip/Left";
+import WithAKeyboardShortcut from "../examples/tooltip/WithAKeyboardShortcut";
 import DisabledReason from "../examples/tooltip/DisabledReason";
-import Placement from "../examples/tooltip/Placement";
+import LongLabel from "../examples/tooltip/LongLabel";
 
 const entry = {
   slug: "tooltip",
@@ -11,11 +14,11 @@ const entry = {
   import: "import { Tooltip } from '@/components/Tooltip';",
   source: "src/components/Tooltip/Tooltip.jsx",
   runtime: "client",
-  storybook: null,
+  storybook: "prism-data-display-tooltip--playground",
   parts: [
     {
       name: "TooltipLayer",
-      job: "Draws the page’s one tooltip. Mount it once, inside the theme’s `ConfigProvider` (the app does, in `src/app/providers.jsx`). Without it, no Tooltip shows anything.",
+      job: "Draws the page’s one tooltip. Mount it once, inside the theme’s `ConfigProvider` (`PrismProvider` does, so an app wrapped in it has one). Without it, no Tooltip shows anything.",
     },
     {
       name: "tooltipStore",
@@ -29,32 +32,57 @@ const entry = {
 
   examples: [
     {
-      component: Toolbar,
-      file: "tooltip/Toolbar.jsx",
-      title: "Along a toolbar",
+      component: Default,
+      file: "tooltip/Default.jsx",
+      title: "Default",
       caption:
-        "Rest on a button and its tooltip comes after half a second; move to the next and the same tooltip slides there and changes its words. Play becomes Pause as it’s pressed. Tab onto a button and its tooltip shows at once.",
+        "Rest the pointer on the button: the label shows after half a second, above it. Tab onto it and it shows at once.",
     },
     {
-      component: WithMenu,
-      file: "tooltip/WithMenu.jsx",
-      title: "On a menu’s button",
+      component: Right,
+      file: "tooltip/Right.jsx",
+      title: "Right",
       caption:
-        "Tooltip sits between the menu and its button, and the menu still opens. Pressing the button puts the tooltip away until the pointer leaves it.",
+        '`placement="right"`: to the right of the element, as on the collapsed sidebar’s rail. With no room there, it flips.',
+      shows: { axis: "placement", value: "'right'" },
+    },
+    {
+      component: Bottom,
+      file: "tooltip/Bottom.jsx",
+      title: "Bottom",
+      caption:
+        '`placement="bottom"`: below the element, for one at the top of the page. With no room there, it flips.',
+      shows: { axis: "placement", value: "'bottom'" },
+    },
+    {
+      component: Left,
+      file: "tooltip/Left.jsx",
+      title: "Left",
+      caption:
+        '`placement="left"`: to the left of the element. With no room there, it flips.',
+      shows: { axis: "placement", value: "'left'" },
+    },
+    {
+      component: WithAKeyboardShortcut,
+      file: "tooltip/WithAKeyboardShortcut.jsx",
+      title: "With a keyboard shortcut",
+      caption:
+        "The label, then its keys with `KeyboardShortcut`: ⌘ on Apple keyboards, Ctrl elsewhere. `aria-keyshortcuts` says the same to a screen reader.",
+      shows: { axis: "title", value: "<KeyboardShortcut>" },
     },
     {
       component: DisabledReason,
       file: "tooltip/DisabledReason.jsx",
-      title: "Why it’s off",
+      title: "Disabled reason",
       caption:
-        "A disabled button still gets its tooltip, from a wrapper that takes the pointer for it. Here it says what to do to turn Play back on. Turn Annotating off and it’s Play again.",
+        "A disabled button still gets its tooltip, from a wrapper that takes the pointer for it: it says why the button is off.",
+      shows: { state: "Disabled element" },
     },
     {
-      component: Placement,
-      file: "tooltip/Placement.jsx",
-      title: "Side and long labels",
-      caption:
-        "Below for the timeline’s markers, to the right for a collapsed sidebar. Past 280px a label wraps, as a long annotation comment does.",
+      component: LongLabel,
+      file: "tooltip/LongLabel.jsx",
+      title: "Long label",
+      caption: "Past 280px a label wraps onto more lines.",
     },
   ],
 
@@ -65,11 +93,11 @@ const entry = {
         { value: "'top' (default)", job: "Above the element: most buttons." },
         {
           value: "'bottom'",
-          job: "Below: the timeline’s markers (Timeline.jsx:611), the sidebar’s collapse button at the top of the page (Sidebar.jsx:600).",
+          job: "Below: the timeline’s markers (Timeline.jsx:612), the sidebar’s collapse button at the top of the page (Sidebar.jsx:665).",
         },
         {
           value: "'right'",
-          job: "To the right: the collapsed sidebar’s rail (Sidebar.jsx:426, :578).",
+          job: "To the right: the collapsed sidebar’s rail (Sidebar.jsx:438, :643).",
         },
         {
           value: "'left'",
@@ -107,7 +135,7 @@ const entry = {
     },
     {
       name: "Showing",
-      does: "It fades and lifts in over 150ms, on the chosen side, or the other side when there’s no room, 6px off the element and kept 8px inside the window. It follows the element as the page scrolls or resizes. If its words change while it shows (Play becomes Pause), it says the new ones.",
+      does: "It fades and grows in (from 97%) over 150ms, on the chosen side, or the other side when there’s no room, 6px off the element and kept 8px inside the window. It follows the element as the page scrolls or resizes. If its words change while it shows (Play becomes Pause), it says the new ones.",
     },
     {
       name: "Moving on",
@@ -162,6 +190,20 @@ const entry = {
       description:
         "One element. Its own handlers, `className` and ref are kept, and whatever a Dropdown or Popover around the Tooltip passes down joins them.",
     },
+    {
+      name: "ref",
+      type: "Ref",
+      default: "—",
+      description:
+        "Set to the element (or the disabled wrapper), alongside the child’s own ref.",
+    },
+    {
+      name: "…rest",
+      type: "object",
+      default: "—",
+      description:
+        "Merged onto the child: handlers chained after its own, `className` appended, anything else set; what a Dropdown or Popover around it passes down.",
+    },
   ],
 
   usage: {
@@ -182,7 +224,7 @@ const entry = {
       },
       {
         text: "Someone has to confirm before something that can’t be undone.",
-        instead: "confirm-dialog",
+        instead: "dialog",
       },
     ],
     rules: [
@@ -190,7 +232,7 @@ const entry = {
         id: "rule/tooltip-name-icon-buttons-too",
         rule: "When a Tooltip names an icon-only button, give the button the same name in `aria-label` as well, instead of relying on the tooltip, because the tooltip layer is hidden from screen readers (`aria-hidden`) and the button would have no name.",
         evidence:
-          "Every icon button with a Tooltip repeats its name: NewDatasetWizard.jsx:136 (Close), Transport.jsx:36 (Previous frame), ClipDetail.jsx:162 (Back to playlist), PlaylistPanel.jsx:712 (Export playlist). TooltipLayer.jsx renders `aria-hidden`.",
+          "Every icon button with a Tooltip repeats its name: NewDatasetWizard.jsx:136 (Close), Transport.jsx:37 (Previous frame), ClipDetail.jsx:162 (Back to playlist), PlaylistPanel.jsx:712 (Export playlist). TooltipLayer.jsx renders `aria-hidden`.",
         dont: '<Tooltip title="Close"><Button icon={<CloseOutlined />} onClick={close} /></Tooltip>',
         do: '<Tooltip title="Close"><Button icon={<CloseOutlined />} aria-label="Close" onClick={close} /></Tooltip>',
       },
@@ -198,7 +240,7 @@ const entry = {
         id: "rule/tooltip-not-antd-tooltip",
         rule: "When an element needs a tooltip, import Prism’s Tooltip (`@/components/Tooltip`) instead of antd’s Tooltip component (`Tooltip` from `antd`), because Prism’s shares the page’s one tooltip, which slides between elements rather than one popping up per element, and shows from the keyboard only on keyboard focus. Both are used the same way (`<Tooltip title>` round one element), so only the import tells them apart.",
         evidence:
-          "No file in src/app, src/components or src/data imports antd’s Tooltip component; all 75 `<Tooltip` call sites, across 36 files, are Prism’s. Tooltip.jsx and tooltipStore.js comments.",
+          "No file in src/app, src/components or src/data imports antd’s Tooltip component; all 76 `<Tooltip` call sites, across 37 files, are Prism’s. Tooltip.jsx and tooltipStore.js comments.",
         dont: "import { Button, Tooltip } from 'antd';",
         do: "import { Tooltip } from '@/components/Tooltip';",
       },
@@ -206,15 +248,15 @@ const entry = {
         id: "rule/tooltip-inside-menu",
         rule: "When a button opens a menu or popover, put the Tooltip inside the menu, round the button, instead of round the menu, because the menu passes its handlers and ref down through the Tooltip to the button.",
         evidence:
-          "matches.jsx:217, HomePage.jsx:285, CollectionCard.jsx:124, Tree.jsx:63: `<OverflowMenu><Tooltip><Button /></Tooltip></OverflowMenu>`. Tooltip.jsx comment: it forwards what a Dropdown or Popover passes.",
-        dont: '<Tooltip title="More actions"><OverflowMenu menu={menu}><Button … /></OverflowMenu></Tooltip>',
-        do: '<OverflowMenu menu={menu}><Tooltip title="More actions"><Button … /></Tooltip></OverflowMenu>',
+          "matches.jsx:217, HomePage.jsx:285, CollectionCard.jsx:117, Tree.jsx:63: `<Dropdown><Tooltip><Button /></Tooltip></Dropdown>`. Tooltip.jsx comment: it forwards what a Dropdown or Popover passes.",
+        dont: '<Tooltip title="More actions"><Dropdown menu={menu}><Button … /></Dropdown></Tooltip>',
+        do: '<Dropdown menu={menu}><Tooltip title="More actions"><Button … /></Tooltip></Dropdown>',
       },
       {
         id: "rule/tooltip-quiet-while-open",
         rule: "When the element’s own popup is open, set `title` to `null` (or `disabled`) instead of leaving the tooltip on, because the open popup says what it is and the tooltip would cover it.",
         evidence:
-          "Sidebar.jsx:426, HoldControl.jsx:48, SizeControl.jsx:67, ColorPicker.jsx:147 (`title={open ? null : …}`); SelectionBar.jsx:218 (`disabled={tipsOff}`).",
+          "Sidebar.jsx:438, HoldControl.jsx:49, SizeControl.jsx:68, ColorPicker.jsx:147 (`title={open ? null : …}`); SelectionBar.jsx:218 (`disabled={tipsOff}`).",
         dont: '<Tooltip title="Hold the frame"><Button data-open={open} … /></Tooltip>',
         do: "<Tooltip title={open ? null : 'Hold the frame'}><Button data-open={open} … /></Tooltip>",
       },
@@ -222,7 +264,7 @@ const entry = {
         id: "rule/tooltip-keyboard-shortcut",
         rule: "When the element has a keyboard shortcut, put it in the tooltip with KeyboardShortcut and on the element with `aria-keyshortcuts`, instead of in brackets in the words, because KeyboardShortcut draws the key as a key, and `aria-keyshortcuts` is what a screen reader gets.",
         evidence:
-          "Transport.jsx:36 and :52, PlayerControls.jsx:652, Composer.jsx:173, SelectionBar.jsx:239, AnnotationCard.jsx:285. Exception: CodingPage.jsx:1352 and :1362 (“Delete event (Delete)”, “Done (Enter)”).",
+          "Transport.jsx:37 and :53, PlayerControls.jsx:653, Composer.jsx:173, SelectionBar.jsx:239, AnnotationCard.jsx:285. Exception: CodingPage.jsx:1425 and :1435 (“Delete event (Delete)”, “Done (Enter)”).",
         dont: '<Tooltip title="Done (Enter)"><Button>Done</Button></Tooltip>',
         do: '<Tooltip title={<KeyboardShortcut keys="Enter">Done</KeyboardShortcut>}><Button aria-keyshortcuts="Enter">Done</Button></Tooltip>',
       },
@@ -230,7 +272,7 @@ const entry = {
         id: "rule/tooltip-says-what-it-does-now",
         rule: "When pressing the element changes what it does, change `title` with it instead of naming both, because a showing tooltip takes its new words at once.",
         evidence:
-          "Transport.jsx:52 (Play / Pause), PlayerControls.jsx:731 (Mute / Unmute), :783 (Full screen / Exit full screen), VoiceNote.jsx:217.",
+          "Transport.jsx:53 (Play / Pause), PlayerControls.jsx:732 (Mute / Unmute), :784 (Full screen / Exit full screen), VoiceNote.jsx:218.",
         dont: '<Tooltip title="Play/Pause"><Button … /></Tooltip>',
         do: "<Tooltip title={playing ? 'Pause' : 'Play'}><Button aria-label={playing ? 'Pause' : 'Play'} … /></Tooltip>",
       },
@@ -238,7 +280,7 @@ const entry = {
         id: "rule/tooltip-focusable-anchor",
         rule: "When the element isn’t a control, make it focusable (`tabIndex={0}`, with a role and name) instead of leaving it to hover, because the tooltip shows from the keyboard only on focus.",
         evidence:
-          'InputField.jsx:48 gives its ⓘ `tabIndex={0}`, `role="img"` and the tooltip’s words as its name. Exceptions, hover only: CodingPage.jsx:1296 (a guess’s source on a `span`), TruncatedText.jsx:31.',
+          'InputField.jsx:69 gives its ⓘ `tabIndex={0}`, `role="img"` and the tooltip’s words as its name. Exceptions, hover only: CodingPage.jsx:1369 (a guess’s source on a `span`), TruncatedText.jsx:31.',
         dont: "<Tooltip title={hint}><InfoCircleOutlined /></Tooltip>",
         do: '<Tooltip title={hint}><span tabIndex={0} role="img" aria-label={hint}><InfoCircleOutlined /></span></Tooltip>',
       },
@@ -246,7 +288,7 @@ const entry = {
     content: [
       "A name: a verb phrase or noun in sentence case, one to three words, no full stop: “More actions”, “Export playlist”, “Back to playlist”, “Close”. The same words as the button’s `aria-label`.",
       "A toggle: either what pressing does now (“Pause”, “Unmute”), or the state it’s in (“Autoplay is on”, PlaylistPanel.jsx:701) when the button has `aria-pressed`.",
-      "A reason it’s off: a sentence saying what to do, no full stop: “Post or discard the annotation to play” (PlayerControls.jsx:715).",
+      "A reason it’s off: a sentence saying what to do, no full stop: “Post or discard the annotation to play” (PlayerControls.jsx:716).",
       "A shortcut: the name, then the key in KeyboardShortcut, the key as it’s printed: “Space”, “Esc”, “M”, “,”.",
       "A label wraps past 280px. Keep names to a line; longer text (a comment, a cut-off title) may wrap.",
     ],
@@ -262,8 +304,31 @@ const entry = {
     "Keys: focus that shows a ring shows the tooltip straight away; Tab away hides it. Esc puts it away anywhere on the page. Focus never moves into the tooltip.",
     "The disabled wrapper isn’t focusable, so a disabled element’s reason can only be read with a pointer.",
     "The tooltip takes no pointer events, so the pointer can’t move onto it: moving off the element hides it.",
-    "Under `prefers-reduced-motion: reduce` it only fades: no lift, no slide between elements, no fade on the words.",
+    "Under `prefers-reduced-motion: reduce` it only fades: no scale, no slide between elements, no fade on the words.",
     "From the code. Not checked with a screen reader.",
+  ],
+
+  adjustments: [
+    {
+      what: "Text colour",
+      change:
+        "`colorTextLightSolid` is `colorText`: `#151515` light, `#eeeeee` dark. Figma’s export gives white (light) and `#101012` (dark).",
+      why: "Figma pairs white text with light’s pale background and near-black text with dark’s dark one, so neither reads. Body text reads on both.",
+      source: "theme.js:71–73",
+    },
+    {
+      what: "Background and corners",
+      change:
+        "`colorBgSpotlight` is `colorBgElevated`: `#ffffff` light, `#151516` dark, not Figma’s `#f4f4f4` and `#27272a`. `borderRadius` is `borderRadiusLG`, 8, not Figma’s 6.",
+      why: "Tooltips match the other floating surfaces: Figma gave them a background and a smaller radius of their own.",
+      source: "theme.js:189–193, 212–214",
+    },
+    {
+      what: "Never in the pointer’s way",
+      change: "The tooltip has `pointer-events: none` and `user-select: none`.",
+      why: "A tooltip is a label, not content: a drag across a toolbar shouldn’t pick up its text, and it shouldn’t catch the pointer.",
+      source: "Tooltip.css:7–9",
+    },
   ],
 
   tokens: [
@@ -322,12 +387,8 @@ const entry = {
       when: "What one field is for: its `tooltip` prop puts the words behind an ⓘ that’s a Tooltip, and also ties them to the control for screen readers.",
     },
     {
-      slug: "overflow-menu",
+      slug: "dropdown",
       when: "The menu a “More actions” button opens; the Tooltip goes inside it.",
-    },
-    {
-      slug: "antd-tooltip",
-      when: "antd’s own Tooltip component, one popup per element. Not used in this app: use Prism’s Tooltip, which is used the same way.",
     },
   ],
 
@@ -336,21 +397,21 @@ const entry = {
     "src/components/Tooltip/TooltipLayer.jsx (placement, sizes, tokens, Esc)",
     "src/components/Tooltip/tooltipStore.js (TOOLTIP_DELAY, TOOLTIP_WARM, press and warm behaviour)",
     "src/components/Tooltip/Tooltip.css (motion, reduced motion, the disabled wrapper)",
-    "src/app/providers.jsx:146 and .storybook/preview.jsx:93 (TooltipLayer mounted once)",
-    "src/theme.js:73 and :188 (Tooltip colorTextLightSolid, colorBgSpotlight, borderRadius)",
-    "Call sites (sampled from 75): NewDatasetWizard.jsx, HomePage.jsx, CodingPage.jsx, Sidebar.jsx, Transport.jsx, PlayerControls.jsx, PlaylistPanel.jsx, SelectionBar.jsx, ClipDetail.jsx, Composer.jsx, VoiceNote.jsx, InputField.jsx, TruncatedText.jsx, Timeline.jsx, HoldControl.jsx, SizeControl.jsx, ColorPicker.jsx, AnnotationCard.jsx, matches.jsx",
-    "No Prism story: the only Tooltip story (src/stories/Tooltip.stories.jsx, ‘Ant Design/Data Display/Tooltip’) is antd’s component.",
+    "src/components/PrismProvider/PrismProvider.jsx:118 and .storybook/preview.jsx:93 (TooltipLayer mounted once)",
+    "src/theme.js:73 and :214 (Tooltip colorTextLightSolid, colorBgSpotlight, borderRadius)",
+    "Call sites (sampled from 76): NewDatasetWizard.jsx, HomePage.jsx, CodingPage.jsx, Sidebar.jsx, Transport.jsx, PlayerControls.jsx, PlaylistPanel.jsx, SelectionBar.jsx, ClipDetail.jsx, Composer.jsx, VoiceNote.jsx, InputField.jsx, TruncatedText.jsx, Timeline.jsx, HoldControl.jsx, SizeControl.jsx, ColorPicker.jsx, AnnotationCard.jsx, matches.jsx",
+    "Storybook: Prism’s Tooltip story (`prism-data-display-tooltip--playground`). src/stories/Tooltip.stories.jsx (‘Ant Design/Data Display/Tooltip’) is antd’s component.",
   ],
   conflicts: [
-    "theme.js:188 sets the Tooltip component’s `borderRadius` to `borderRadiusLG`, but TooltipLayer reads the global `borderRadius` for its corners, so the theme’s tooltip radius doesn’t reach Tooltip. No rule settles which is meant; documented as the code does it.",
+    "theme.js:214 sets the Tooltip component’s `borderRadius` to `borderRadiusLG`, but TooltipLayer reads the global `borderRadius` for its corners, so the theme’s tooltip radius doesn’t reach Tooltip. No rule settles which is meant; documented as the code does it.",
     "theme.js:73 makes antd tooltips’ text `colorText` through the Tooltip token `colorTextLightSolid`; TooltipLayer reads `colorText` directly. Same value today.",
   ],
   guessed: [
     "Treating `placement` and the kind of `title` as variant axes: they change where it shows and what it holds; there’s no `variant` prop.",
-    "“When not to use” for Input Field and Confirm Dialog: judgement from where each is used, not a written rule.",
+    "“When not to use” for Input Field and Dialog: judgement from where each is used, not a written rule.",
   ],
   defects: [
-    "The tooltip never reaches a screen reader: TooltipLayer is `aria-hidden` and the element gets no `aria-describedby`. Fine where the tooltip repeats `aria-label`, but a disabled reason (Transport.jsx:52), a guess’s source (CodingPage.jsx:1296) and an annotation’s comment (Timeline.jsx:611, not in the marker’s name) are lost. Smallest fix: give the tooltip an id and set `aria-describedby` on the element while it shows, or render the title in a visually hidden span beside it and point `aria-describedby` at it, as Input Field does for its ⓘ (InputField.jsx:52, :74).",
+    "The tooltip never reaches a screen reader: TooltipLayer is `aria-hidden` and the element gets no `aria-describedby`. Fine where the tooltip repeats `aria-label`, but a disabled reason (Transport.jsx:53), a guess’s source (CodingPage.jsx:1369) and an annotation’s comment (Timeline.jsx:612, not in the marker’s name) are lost. Smallest fix: give the tooltip an id and set `aria-describedby` on the element while it shows, or render the title in a visually hidden span beside it and point `aria-describedby` at it, as Input Field does for its ⓘ (InputField.jsx:73, :100).",
     "A disabled element’s tooltip can’t be reached from the keyboard: the `span.tooltip-disabled` wrapper isn’t focusable. Smallest fix: `tabIndex={0}` on the wrapper when there’s a title.",
     "The pointer can’t move onto the tooltip without it going (`pointer-events: none`), so a long wrapped label can’t be hovered to read (WCAG 1.4.13, Hoverable). Smallest fix: let `.tooltip` take the pointer and release a moment after leaving both the element and the tooltip.",
   ],

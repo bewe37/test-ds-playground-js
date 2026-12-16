@@ -1,13 +1,13 @@
 // An entry as Markdown, for "Copy page": the same nine sections, to paste into a ticket, a PR or an
 // agent's prompt. Built on the server from the entry's data, so it says exactly what the page says.
 
-import { findComponent } from "./registry";
+import { findComponent, showsUsage } from "./registry";
 
 /** A slug as the page names it ("antd Tooltip" for antd's); anything else as written. */
 const refName = (to) => {
   const c = findComponent(to);
   if (!c) return to;
-  return c.group === "Ant Design" ? `antd ${c.name}` : c.name;
+  return c.antd ? `antd ${c.name}` : c.name;
 };
 
 const list = (items) => items.map((item) => `- ${item}`).join("\n");
@@ -43,25 +43,45 @@ export function entryToMarkdown(entry, examples) {
       "",
     );
 
-  out.push("## Variants", "");
-  out.push(
-    na(entry.variants) ??
-      entry.variants
-        .map((axis) =>
-          [
-            `### ${axis.axis}`,
-            list(axis.values.map((v) => `\`${v.value}\`: ${v.job}`)),
-          ].join("\n"),
-        )
-        .join("\n\n"),
-    "",
-  );
+  // The example that shows a variant value or state (its `shows`), named after it: "Example: With label."
+  const shownIn = (match) => {
+    const shown = examples.filter((ex) => ex.shows && match(ex.shows));
+    return shown.length
+      ? ` Example: ${shown.map((ex) => ex.title).join(", ")}.`
+      : "";
+  };
+
+  const showVariants = !(entry.hide ?? []).includes("variants");
+  if (showVariants) out.push("## Variants", "");
+  if (showVariants)
+    out.push(
+      na(entry.variants) ??
+        entry.variants
+          .map((axis) =>
+            [
+              `### ${axis.axis}`,
+              list(
+                axis.values.map(
+                  (v) =>
+                    `\`${v.value}\`: ${v.job}${shownIn((s) => s.axis === axis.axis && s.value === v.value)}`,
+                ),
+              ),
+            ].join("\n"),
+          )
+          .join("\n\n"),
+      "",
+    );
 
   out.push(
     "## States",
     "",
     na(entry.states) ??
-      list(entry.states.map((s) => `**${s.name}**: ${s.does}`)),
+      list(
+        entry.states.map(
+          (s) =>
+            `**${s.name}**: ${s.does}${shownIn((x) => x.state === s.name)}`,
+        ),
+      ),
     "",
   );
 
@@ -87,7 +107,7 @@ export function entryToMarkdown(entry, examples) {
   }
 
   const u = entry.usage ?? {};
-  const showUsage = !(entry.hide ?? []).includes("usage");
+  const showUsage = showsUsage(entry);
   if (showUsage) out.push("## Usage", "");
   if (showUsage) {
     out.push("### When to use", "", list(u.whenToUse ?? []), "");

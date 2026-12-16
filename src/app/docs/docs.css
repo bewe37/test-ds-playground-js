@@ -110,6 +110,33 @@
   font-weight: var(--docs-weight);
 }
 
+/* The "Custom" tag: a component Prism built, not antd's (CustomTag.jsx). The "Docs" pill's look, so the
+   sidebar has one kind of tag. In a nav row it sits at the row's end, so the tags line up in a column. */
+.docs-tag {
+  flex: none;
+  padding: 0 6px;
+  border-radius: var(--docs-radius-sm);
+  background: var(--docs-fill);
+  color: var(--docs-text-tertiary);
+  font-size: var(--docs-size-sm);
+  line-height: var(--docs-line-sm);
+  font-weight: var(--docs-weight);
+}
+
+.docs-nav-link .docs-tag {
+  margin-inline-start: auto;
+}
+
+.docs-nav-link[aria-current="page"] .docs-tag {
+  color: var(--docs-text-secondary);
+}
+
+.docs-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .docs-filter {
   position: relative;
   margin: 0 12px 8px;
@@ -174,6 +201,10 @@
 }
 
 .docs-nav ul {
+  display: flex;
+  flex-direction: column;
+  /* Room between rows, so a selected row and a hovered one next to it read as two. */
+  gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -492,39 +523,41 @@
   gap: 12px;
 }
 
-.docs-breadcrumb {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--docs-text-secondary);
-  font-size: var(--docs-size-sm);
-  line-height: var(--docs-line-sm);
+/* Copy page and its menu, as one split button: the two halves share a border. */
+.docs-split {
+  display: inline-flex;
 }
 
-.docs-breadcrumb li + li::before {
-  content: "/";
-  margin-inline-end: 6px;
-  color: var(--docs-text-tertiary);
+.docs-split > button:first-child {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
 }
 
-.docs-breadcrumb a {
-  color: inherit;
-  text-decoration: none;
-  border-radius: var(--docs-radius-sm);
+.docs-split .docs-split-more {
+  margin-inline-start: -1px;
+  padding: 0 8px;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
 }
 
-.docs-breadcrumb a:hover {
-  color: var(--docs-text);
+/* An assistant's row: its name, then the new-tab arrow. */
+/* Each assistant's mark, before its name. ChatGPT's is black on clear, so it's a mask in the text colour
+   (it'd vanish on the dark menu otherwise); Claude's keeps its own orange. */
+.docs-menu-logo {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: center / contain no-repeat;
 }
 
-.docs-breadcrumb-text {
-  margin: 0;
-  color: var(--docs-text-secondary);
-  font-size: var(--docs-size-sm);
-  line-height: var(--docs-line-sm);
+.docs-menu-logo[data-logo="claude"] {
+  background-image: url("/logos/claude.svg");
+}
+
+.docs-menu-logo[data-logo="chatgpt"] {
+  background-color: currentColor;
+  mask: url("/logos/chatgpt.png") center / contain no-repeat;
 }
 
 .docs-title-row {
@@ -546,6 +579,7 @@
 
 .docs-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   padding-top: 3px;
 }
@@ -600,6 +634,7 @@
   display: flex;
   gap: 8px;
   align-items: baseline;
+  min-width: 0;
 }
 
 .docs-facts dt {
@@ -608,8 +643,14 @@
 }
 
 .docs-facts dd {
+  min-width: 0;
   margin: 0;
   font-size: var(--docs-size-sm);
+}
+
+/* A long source path breaks rather than widening the page. */
+.docs-facts dd code {
+  overflow-wrap: anywhere;
 }
 
 .docs-parts dl {
@@ -730,9 +771,38 @@
   text-wrap: pretty;
 }
 
+/* Under a variant value or state: a link up to the example that shows it. */
+.docs-preview-link {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  margin-top: 4px;
+  font-size: var(--docs-size-sm);
+  line-height: var(--docs-line-sm);
+}
+
 .docs-defs-compact > div {
   grid-template-columns: 160px minmax(0, 1fr);
   padding: 8px 0;
+}
+
+/* The Tokens page's downloads: each file's button, then what it's for, centred on it. */
+.docs-downloads > div {
+  align-items: center;
+}
+
+.docs-downloads + .docs-sub {
+  margin-top: 32px;
+}
+
+/* A snippet's bar keeps its copy button at the right when the file name is hidden (phones). */
+.docs-preview-bar > .docs-icon-button {
+  margin-left: auto;
+}
+
+.docs-export-note {
+  margin: 12px 0 0;
 }
 
 /* ---------- Examples ---------- */
@@ -749,21 +819,13 @@
   margin-top: 32px;
 }
 
+/* The examples after the top one, untitled as a group: spaced from it as from each other. */
+.docs-examples {
+  margin-top: 40px;
+}
+
 .docs-example-caption {
   margin-bottom: 12px;
-}
-
-.docs-example-caption p {
-  margin: 0;
-  color: var(--docs-text-secondary);
-  text-wrap: pretty;
-}
-
-.docs-example-caption-hero {
-  margin: 12px 0 0;
-  color: var(--docs-text-secondary);
-  font-size: var(--docs-size-sm);
-  line-height: var(--docs-line-sm);
 }
 
 .docs-preview {
@@ -858,9 +920,16 @@
   display: none;
 }
 
+/* text-align centres an example whose root is inline (a tag, a swatch), which margins can't; its
+   children are set back to start, at no specificity, so components keep their own. */
 .docs-stage-inner {
   width: 100%;
   max-width: 720px;
+  text-align: center;
+}
+
+:where(.docs-stage-inner) > * {
+  text-align: start;
 }
 
 /* An example sits in the middle of the stage, whatever its root: a box of its own width (a form 320
@@ -871,13 +940,17 @@
   margin-inline: auto;
 }
 
-.docs-stage .docs-stage-inner > .ant-flex:not(.ant-flex-vertical):not([class*='ant-flex-justify']) {
+.docs-stage
+  .docs-stage-inner
+  > .ant-flex:not(.ant-flex-vertical):not([class*="ant-flex-justify"]) {
   justify-content: center;
 }
 
 /* A stack whose items line up on the left (antd's default, stretch, or start) takes its widest item's
    width; a lone button (what a tooltip, popover or menu opens from) becomes a box of its own width. */
-.docs-stage .docs-stage-inner > .ant-flex-vertical:is(.ant-flex-align-stretch, .ant-flex-align-start),
+.docs-stage
+  .docs-stage-inner
+  > .ant-flex-vertical:is(.ant-flex-align-stretch, .ant-flex-align-start),
 .docs-stage .docs-stage-inner > :is(.ant-btn, .ant-transfer) {
   width: fit-content;
   max-width: 100%;
@@ -885,6 +958,14 @@
 
 .docs-stage .docs-stage-inner > .ant-btn {
   display: flex;
+}
+
+/* Steps that run down the page (asked for, or turned so by antd below 532px) are a stack too: their
+   content's width, not the row's they were sized for. Past the examples' inline width, so important.
+   Navigation keeps its width: antd draws its own bar at the right edge. */
+.docs-stage .docs-stage-inner > .ant-steps-vertical:not(.ant-steps-navigation) {
+  width: fit-content !important;
+  max-width: 100%;
 }
 
 .docs-preview-code {
@@ -949,7 +1030,7 @@
 
 .docs-table th,
 .docs-table td {
-  padding: 10px 14px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--docs-split);
   text-align: left;
   vertical-align: top;
@@ -976,9 +1057,20 @@
   color: var(--docs-text-secondary);
 }
 
+/* A table never squeezes its columns into letters: past its minimum it scrolls sideways in its frame
+   (.docs-table-wrap). Types and defaults wrap only where there's a space; the description takes what's
+   left, but never less than 200px. */
+.docs-table {
+  min-width: 720px;
+}
+
+.docs-table td:last-child {
+  min-width: 200px;
+}
+
 .docs-type {
   white-space: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
 }
 
 .docs-required {
@@ -1214,44 +1306,51 @@
   margin-top: 20px;
 }
 
-/* ---------- Front page ---------- */
+/* ---------- Components index ---------- */
 
-.docs-cards {
+/* Every component as a plain link, A–Z, in three columns (two on a tablet, one on a phone); each row is
+   44px tall, so the list reads as a list and every name is an easy target. */
+.docs-index {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 12px;
-  margin: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 32px;
+  margin: 40px 0 0;
   padding: 0;
   list-style: none;
 }
 
-.docs-card {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  height: 100%;
-  padding: 14px 16px;
-  border: 1px solid var(--docs-border);
-  border-radius: var(--docs-radius-lg);
-  background: var(--docs-surface);
+.docs-index-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
   color: var(--docs-text);
   text-decoration: none;
-  transition: border-color 120ms ease;
+  border-radius: var(--docs-radius-sm);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .docs-card:hover {
-    border-color: var(--docs-border-strong);
+/* The name alone is underlined on hover, not the Custom tag beside it. */
+.docs-index-name {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 120ms ease;
+}
+
+.docs-index-link:hover .docs-index-name {
+  text-decoration-color: currentColor;
+}
+
+@media (max-width: 1023px) {
+  .docs-index {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-.docs-card-text {
-  display: -webkit-box;
-  overflow: hidden;
-  color: var(--docs-text-secondary);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  text-wrap: pretty;
+@media (max-width: 599px) {
+  .docs-index {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* ---------- On this page ---------- */
@@ -1262,8 +1361,8 @@
   gap: 8px;
   margin: 0 0 12px;
   color: var(--docs-text-secondary);
-  font-size: var(--docs-size-sm);
-  line-height: var(--docs-line-sm);
+  font-size: var(--docs-size-body);
+  line-height: var(--docs-line-body);
 }
 
 .docs-toc ul {
@@ -1276,11 +1375,11 @@
 .docs-toc-link {
   display: block;
   margin-left: -1px;
-  padding: 4px 0 4px 14px;
+  padding: 5px 0 5px 14px;
   border-left: 2px solid transparent;
   color: var(--docs-text-secondary);
-  font-size: var(--docs-size-sm);
-  line-height: var(--docs-line-sm);
+  font-size: var(--docs-size-body);
+  line-height: var(--docs-line-body);
   text-decoration: none;
   transition: color 120ms ease;
 }
@@ -1351,4 +1450,120 @@
   .docs-file {
     display: none;
   }
+}
+
+/* ---------- Guides (Migrating to Prism) ---------- */
+
+.docs-guide .docs-body + .docs-sub,
+.docs-guide .docs-codeblock + .docs-sub {
+  margin-top: 28px;
+}
+
+.docs-guide .docs-list {
+  max-width: 640px;
+  margin-bottom: 16px;
+}
+
+/* A guide's code (CodeBlock): an example's Code tab without the tabs. The file's name stays on a phone,
+   where there's nothing else in the bar; long lines scroll inside the frame. */
+.docs-codeblock {
+  margin-bottom: 16px;
+}
+
+.docs-codeblock .docs-preview-bar {
+  height: 40px;
+  padding-inline-start: 14px;
+}
+
+.docs-codeblock .docs-file {
+  display: block;
+}
+
+/* A guide's code is read whole: it grows to its length rather than scrolling down inside the frame. */
+.docs-codeblock .docs-preview-code {
+  max-height: none;
+}
+
+/* A command in each package manager (CommandTabs.jsx): a terminal icon, the managers with the chosen one
+   a pill, the copy button at the end, and the command under a divider. */
+.docs-command {
+  margin-bottom: 16px;
+}
+
+.docs-command-bar {
+  justify-content: flex-start;
+  gap: 10px;
+  height: 44px;
+  padding-inline-start: 14px;
+}
+
+.docs-command-icon {
+  flex: none;
+  color: var(--docs-text-secondary);
+}
+
+/* A file's name sits at the bar's end, by the copy button. */
+.docs-command-bar .docs-file {
+  display: block;
+  min-width: 0;
+  margin-inline-start: auto;
+}
+
+.docs-command-bar .docs-file + .docs-icon-button {
+  margin-left: 0;
+}
+
+.docs-command-tabs {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.docs-command-tab {
+  flex: none;
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--docs-text-secondary);
+  font: inherit;
+  font-size: var(--docs-size-sm);
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .docs-command-tab:hover {
+    color: var(--docs-text);
+  }
+}
+
+.docs-command-tab[aria-selected="true"] {
+  background: var(--docs-fill);
+  color: var(--docs-text);
+}
+
+.docs-command-code {
+  padding: 16px 18px;
+  overflow-x: auto;
+  font-family: var(--docs-font-code);
+  font-size: var(--docs-size-sm);
+  line-height: 1.6;
+  letter-spacing: 0;
+  white-space: pre;
+}
+
+.docs-command-code code {
+  font: inherit;
+}
+
+/* The first column is words, not a name: it wraps. */
+.docs-guide-table tbody th {
+  min-width: 180px;
+  white-space: normal;
 }

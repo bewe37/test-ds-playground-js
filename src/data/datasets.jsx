@@ -1,7 +1,7 @@
 import { CopyOutlined, DeleteOutlined, MoreOutlined, SettingOutlined } from '@ant-design/icons';
 import { Button } from 'antd';
 import { Tag } from '../components/Tag';
-import { OverflowMenu } from '../components/OverflowMenu';
+import { Dropdown } from '../components/Dropdown';
 import Link from 'next/link';
 import { CellMeta } from '../components/DataTable';
 import { Tooltip } from '../components/Tooltip';
@@ -23,12 +23,17 @@ export const datasetMenuItems = [
   { key: 'delete', icon: <DeleteOutlined />, label: 'Delete', danger: true },
 ];
 
+/** Every type the datasets have, A–Z: the Type filter's choices. */
+export const datasetTypes = (all) => [...new Set(all.map((d) => d.type))].sort((a, b) => a.localeCompare(b));
+
 /**
- * The Datasets table's columns: Name (no filter: the search above finds by name), Type as a tag, Last Updated, Description last (it
- * takes the room that's left), then each row's More menu.
+ * The Datasets table's columns: Name (no filter: the search above finds by name), Type as a tag and filterable from its header,
+ * Last Updated, Description last (it takes the room that's left), then each row's More menu.
  * @param {(key: string, dataset: object) => void} [onAction] Called with the menu item's key and the row.
+ * @param {{ types?: string[], typeOptions?: string[] }} [filter] The types ticked (none: every type), which the server applies (they
+ *   reach past the rows loaded so far), and the ones to offer.
  */
-export function datasetColumns(onAction) {
+export function datasetColumns(onAction, { types = [], typeOptions = [] } = {}) {
   return [
     {
       title: 'Name',
@@ -45,7 +50,15 @@ export function datasetColumns(onAction) {
         </>
       ),
     },
-    { title: 'Type', dataIndex: 'type', responsive: ['md'], render: (type) => <Tag variant="outlined">{type}</Tag> },
+    {
+      title: 'Type',
+      dataIndex: 'type',
+      responsive: ['md'],
+      // Ticked in its header and applied by the server (fetchDatasets), across every dataset, not just those loaded.
+      filters: typeOptions.map((type) => ({ text: type, value: type })),
+      filteredValue: types,
+      render: (type) => <Tag variant="outlined">{type}</Tag>,
+    },
     {
       title: 'Last Updated',
       dataIndex: 'updated',
@@ -72,11 +85,11 @@ export function datasetColumns(onAction) {
       // Its clicks (and its menu's, which bubble through React's portal) stay out of the row's own click.
       onCell: () => ({ style: { paddingBlock: 0 }, onClick: (e) => e.stopPropagation() }),
       render: (_, record) => (
-        <OverflowMenu title={record.name} placement="bottomRight" menu={{ items: datasetMenuItems, onClick: ({ key }) => onAction?.(key, record) }}>
+        <Dropdown title={record.name} placement="bottomRight" menu={{ items: datasetMenuItems, onClick: ({ key }) => onAction?.(key, record) }}>
           <Tooltip title="More actions">
             <Button type="text" size="small" icon={<MoreOutlined />} aria-label={`More actions for ${record.name}`} />
           </Tooltip>
-        </OverflowMenu>
+        </Dropdown>
       ),
     },
   ];
@@ -85,19 +98,23 @@ export function datasetColumns(onAction) {
 /** Where a dataset's Settings page is. */
 export const datasetHref = (dataset) => `/datasets/${dataset.id}`;
 
-/** Datasets whose name, description or type contains the query. */
-export function searchDatasets(query) {
-  const all = datasetStore.getAll();
+/** Datasets whose name, description or type contains the query, of the types given (none: any type). */
+export function searchDatasets(query, types = []) {
   const q = query.trim().toLowerCase();
-  if (!q) return all;
-  return all.filter((d) => [d.name, d.description, d.type].some((field) => field.toLowerCase().includes(q)));
+  return datasetStore
+    .getAll()
+    .filter((d) => !types.length || types.includes(d.type))
+    .filter((d) => !q || [d.name, d.description, d.type].some((field) => field.toLowerCase().includes(q)));
 }
 
 /**
  * Stands in for the server: the batch of matching datasets starting at offset, after a short wait.
+ * @param {string} query
+ * @param {number} offset
+ * @param {{ types?: string[], limit?: number }} [options] The types to keep (none: any), and the batch's size.
  * @returns {Promise<{ rows: import('./datasetsSeed').Dataset[], total: number }>}
  */
-export function fetchDatasets(query, offset, limit = 12) {
-  const matches = searchDatasets(query);
+export function fetchDatasets(query, offset, { types = [], limit = 12 } = {}) {
+  const matches = searchDatasets(query, types);
   return new Promise((resolve) => setTimeout(() => resolve({ rows: matches.slice(offset, offset + limit), total: matches.length }), 400));
 }

@@ -24,15 +24,68 @@
   font-weight: var(--coding-weight-light);
 }
 
-/* Header: Back, the match and the page, and the period. Its icon buttons through .coding-phone, to outweigh
+/* Press feedback, on the finger going down (not on release): what's small shrinks a little, what spans the
+   width (the events bar, a row, a field) darkens instead, as a native list does. */
+.coding-phone-pill,
+.coding-phone-jump,
+.coding-phone-round,
+.coding-phone-link,
+.coding-phone .ant-btn {
+  transition:
+    transform 120ms var(--coding-ease-out),
+    background-color 120ms var(--coding-ease-out);
+}
+.coding-phone-pill:active,
+.coding-phone-jump:active,
+.coding-phone-link:active,
+.coding-phone-bar:active .coding-phone-round,
+.coding-phone .ant-btn:not(:disabled):active {
+  transform: scale(0.96);
+}
+.coding-phone-jump:active,
+.coding-phone-link:active {
+  border-radius: 50%;
+  background: var(--ant-color-fill-tertiary);
+}
+.coding-phone-link:active {
+  border-radius: var(--ant-border-radius);
+}
+.coding-phone-pill:active {
+  background: var(--ant-color-fill-secondary);
+}
+.coding-phone-bar,
+.coding-phone-row,
+button.coding-phone-field {
+  transition: background-color 120ms var(--coding-ease-out);
+}
+.coding-phone-bar:active,
+.coding-phone-row:active,
+button.coding-phone-field:active {
+  background: var(--ant-color-fill-quaternary);
+}
+
+/* A touch screen has no hover, but a tap leaves :hover on the button till the next tap elsewhere, so
+   antd's hover colours stick (Back, Close, Next, Undo, the nudges). On touch, hover looks like rest;
+   :active, after it, still shows the press. :root and the doubled class outweigh antd's variant rules
+   (.ant-btn.ant-btn-color-default.ant-btn-variant-text, three classes), which are injected after this. */
+@media (hover: none) {
+  :root .coding-phone .ant-btn.ant-btn {
+    --ant-btn-bg-color-hover: var(--ant-btn-bg-color);
+    --ant-btn-text-color-hover: var(--ant-btn-text-color);
+    --ant-btn-border-color-hover: var(--ant-btn-border-color);
+  }
+}
+
+/* Header: Back, the match, and the period. Its icon buttons through .coding-phone, to outweigh
    antd's icon-only width (32), which is injected after this. */
 .coding-phone-head {
   display: flex;
   align-items: center;
   flex: none;
   gap: 4px;
-  min-height: 48px;
-  padding: 0 var(--coding-phone-pad) 0 2px;
+  min-height: calc(48px + env(safe-area-inset-top));
+  /* Clear of the status bar and notch: the page runs under them (viewportFit: 'cover', app/layout.js). */
+  padding: env(safe-area-inset-top) var(--coding-phone-pad) 0 2px;
 }
 .coding-phone .coding-phone-icon.ant-btn {
   flex: none;
@@ -44,22 +97,14 @@
   width: 36px;
   height: 36px;
 }
-.coding-phone-heading {
+.coding-phone-title {
   flex: 1;
   min-width: 0;
-}
-.coding-phone-title {
   margin: 0;
   font-size: var(--coding-text-lg);
   line-height: var(--coding-leading-lg);
-  font-weight: var(--coding-weight-strong);
+  font-weight: var(--coding-weight);
   text-wrap: balance;
-}
-.coding-phone-subtitle {
-  margin: 0;
-  color: var(--ant-color-text-secondary);
-  font-size: var(--coding-text-sm);
-  line-height: var(--coding-leading-sm);
 }
 .coding-phone-pill {
   display: inline-flex;
@@ -76,6 +121,13 @@
   font-weight: var(--coding-weight);
   white-space: nowrap;
   cursor: pointer;
+}
+.coding-phone-pill[data-on] {
+  background: var(--ant-color-text);
+  color: var(--ant-color-text-light-solid);
+}
+.coding-phone-pill[data-on] .coding-phone-pill-caret {
+  color: inherit;
 }
 .coding-phone-pill-sm {
   height: 28px;
@@ -100,8 +152,8 @@
 }
 .coding-phone-angle {
   position: absolute;
-  top: 10px;
-  left: 12px;
+  top: 12px;
+  left: var(--coding-phone-pad);
   padding: 2px 8px;
   border-radius: var(--ant-border-radius-sm);
   background: rgb(0 0 0 / 55%);
@@ -112,13 +164,14 @@
   pointer-events: none;
 }
 
-/* The transport: the time, back ten, play, forward ten, and the speed. */
+/* The transport: the time, a frame back, play, a frame on, and the speed. */
 .coding-phone-transport {
   display: flex;
   align-items: center;
   flex: none;
-  height: 56px;
-  padding: 0 var(--coding-phone-pad);
+  /* 8px under the video, so the controls sit apart from the picture rather than against its edge. */
+  height: 64px;
+  padding: 8px var(--coding-phone-pad) 0;
   background: var(--ant-color-bg-elevated);
 }
 .coding-phone-time,
@@ -153,6 +206,9 @@
   font-weight: var(--coding-weight);
   cursor: pointer;
 }
+.coding-phone-jump {
+  font-size: 20px;
+}
 .coding-phone-play {
   border-radius: 50%;
   background: var(--ant-color-text);
@@ -170,9 +226,13 @@
   flex-direction: column;
   justify-content: flex-end;
   flex: none;
-  height: 28px;
+  /* The track 12px under the transport and 12px over what follows, so it belongs to neither. */
+  height: 36px;
   padding: 0 var(--coding-phone-pad) 12px;
   background: var(--ant-color-bg-elevated);
+  /* A rule under it, between the video's controls and what's coded below. Drawn inside, so the track's
+     12px either side stays as it is. */
+  box-shadow: inset 0 -1px 0 var(--ant-color-split);
   touch-action: none;
   cursor: pointer;
   outline: none;
@@ -181,27 +241,23 @@
   outline: 2px solid var(--ant-color-primary-border);
   outline-offset: 2px;
 }
+/* The desktop timeline's colours (the Player tokens), no played fill, as there. Zoomed out it's the
+   overview strip's (the whole match, the events as slivers); zoomed in on an event, the clip track's. */
 .coding-phone-track {
   position: relative;
   height: 12px;
   border-radius: 3px;
   background: var(--ant-color-fill-tertiary);
 }
-.coding-phone-played {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: 3px 0 0 3px;
-  background: color-mix(in srgb, var(--coding-live) 14%, transparent);
-}
 .coding-phone-mark {
   position: absolute;
   top: 2px;
   height: 8px;
   border-radius: 2px;
-  background: color-mix(in srgb, var(--ant-color-text) 28%, transparent);
+  background: var(--ant-color-text-quaternary);
 }
 .coding-phone-mark[data-current] {
-  background: var(--ant-color-text);
+  background: var(--ant-color-text-tertiary);
 }
 .coding-phone-playhead {
   position: absolute;
@@ -211,6 +267,11 @@
   margin-left: -1px;
   border-radius: 1px;
   background: var(--ant-color-text);
+  transition: transform 120ms var(--coding-ease-out);
+}
+/* Held, the playhead grows under the thumb, so it can be seen past it. */
+.coding-phone-scrub[data-dragging] .coding-phone-playhead {
+  transform: scaleX(2) scaleY(1.3);
 }
 
 /* Under the timeline: the pad or a step, the events bar, and the events sheet over them. */
@@ -225,7 +286,7 @@
 
 /* The pad. */
 .coding-phone-pad,
-.coding-phone-step {
+.coding-phone-stepbody {
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -268,6 +329,7 @@
   line-height: var(--coding-leading-lg);
   font-weight: var(--coding-weight);
   text-align: center;
+  text-wrap: balance;
   overflow-wrap: anywhere;
   cursor: pointer;
   transition: transform 120ms ease-out;
@@ -299,51 +361,38 @@
   line-height: 16px;
 }
 
-/* A step: its bar (close, the code, the steps, Next), then what it picks. */
-.coding-phone-stepbar {
+/* A step: what's being coded, then what it picks (scrolling, if it's long), and its actions pinned at the
+   foot, under the thumb. The events bar's away meanwhile, so the foot takes its place and its safe area. */
+.coding-phone-step {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-}
-.coding-phone-stepbar > .coding-phone-icon-sm {
-  margin-left: -10px;
-}
-.coding-phone-chip {
-  flex: none;
-  padding: 4px 10px;
-  border-radius: var(--ant-border-radius-lg);
-  background: var(--ant-color-text);
-  color: var(--ant-color-text-light-solid);
-  font-weight: var(--coding-weight-strong);
-}
-.coding-phone-crumbs {
-  display: flex;
+  flex-direction: column;
   flex: 1;
-  flex-wrap: wrap;
-  align-items: center;
-  min-width: 0;
+  min-height: 0;
+}
+.coding-phone-steptitle {
   margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--ant-color-text-tertiary);
-  font-size: var(--coding-text);
-  line-height: var(--coding-leading);
+  padding: 2px 0 4px;
+  font-size: var(--coding-text-lg);
+  line-height: var(--coding-leading-lg);
   font-weight: var(--coding-weight);
 }
-.coding-phone-crumbs li + li::before {
-  content: '›';
-  margin: 0 5px;
-  color: var(--ant-color-text-quaternary);
-  font-weight: var(--coding-weight);
-}
-.coding-phone-crumbs [aria-current] {
-  color: var(--ant-color-text);
-  font-weight: var(--coding-weight-strong);
-}
-.coding-phone-next.ant-btn {
+.coding-phone-stepfoot {
+  display: flex;
+  flex-direction: column;
   flex: none;
-  font-weight: var(--coding-weight-strong);
+  gap: 12px;
+  padding: 12px var(--coding-phone-pad) calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--ant-color-split);
+  background: var(--ant-color-bg-container);
+}
+.coding-phone-stepactions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.coding-phone-stepactions .ant-btn {
+  height: 48px;
+  font-weight: var(--coding-weight);
 }
 .coding-phone-done {
   display: flex;
@@ -419,27 +468,43 @@
   margin-right: 4px;
 }
 
-/* How: its outcomes, a row each. */
+/* How: its outcomes in the pad's codes' box. As many across (three, two or one) as keeps every name on one
+   line (PhoneCoding measures them), so the tiles are all one height and nothing wraps. */
 .coding-phone-outcomes {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(var(--outcome-cols, 3), minmax(0, 1fr));
   gap: 8px;
 }
 .coding-phone-outcome {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 50px;
-  padding: 0 16px;
-  border: 0;
+  justify-content: center;
+  min-width: 0;
+  min-height: 52px;
+  padding: 4px 8px;
+  border: 1px solid var(--ant-color-fill-tertiary);
   border-radius: var(--ant-border-radius-lg);
-  background: var(--ant-color-fill-tertiary);
+  background: var(--ant-color-fill-quaternary);
   font-size: var(--coding-text-lg);
   line-height: var(--coding-leading-lg);
   font-weight: var(--coding-weight);
-  text-align: left;
   cursor: pointer;
   transition: transform 120ms ease-out;
+}
+.coding-phone-outcome-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.coding-phone-tone {
+  flex: none;
+}
+.coding-phone-tone[data-tone='good'] {
+  color: var(--coding-live);
+}
+.coding-phone-tone[data-tone='bad'] {
+  color: var(--ant-color-error);
 }
 .coding-phone-dot {
   display: inline-block;
@@ -503,7 +568,7 @@
   align-items: center;
   flex: none;
   gap: 12px;
-  min-height: 60px;
+  min-height: 56px;
   padding: 10px var(--coding-phone-pad) calc(10px + env(safe-area-inset-bottom));
   border: 0;
   border-top: 1px solid var(--ant-color-split);
@@ -511,41 +576,22 @@
   text-align: left;
   cursor: pointer;
 }
-.coding-phone-bar-text {
-  display: flex;
-  flex-direction: column;
+.coding-phone-bar-title {
   flex: 1;
   min-width: 0;
-}
-.coding-phone-bar-title {
   font-size: var(--coding-text-lg);
   line-height: var(--coding-leading-lg);
-  font-weight: var(--coding-weight-strong);
-}
-.coding-phone-count {
-  color: var(--ant-color-text-tertiary);
   font-weight: var(--coding-weight);
 }
-.coding-phone-bar-status {
-  color: var(--ant-color-text-secondary);
-  font-size: var(--coding-text-sm);
-  line-height: var(--coding-leading-sm);
-  font-weight: var(--coding-weight-light);
-}
+/* Just the icon, as every icon-only control here (Back, Close, Delete): no fill of its own. Its edge on the
+   side margin, as theirs are. */
 .coding-phone-round {
   display: grid;
   place-items: center;
   flex: none;
   width: 36px;
   height: 36px;
-  border-radius: 50%;
-  background: var(--ant-color-fill-tertiary);
-}
-.coding-phone .coding-phone-round-btn.ant-btn {
-  flex: none;
-  width: 36px;
-  min-width: 36px;
-  height: 36px;
+  margin-right: -10px;
 }
 
 /* What was just saved (or deleted), with Undo: just above the events bar, which stays in reach. */
@@ -590,7 +636,7 @@
 .coding-phone-undo.ant-btn {
   flex: none;
   height: 40px;
-  font-weight: var(--coding-weight-strong);
+  font-weight: var(--coding-weight);
 }
 
 /* The events sheet, in the room under the timeline. */
@@ -598,8 +644,20 @@
   position: absolute;
   inset: 0;
 }
-.coding-phone-handle {
+/* Its top (the handle and the head) drags it down to close; the browser leaves that gesture to us, and the
+   list under it keeps its own scrolling. */
+.coding-phone-grab {
   flex: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.coding-phone-grab:active {
+  cursor: grabbing;
+}
+.coding-phone-handle {
+  display: block;
   width: 36px;
   height: 5px;
   margin: 8px auto 4px;
@@ -613,12 +671,24 @@
   gap: 8px;
   padding: 4px var(--coding-phone-pad) 10px;
 }
+/* The filters, under the title: a code and a player. They wrap rather than scroll sideways, since the
+   sheet's top is its drag handle. */
+.coding-phone-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0 var(--coding-phone-pad) 12px;
+}
+.coding-phone-filters .coding-phone-link {
+  min-height: 32px;
+}
 .coding-phone-sheettitle {
   flex: 1;
   margin: 0;
   font-size: var(--coding-text-lg);
   line-height: var(--coding-leading-lg);
-  font-weight: var(--coding-weight-strong);
+  font-weight: var(--coding-weight);
 }
 .coding-phone-rows {
   flex: 1;
@@ -654,7 +724,7 @@
 }
 .coding-phone-row[aria-current] .coding-phone-row-time {
   color: var(--ant-color-text);
-  font-weight: var(--coding-weight-strong);
+  font-weight: var(--coding-weight);
 }
 .coding-phone-row-main {
   display: flex;
@@ -668,7 +738,7 @@
   font-weight: var(--coding-weight);
 }
 .coding-phone-row[aria-current] .coding-phone-row-code {
-  font-weight: var(--coding-weight-strong);
+  font-weight: var(--coding-weight);
 }
 .coding-phone-row-meta {
   display: flex;
@@ -713,18 +783,27 @@
 .coding-phone-edithead > .coding-phone-icon-sm:first-child {
   margin-left: -10px;
 }
+/* Icon buttons at a row's end: the icon, not its 36px box, on the side margin. */
+.coding-phone-edithead > .coding-phone-icon-sm:last-child,
+.coding-phone-sheethead > .coding-phone-icon-sm:last-child {
+  margin-right: -10px;
+}
 .coding-phone-edittitle {
   margin: 0;
   text-align: center;
   font-size: var(--coding-text-lg);
   line-height: var(--coding-leading-lg);
-  font-weight: var(--coding-weight-strong);
+  font-weight: var(--coding-weight);
 }
-.coding-phone-fields {
+/* Its details and its clip, scrolling together over the foot if the sheet's short. */
+.coding-phone-editbody {
   flex: 1;
   min-height: 0;
-  border-top: 1px solid var(--ant-color-split);
   overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.coding-phone-fields {
+  border-top: 1px solid var(--ant-color-split);
 }
 .coding-phone-field {
   display: flex;
@@ -740,9 +819,6 @@
 }
 button.coding-phone-field {
   cursor: pointer;
-}
-.coding-phone-field-time {
-  min-height: 64px;
 }
 .coding-phone-field-label {
   flex: none;
@@ -760,13 +836,126 @@ button.coding-phone-field {
   line-height: var(--coding-leading);
   font-weight: var(--coding-weight);
 }
-.coding-phone-nudges {
+/* An event's clip in its sheet: its times and length, and Start here / End here for the video's frame. */
+.coding-phone-trim {
   display: flex;
+  flex-direction: column;
   flex: none;
+  gap: 12px;
+  padding: 14px var(--coding-phone-pad) 4px;
+}
+.coding-phone-trim-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.coding-phone-trim-times {
+  flex: 1;
+  font-size: var(--coding-text);
+  line-height: var(--coding-leading);
+  font-weight: var(--coding-weight);
+}
+/* With an event open, the match timeline closes in on it: taller, so its ends are big enough to grab, the
+   clip framed, an end at either side, and a label over the end that's held. */
+.coding-phone-scrub {
+  transition: height 220ms var(--coding-ease-out);
+}
+.coding-phone-scrub[data-focus] {
+  height: 68px;
+}
+.coding-phone-track {
+  transition: height 220ms var(--coding-ease-out);
+}
+.coding-phone-scrub[data-focus] .coding-phone-track {
+  height: 40px;
+  border-radius: var(--ant-border-radius);
+  background: var(--ant-color-fill-quaternary);
+}
+.coding-phone-scrub[data-focus] .coding-phone-playhead {
+  height: 48px;
+}
+/* The other events' marks close in with it (not while a finger's on it, when the stretch holds still). */
+.coding-phone-mark {
+  transition:
+    left 220ms var(--coding-ease-out),
+    width 220ms var(--coding-ease-out);
+}
+.coding-phone-scrub[data-dragging] .coding-phone-mark {
+  transition: none;
+}
+.coding-phone-scrub[data-focus] .coding-phone-mark {
+  top: 4px;
+  height: 32px;
+  border-radius: var(--ant-border-radius-sm);
+  background: var(--ant-color-fill-tertiary);
+  box-shadow: inset 0 0 0 1px var(--ant-color-border-secondary);
+}
+.coding-phone-scrub[data-focus] .coding-phone-mark[data-current] {
+  background: var(--ant-color-fill-secondary);
+}
+.coding-phone-trim-label {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  z-index: 1;
+  padding: 2px 8px;
+  border-radius: var(--ant-border-radius-sm);
+  background: var(--ant-color-text);
+  color: var(--ant-color-text-light-solid);
+  font-size: var(--coding-text-sm);
+  line-height: var(--coding-leading-sm);
+  font-weight: var(--coding-weight);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.coding-phone-trim-clip {
+  position: absolute;
+  inset-block: 0;
+  border-block: 2px solid var(--ant-color-text);
+  background: var(--ant-color-fill-secondary);
+  cursor: grab;
+}
+.coding-phone-trim-handle {
+  position: absolute;
+  inset-block: 0;
+  /* Over the playhead, which sits on the end being dragged, as on desktop. */
+  z-index: 2;
+  width: 18px;
+  margin-left: -9px;
+  border-radius: 5px;
+  background: var(--ant-color-text);
+  cursor: ew-resize;
+  outline: none;
+  transition: transform 120ms var(--coding-ease-out);
+}
+/* Its grip, and a hit area wider than it looks: 18px to see, 44px to catch with a thumb. */
+.coding-phone-trim-handle::after {
+  content: '';
+  position: absolute;
+  inset: 12px 7px;
+  border-radius: 1px;
+  background: var(--ant-color-bg-container);
+}
+.coding-phone-trim-handle::before {
+  content: '';
+  position: absolute;
+  inset: -4px -13px;
+}
+.coding-phone-trim-handle:focus-visible {
+  box-shadow: 0 0 0 2px var(--ant-color-bg-container), 0 0 0 4px var(--ant-color-primary-border);
+}
+.coding-phone-scrub[data-dragging] .coding-phone-trim-clip {
+  cursor: grabbing;
+}
+.coding-phone-trim-handle:active {
+  transform: scaleY(1.08);
+}
+.coding-phone-trim-set {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
-.coding-phone-nudge.ant-btn {
-  min-width: 44px;
+.coding-phone-trim-set .ant-btn {
   height: 40px;
 }
 .coding-phone-editfoot {
@@ -785,7 +974,17 @@ button.coding-phone-field {
   .coding-phone-code,
   .coding-phone-player,
   .coding-phone-outcome,
-  .coding-phone-play {
+  .coding-phone-play,
+  .coding-phone-pill,
+  .coding-phone-jump,
+  .coding-phone-round,
+  .coding-phone-link,
+  .coding-phone .ant-btn,
+  .coding-phone-playhead,
+  .coding-phone-trim-handle,
+  .coding-phone-scrub,
+  .coding-phone-track,
+  .coding-phone-mark {
     transition: none;
   }
 }

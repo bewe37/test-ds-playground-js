@@ -1,0 +1,61 @@
+/* The shared picture. Colours and radii are the Playlist tokens, set as --thumbnail-* on the box.
+   A card sizes it (a row's fixed width, a grid's full width) and may dim it with ::before. */
+
+.thumbnail {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--thumbnail-radius);
+  background: var(--thumbnail-bg);
+}
+
+.thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A hairline over the picture's edge, so light frames don't bleed into what's around them. */
+.thumbnail::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 var(--thumbnail-line) var(--thumbnail-outline);
+  pointer-events: none;
+}
+
+/* The label over the corner: a dark plate that reads on any frame. */
+.thumbnail-badge {
+  position: absolute;
+  inset-inline-end: var(--thumbnail-badge-inset);
+  inset-block-end: var(--thumbnail-badge-inset);
+  z-index: 1;
+  padding-inline: var(--thumbnail-badge-pad);
+  border-radius: var(--thumbnail-badge-radius);
+  background: var(--thumbnail-badge-bg);
+  color: var(--thumbnail-badge-color);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Empty: a dashed box, saying so in the middle. */
+.thumbnail[data-empty] {
+  background: var(--thumbnail-empty-bg);
+}
+
+.thumbnail[data-empty]::after {
+  box-shadow: none;
+  border: var(--thumbnail-line) dashed var(--thumbnail-empty-border);
+}
+
+.thumbnail-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--thumbnail-empty-color);
+}

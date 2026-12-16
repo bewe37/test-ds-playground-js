@@ -1,5 +1,9 @@
-import Folder from "../examples/antd-tree-select/Folder";
-import SharedWith from "../examples/antd-tree-select/SharedWith";
+import Default from "../examples/antd-tree-select/Default";
+import Multiple from "../examples/antd-tree-select/Multiple";
+import Checkable from "../examples/antd-tree-select/Checkable";
+import WithSearch from "../examples/antd-tree-select/WithSearch";
+import Invalid from "../examples/antd-tree-select/Invalid";
+import Disabled from "../examples/antd-tree-select/Disabled";
 
 const entry = {
   slug: "antd-tree-select",
@@ -15,18 +19,48 @@ const entry = {
 
   examples: [
     {
-      component: Folder,
-      file: "antd-tree-select/Folder.jsx",
-      title: "Folder",
+      component: Default,
+      file: "antd-tree-select/Default.jsx",
+      title: "Default",
       caption:
-        "Where a playlist is saved. The picked folder takes the toned-down selected fill; the list floats on the outlined surface.",
+        "One item from nested folders. Open it: the list floats on the outlined surface, and the picked row takes the toned-down selected fill.",
     },
     {
-      component: SharedWith,
-      file: "antd-tree-select/SharedWith.jsx",
-      title: "Several, with checkboxes",
+      component: Multiple,
+      file: "antd-tree-select/Multiple.jsx",
+      title: "Multiple",
+      caption: "`multiple`: several rows, branch or leaf, kept as chips.",
+      shows: { axis: "multiple", value: "true" },
+    },
+    {
+      component: Checkable,
+      file: "antd-tree-select/Checkable.jsx",
+      title: "Checkable",
       caption:
-        "`treeCheckable` gives each row a checkbox; the tick is drawn in the on-primary colour, so it shows in dark mode.",
+        "`treeCheckable`: a checkbox on each row, and ticking a branch ticks everything in it. The tick is the on-primary colour, so it shows in dark mode.",
+      shows: { axis: "treeCheckable", value: "true" },
+    },
+    {
+      component: WithSearch,
+      file: "antd-tree-select/WithSearch.jsx",
+      title: "With search",
+      caption:
+        "`showSearch`: typing filters the tree by its rows’ titles, keeping their branches.",
+      shows: { axis: "showSearch", value: "{ treeNodeFilterProp: 'title' }" },
+    },
+    {
+      component: Invalid,
+      file: "antd-tree-select/Invalid.jsx",
+      title: "Invalid",
+      caption: '`status="error"`: still usable; the border turns red.',
+      shows: { state: "Error" },
+    },
+    {
+      component: Disabled,
+      file: "antd-tree-select/Disabled.jsx",
+      title: "Disabled",
+      caption: "`disabled`: can’t be opened or focused; greyed.",
+      shows: { state: "Disabled" },
     },
   ],
 
@@ -43,21 +77,21 @@ const entry = {
       change:
         "A 1px translucent outline and a faint two-part shadow (`boxShadowSecondary`), not antd’s heavy three-layer shadow.",
       why: "One edge for every floating surface, on white and on dark pages alike.",
-      source: "theme.js:131–152",
+      source: "theme.js:155–176",
     },
     {
       what: "List colour (light)",
       change:
         "TreeSelect’s `colorBgElevated` is white (`#ffffff`), outlined, not Figma’s `#fafafa`.",
       why: "Floating surfaces sit on white in light mode.",
-      source: "theme.js:163–182",
+      source: "theme.js:189–208",
     },
     {
       what: "Selected fill (dark)",
       change:
         "`nodeSelectedBg` and `controlItemBgActive` are `#29292e`, not Figma’s `#303036`.",
       why: "`#303036` read too light, near a hover.",
-      source: "theme.js:303–311",
+      source: "theme.js:329–337",
     },
     {
       what: "Field text on iPhone and iPad",
@@ -67,14 +101,49 @@ const entry = {
     },
   ],
 
-  variants: {
-    notApplicable:
-      "The app has no TreeSelect yet (no call site in src/app, src/components or src/data). For its variants, see the antd docs (linked above).",
-  },
-  states: {
-    notApplicable:
-      "No call site. For its states, see the antd docs (linked above).",
-  },
+  variants: [
+    {
+      axis: "multiple",
+      values: [
+        {
+          value: "true",
+          job: "Several rows, branch or leaf, kept as chips in the field.",
+        },
+      ],
+    },
+    {
+      axis: "treeCheckable",
+      values: [
+        {
+          value: "true",
+          job: "A checkbox on each row; ticking a branch ticks everything in it. `showCheckedStrategy` says whether the field shows the branch or its rows.",
+        },
+      ],
+    },
+    {
+      axis: "showSearch",
+      values: [
+        {
+          value: "{ treeNodeFilterProp: 'title' }",
+          job: "Typing filters the tree, keeping the branches of what matches. Without `treeNodeFilterProp` it matches the rows’ `value`, not their words.",
+        },
+      ],
+    },
+  ],
+  states: [
+    {
+      name: "Open",
+      does: "The tree opens under the field: arrow keys move and open branches, Enter picks.",
+    },
+    {
+      name: "Error",
+      does: '`status="error"`: still usable; the border turns red.',
+    },
+    {
+      name: "Disabled",
+      does: "`disabled`: can’t be opened or focused; greyed.",
+    },
+  ],
 
   props: {
     notApplicable:
@@ -83,7 +152,7 @@ const entry = {
 
   accessibility: [
     "The field is a combobox, named by its label (`htmlFor` and `id`). The list is a `tree` of `treeitem`s: arrow keys move and open branches, Enter picks.",
-    "A branch’s name includes its caret icon’s (“caret-down First team”): antd’s.",
+    "A branch’s name includes its caret icon’s (“caret-down Documents”): antd’s.",
     "axe flags the open field’s `aria-owns`, which points at a listbox id that isn’t rendered (antd’s). No contrast failures on this page in either mode.",
   ],
 
@@ -133,10 +202,6 @@ const entry = {
 
   related: [
     {
-      slug: "antd-tree",
-      when: "The same tree shown in the page, not under a field.",
-    },
-    {
       slug: "antd-cascader",
       when: "The levels as columns, one at a time, for a deep path.",
     },
@@ -155,17 +220,18 @@ const entry = {
     "src/app/globals.css, src/floating.css",
     "tokens/light.json, tokens/dark.json (Figma’s TreeSelect values)",
     "node_modules/antd/es/tree-select/style",
-    "src/stories/TreeSelect.stories.jsx",
+    "src/stories/TreeSelect.stories.jsx (AllVariants: multiple, checkable, searchable, error, disabled; also filled and sizes, not shown here)",
+    "node_modules/@rc-component/tree-select/es/TreeSelect.d.ts, TreeSelect.js:104 (showSearch’s `treeNodeFilterProp`, `value` by default). Variants and states are antd’s own: the app has no TreeSelect",
     "Call sites: none in src/app, src/components or src/data",
     "Measured on this page: computed colours, axe (dark and light)",
   ],
   conflicts: [
-    "theme.js:223–233 moves TreeSelect’s own `colorBgContainer` copy to `#161617` in dark, but antd draws the list’s tree with `colorBgElevated` in its place (tree-select/style/index.js:23), so the move shows nowhere.",
+    "theme.js:249–259 moves TreeSelect’s own `colorBgContainer` copy to `#161617` in dark, but antd draws the list’s tree with `colorBgElevated` in its place (tree-select/style/index.js:23), so the move shows nowhere.",
     "floating.css:44–50 pads `.ant-select-dropdown`, a class TreeSelect’s list also has, but antd’s own padding wins: measured 8px 4px. Not counted as an adjustment.",
   ],
   guessed: [],
   defects: [
-    "Dark: the field’s ground is `#181819` (Select’s `selectorBg`, as Figma exports it), not the `#161617` of inputs and date pickers beside it, because theme.js:229–231 moves only `colorBgContainer`. Smallest fix: move `selectorBg` there too when it equals the old container colour.",
+    "Dark: the field’s ground is `#181819` (Select’s `selectorBg`, as Figma exports it), not the `#161617` of inputs and date pickers beside it, because theme.js:255–257 moves only `colorBgContainer`. Smallest fix: move `selectorBg` there too when it equals the old container colour.",
   ],
 };
 

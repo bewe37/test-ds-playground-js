@@ -1,4 +1,5 @@
-import { Button, Dropdown, Flex } from 'antd';
+import { Button, Flex } from 'antd';
+import { Dropdown } from '../components/Dropdown';
 
 const items = [
   { key: 'edit', label: 'Edit' },
@@ -9,7 +10,7 @@ const items = [
 ];
 
 const meta = {
-  title: 'Ant Design/Navigation/Dropdown',
+  title: 'Prism/Navigation/Dropdown',
   component: Dropdown,
   args: { menu: { items }, trigger: ['click'] },
   render: (args) => (

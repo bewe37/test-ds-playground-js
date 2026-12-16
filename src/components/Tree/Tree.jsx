@@ -2,7 +2,7 @@
 
 import { MoreOutlined } from '@ant-design/icons';
 import { Button, theme as antdTheme } from 'antd';
-import { OverflowMenu } from '../OverflowMenu';
+import { Dropdown } from '../Dropdown';
 import { Tooltip } from '../Tooltip';
 import './Tree.css';
 
@@ -59,7 +59,7 @@ export function Tree({ rootLabel, items, selectedId, onSelect, menuItems, onMenu
                 )}
               </button>
               {menuItems && !item.pending && (
-                <OverflowMenu title={item.name} placement="bottomRight" menu={{ items: menuItems(item), onClick: ({ key }) => onMenuClick?.(key, item) }}>
+                <Dropdown title={item.name} placement="bottomRight" menu={{ items: menuItems(item), onClick: ({ key }) => onMenuClick?.(key, item) }}>
                   <Tooltip title="More actions">
                     <Button
                       className="tree-more"
@@ -69,7 +69,7 @@ export function Tree({ rootLabel, items, selectedId, onSelect, menuItems, onMenu
                       aria-label={item.name ? `More actions for ${item.name}` : 'More actions'}
                     />
                   </Tooltip>
-                </OverflowMenu>
+                </Dropdown>
               )}
             </div>
             {renderLevel(item.id)}

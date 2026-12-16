@@ -1,33 +1,25 @@
 "use client";
 
 import { useId } from "react";
-import { Select } from "antd";
+import { Input } from "antd";
 import { SectionCard } from "@/components/SectionCard";
 import { InputField } from "@/components/InputField";
 
+// `collapsible`: the whole head opens and closes the body. Closed, the body can't be reached by Tab or a
+// screen reader.
 export default function Collapsible() {
   const id = useId();
-
   return (
-    <SectionCard
-      title="Advanced settings"
-      description="How the dataset behaves once it’s in use."
-      collapsible
-    >
-      <InputField
-        label="Stream targeting"
-        htmlFor={`${id}-streams`}
-        tooltip="Which video stream a tag applies to."
+    <div style={{ width: "100%", maxWidth: 480 }}>
+      <SectionCard
+        title="Profile"
+        description="How others see you."
+        collapsible
       >
-        <Select
-          id={`${id}-streams`}
-          defaultValue="none"
-          options={[
-            { value: "none", label: "None" },
-            { value: "camera", label: "By camera angle" },
-          ]}
-        />
-      </InputField>
-    </SectionCard>
+        <InputField label="Name" htmlFor={id}>
+          <Input id={id} placeholder="Enter a name" />
+        </InputField>
+      </SectionCard>
+    </div>
   );
 }

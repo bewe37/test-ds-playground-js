@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, Dropdown, Segmented, theme as antdTheme } from 'antd';
+import { Button, Segmented, theme as antdTheme } from 'antd';
+import { Dropdown } from '../Dropdown';
 import { Chevron } from '../icons/Chevron';
 import { useComponentTokens } from '../useComponentTokens';
 import './Player.css';
@@ -45,7 +46,7 @@ export function PlayerHeader({ mode, onModeChange, clipDisabled, matches = [], m
       />
       {current && (
         <Dropdown
-          trigger={['click']}
+          label="Match"
           menu={{
             items: matches.map((m) => ({ key: m.key, label: m.label })),
             selectable: true,

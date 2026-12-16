@@ -43,7 +43,7 @@ function NotificationItem({ notification, onOpen }) {
     <li
       className="sidebar-notification"
       data-unread={unread || undefined}
-      style={{ gap: token.marginSM, padding: token.paddingXS, borderRadius: token.borderRadiusLG }}
+      style={{ gap: token.marginXS, padding: token.paddingXS, borderRadius: token.borderRadiusLG }}
     >
       {from ? (
         <Avatar
@@ -153,7 +153,7 @@ export function NotificationPanel({ notifications, onOpen, onMarkAllRead, panelR
         fontWeight: token.fontWeightLight,
       }}
     >
-      <div className="sidebar-notifications-header" style={{ padding: `${token.paddingSM}px ${token.paddingXS}px ${token.paddingXS}px ${token.padding}px` }}>
+      <div className="sidebar-notifications-header" style={{ padding: `${token.paddingXS}px ${token.paddingXXS}px ${token.paddingXXS}px ${token.paddingSM}px` }}>
         <h2
           style={{
             margin: 0,
@@ -170,18 +170,19 @@ export function NotificationPanel({ notifications, onOpen, onMarkAllRead, panelR
           Mark all as read
         </Button>
       </div>
-      <ConfigProvider theme={{ components: { Tabs: { horizontalItemGutter: token.padding, horizontalItemPaddingSM: `${token.paddingXS}px 0` } } }}>
+      <ConfigProvider theme={{ components: { Tabs: { horizontalItemGutter: token.paddingSM, horizontalItemPaddingSM: `${token.paddingXS}px 0` } } }}>
         <Tabs
           size="small"
           activeKey={tab}
           onChange={setTab}
-          tabBarStyle={{ margin: 0, paddingInline: token.padding }}
+          tabBarStyle={{ margin: 0, paddingInline: token.paddingSM }}
           items={tabs.map(({ key, label, filter }) => ({
             key,
             label,
             children: (
-              // 4px above the first heading (its own 8px makes 12 under the tabs, as above the title).
-              <div className="sidebar-notifications-scroll" style={{ padding: `${token.paddingXXS}px ${token.paddingXS}px ${token.paddingXS}px` }}>
+              // 4px round the list, as a menu has: with the items' and headings' own 8px, everything starts 12px
+              // in, level with the title and tabs.
+              <div className="sidebar-notifications-scroll" style={{ padding: token.paddingXXS }}>
                 {list(key, filter)}
               </div>
             ),

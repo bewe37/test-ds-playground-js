@@ -84,7 +84,8 @@ export function TooltipLayer() {
     '--tooltip-bg': tooltip.colorBgSpotlight ?? token.colorBgSpotlight,
     // Body text: Figma's colorTextLightSolid is near-black on the dark tooltip (see theme.js).
     '--tooltip-color': token.colorText,
-    '--tooltip-radius': `${token.borderRadius}px`,
+    // The theme's Tooltip radius when it sets one (theme.js), antd's own otherwise.
+    '--tooltip-radius': `${tooltip.borderRadius ?? token.borderRadius}px`,
     '--tooltip-shadow': token.boxShadowSecondary,
     '--tooltip-padding': padding,
     '--tooltip-max': `${MAX_WIDTH}px`,

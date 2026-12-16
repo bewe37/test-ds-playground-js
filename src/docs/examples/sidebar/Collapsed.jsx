@@ -4,12 +4,13 @@ import { useState } from "react";
 import {
   CodeOutlined,
   DatabaseOutlined,
+  FolderOutlined,
   HomeOutlined,
   PlaySquareOutlined,
   TagOutlined,
   TrophyOutlined,
 } from "@ant-design/icons";
-import { Flex, Typography, theme } from "antd";
+import { theme } from "antd";
 import { Sidebar } from "@/components/Sidebar";
 import { useMode } from "@/app/providers";
 
@@ -20,45 +21,41 @@ const navigation = [
   { key: "code-sets", icon: <CodeOutlined />, label: "Code Sets" },
   { key: "tags", icon: <TagOutlined />, label: "Tags" },
   { key: "datasets", icon: <DatabaseOutlined />, label: "Datasets" },
+  { key: "files", icon: <FolderOutlined />, label: "Files" },
 ];
 
-const logo = (
-  <span style={{ color: "#fff", fontSize: 16, fontWeight: 600 }}>D</span>
-);
+// Who's signed in, and the dataset they're in: its initial, white on its colour.
+function Initial() {
+  const { token } = theme.useToken();
+  const style = {
+    color: "#fff",
+    fontSize: token.fontSizeLG,
+    fontWeight: token.fontWeightStrong,
+  };
+  return <span style={style}>D</span>;
+}
+const account = {
+  tenantName: "ATP",
+  datasetLabel: "Demo",
+  tenantColor: "#6d28d9",
+  tenantLogo: <Initial />,
+  userName: "John McGinn",
+};
 
 export default function Collapsed() {
-  const { token } = theme.useToken();
   const { mode } = useMode();
-  // A workspace (a playlist, a player) starts with the sidebar as a rail, to give the page the room.
   const [collapsed, setCollapsed] = useState(true);
 
   return (
-    <Flex
-      style={{
-        height: "100%",
-        overflow: "hidden",
-        background: token.colorBgLayout,
-      }}
-    >
+    <div style={{ display: "flex", height: "100%" }}>
       <Sidebar
         items={navigation}
         theme={mode}
         collapsed={collapsed}
         onCollapsedChange={setCollapsed}
-        menuProps={{ selectedKeys: ["playlists"] }}
-        tenantName="ATP"
-        datasetLabel="Demo"
-        tenantColor="#6d28d9"
-        tenantLogo={logo}
-        userName="John McGinn"
+        menuProps={{ selectedKeys: ["home"] }}
+        {...account}
       />
-      <Flex align="center" justify="center" style={{ flex: 1 }}>
-        <Typography.Text type="secondary" role="status">
-          {collapsed
-            ? "A rail: hover or Tab to the logo, then press it to open the sidebar."
-            : "Open: Collapse sidebar, at the top, makes it a rail again."}
-        </Typography.Text>
-      </Flex>
-    </Flex>
+    </div>
   );
 }

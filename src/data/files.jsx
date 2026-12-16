@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import { DeleteOutlined, DownloadOutlined, LinkOutlined, MoreOutlined, PlaySquareOutlined, ReloadOutlined, StopOutlined } from '@ant-design/icons';
 import { Button } from 'antd';
-import { OverflowMenu } from '../components/OverflowMenu';
+import { Dropdown } from '../components/Dropdown';
 import { CellMeta } from '../components/DataTable';
 import { countLabel } from '../components/PlaylistPanel/labels';
 import { Tag } from '../components/Tag';
@@ -341,11 +341,11 @@ export function fileColumns(onAction, { statuses = [], owners = [] } = {}) {
       // Its clicks (and its menu's, which bubble through React's portal) don't open or close the row.
       onCell: () => ({ style: { paddingBlock: 0 }, onClick: (e) => e.stopPropagation() }),
       render: (_, x) => (
-        <OverflowMenu title={x.name} placement="bottomRight" menu={{ items: fileMenuItems(x), onClick: ({ key }) => onAction?.(key, x) }}>
+        <Dropdown title={x.name} placement="bottomRight" menu={{ items: fileMenuItems(x), onClick: ({ key }) => onAction?.(key, x) }}>
           <Tooltip title="More actions">
             <Button type="text" size="small" icon={<MoreOutlined />} aria-label={`More actions for ${x.name}`} />
           </Tooltip>
-        </OverflowMenu>
+        </Dropdown>
       ),
     },
   ];

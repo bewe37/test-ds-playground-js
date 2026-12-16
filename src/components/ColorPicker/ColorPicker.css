@@ -24,7 +24,7 @@
 /* Secondary, by colour rather than opacity, so it renders crisp. */
 .color-picker-chevron {
   color: var(--color-picker-chevron);
-  font-size: 12px;
+  font-size: var(--ant-font-size-sm);
 }
 
 /* The grid: 28px targets around 20px dots, 4px apart. */

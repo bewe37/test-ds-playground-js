@@ -2,7 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
 import { DeleteOutlined, EditFilled } from '@ant-design/icons';
-import { Dropdown, Typography } from 'antd';
+import { Typography } from 'antd';
+import { Dropdown } from '../Dropdown';
 import { Chevron } from '../icons/Chevron';
 import { Tooltip, tooltipStore } from '../Tooltip';
 import { typography } from '../../theme';
@@ -684,7 +685,8 @@ export function Timeline({
             return (
               <Dropdown
                 key={stack.key}
-                trigger={['click']}
+                // Its rows preview their clip on hover, over the timeline: a menu, never a sheet.
+                sheet={false}
                 placement="topLeft"
                 disabled={Boolean(draft)}
                 rootClassName="player-stack-menu"

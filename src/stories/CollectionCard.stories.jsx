@@ -48,7 +48,7 @@ export default meta;
 
 export const Playground = {};
 
-// Default, hovered (Play and More over a dimmed picture), and empty (nothing in it yet).
+// Default, hovered (a surface around the card, the picture dimmed), and empty (nothing in it yet).
 export const States = {
   render: (args) => (
     <Flex gap={16} wrap>

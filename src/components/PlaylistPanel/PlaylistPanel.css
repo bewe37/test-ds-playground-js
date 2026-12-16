@@ -157,34 +157,11 @@
   white-space: nowrap;
 }
 
-/* The row being dragged stays in place, faded, until it lands. The line between rows (in their
-   2px gap) shows where it would. No animation: the list just re-orders on drop. */
-.playlist-clip[data-dragging] {
-  opacity: 0.5;
-}
+/* The row being dragged and the drop line are Media Card's own (dragging, dropSide). */
 
 /* A row leaving the playlist folds away; what's inside is clipped as it goes. */
 .playlist-clip[data-leaving] {
   overflow: hidden;
-}
-
-.playlist-clip[data-drop]::before {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  z-index: 2;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--pl-focus);
-  pointer-events: none;
-}
-
-.playlist-clip[data-drop='before']::before {
-  top: -2px;
-}
-
-.playlist-clip[data-drop='after']::before {
-  bottom: -2px;
 }
 
 /* Narrow panels: a smaller thumbnail, and the commenters give their room to the title. */

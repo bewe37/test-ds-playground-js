@@ -2,7 +2,8 @@
 
 import { useId, useState } from 'react';
 import { CheckOutlined, DownloadOutlined } from '@ant-design/icons';
-import { Button, Dropdown, Segmented, Select, theme as antdTheme } from 'antd';
+import { Button, Segmented, Select, theme as antdTheme } from 'antd';
+import { Dropdown } from '../Dropdown';
 import { Chevron } from '../icons/Chevron';
 import { countLabel } from './labels';
 
@@ -55,7 +56,7 @@ function AngleRow({ clip, index, picked, onChange }) {
       </span>
       {angles.length > 0 && (
         <Dropdown
-          trigger={['click']}
+          label={`Angles for ${clip.title}`}
           placement="bottomRight"
           open={open}
           // Picking an angle keeps the menu open, so several can be changed in one go.

@@ -6,10 +6,13 @@ import { AppState, useMode } from "../../providers";
 import { floatingConfigs, locale, themes, typography } from "../../../theme";
 import { CopyButton } from "./CopyButton";
 import { ExternalIcon } from "./ExternalLink";
+import { StayHere, stayOnPage } from "./StayHere";
 
 // One example: the component running, and the code that made it (read from the example's own file on the
 // server, so what's shown is what runs). Tabs between the two, operable as tabs are (arrow keys, Home,
-// End). The stage can show the other mode without changing the page's, and reset the example.
+// End). The stage is in the page's mode: the theme switch in the docs' sidebar changes every example at
+// once, so there's no switch per example. Reset starts the example over. Nothing in an example leaves
+// the page: its links and its router go nowhere (see StayHere).
 
 const TABS = ["preview", "code"];
 
@@ -31,11 +34,7 @@ const STAGE_THEMES = {
  * @param {import('react').ReactNode} [props.children] The example, running (when it isn't framed).
  */
 export function Preview({ label, file, code, codeView, frame, children }) {
-  const { mode: pageMode } = useMode();
-  // null follows the page's mode; set, it's this example's own.
-  const [ownMode, setOwnMode] = useState(null);
-  const mode = ownMode ?? pageMode;
-  const other = mode === "dark" ? "light" : "dark";
+  const { mode, setMode } = useMode();
   const [tab, setTab] = useState("preview");
   const [run, setRun] = useState(0);
   const id = useId();
@@ -56,9 +55,6 @@ export function Preview({ label, file, code, codeView, frame, children }) {
   };
 
   const stageTheme = themes[mode];
-  // An example that reads the app's mode (a Sidebar's Theme row) gets the stage's, and setting it
-  // switches this stage only, never the page.
-  const setStageMode = (m) => setOwnMode(m === pageMode ? null : m);
 
   return (
     <div className="docs-preview">
@@ -91,15 +87,6 @@ export function Preview({ label, file, code, codeView, frame, children }) {
         <div className="docs-preview-tools">
           {tab === "preview" ? (
             <>
-              <button
-                type="button"
-                className="docs-icon-button"
-                aria-label={`Show in ${other} mode`}
-                title={`Show in ${other} mode`}
-                onClick={() => setOwnMode(other === pageMode ? null : other)}
-              >
-                {other === "light" ? <SunIcon /> : <MoonIcon />}
-              </button>
               {frame && (
                 <a
                   className="docs-icon-button"
@@ -163,14 +150,17 @@ export function Preview({ label, file, code, codeView, frame, children }) {
             leaves the last theme's component-scoped CSS variables in place when the new theme doesn't
             set them (dark's Button colorPrimary outlives a switch to light), and a remount gets a
             fresh variable scope. */
-          <AppState key={`${run}-${mode}`} mode={mode} setMode={setStageMode}>
+          /* An example that sets the mode (a Sidebar's Theme row) sets the page's, as the switch does. */
+          <AppState key={`${run}-${mode}`} mode={mode} setMode={setMode}>
             <ConfigProvider
               theme={STAGE_THEMES[mode]}
               typography={typography}
               locale={locale}
               {...floatingConfigs[mode]}
             >
-              <StageText>{children}</StageText>
+              <StayHere>
+                <StageText>{children}</StageText>
+              </StayHere>
             </ConfigProvider>
           </AppState>
         )}
@@ -241,6 +231,7 @@ function StageText({ children }) {
   return (
     <div
       className="docs-stage-inner"
+      onClickCapture={stayOnPage}
       style={{
         color: token.colorText,
         fontFamily: token.fontFamily,
@@ -251,37 +242,5 @@ function StageText({ children }) {
     >
       {children}
     </div>
-  );
-}
-
-function SunIcon() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-    </svg>
-  );
-}
-
-function MoonIcon() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-    >
-      <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />
-    </svg>
   );
 }

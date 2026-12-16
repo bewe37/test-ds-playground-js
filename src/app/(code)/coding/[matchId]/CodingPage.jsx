@@ -25,7 +25,8 @@ import {
   ZoomInOutlined,
   ZoomOutOutlined,
 } from '@ant-design/icons';
-import { Button, Checkbox, Dropdown, Input, message, Popover, Segmented, Select, theme as antdTheme } from 'antd';
+import { Button, Checkbox, Input, message, Popover, Segmented, Select, theme as antdTheme } from 'antd';
+import { Dropdown } from '../../../../components/Dropdown';
 import { useRouter } from 'next/navigation';
 import { useConfirm } from '../../../../components/ConfirmDialog';
 import { PlayerControls, usePlayer } from '../../../../components/Player';
@@ -839,7 +840,6 @@ export function CodingPage({ matchId }) {
         <PhoneCoding
           active={phone}
           title={match?.name ?? template.name}
-          subtitle={page?.name}
           state={template.states[0]}
           stateValue={template.states[0] && stateValues[template.states[0].id]}
           onStateChange={(id, value) => setPicked((p) => ({ ...p, [id]: value }))}
@@ -905,7 +905,7 @@ export function CodingPage({ matchId }) {
                 Edit
               </Button>
             )}
-            <Dropdown trigger={['click']} placement="bottomRight" menu={addMenu}>
+            <Dropdown label="Add a block" placement="bottomRight" menu={addMenu}>
               <Button type="primary" icon={<PlusOutlined />}>
                 Block
               </Button>
@@ -1118,7 +1118,7 @@ function PageTabs({ pages, activeId, renamingId, onSelect, onRename, onAction, o
         return (
           <Dropdown
             key={p.id}
-            trigger={['click']}
+            title={p.name}
             placement="bottomLeft"
             menu={{
               items: [

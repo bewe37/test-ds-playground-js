@@ -44,21 +44,31 @@ const entry = {
   parts: [{ name, job }], // optional: a part also used on its own (a hook, a sub-component); shown under Props
 
   examples: [
-    // component: the example, imported at the top of the entry (import Basic from
-    // '../examples/section-card/Basic'). file: the same file, under src/docs/examples/: the page reads
+    // component: the example, imported at the top of the entry (import Default from
+    // '../examples/section-card/Default'). file: the same file, under src/docs/examples/: the page reads
     // its source for the Code tab, so write it as the code you'd want copied (real imports from
-    // '@/components/…', no docs scaffolding). The first is the hero, shown under the title.
+    // '@/components/…', no docs scaffolding). The first is the hero, "Default", shown under the title,
+    // with no `shows`. See Examples below for what the rest are.
     {
-      component: Basic,
-      file: "section-card/Basic.jsx",
-      title: "Basic",
-      caption: "What this one shows.",
+      component: Default,
+      file: "section-card/Default.jsx",
+      title: "Default",
+      caption: "One line: what this one shows.",
+    },
+    // shows: the one variant value ({ axis, value }) or state ({ state }) the example shows, spelled
+    // exactly as in `variants` or `states`. That row links to the example.
+    {
+      component: Collapsible,
+      file: "section-card/Collapsible.jsx",
+      title: "Collapsible",
+      caption: "One line: what this variant is for.",
+      shows: { axis: "collapsible", value: "true" },
     },
     // frame: for a page-level example (one that renders an App Shell or a whole Sidebar). It runs in an
     // iframe of its own (app/docs-frame), at width × height, scaled down to fit the stage: its landmarks,
     // headings and skip link stay out of the docs page, and its media queries read the frame's width,
     // so width: 390 shows the phone layout. The example fills the frame (height: '100%').
-    // { component: ListPage, file: 'app-shell/ListPage.jsx', title: '…', frame: { width: 1024, height: 640 } },
+    // { component: Default, file: 'app-shell/Default.jsx', title: 'Default', frame: { width: 960, height: 560 } },
   ],
 
   variants: [{ axis: "collapsible", values: [{ value: "true", job: "…" }] }], // or { notApplicable: '…' }
@@ -142,6 +152,7 @@ same entry, with three more fields:
 ```js
   antd: { url: "https://ant.design/components/button" }, // shown as “antd docs” beside Storybook
   hide: ["usage"], // hides Usage (when to use, when not to, rules, content, limits) on the page and in Copy page
+  // "variants" hides the written Variants too, for a page whose Variants example shows them
   adjustments: [
     // Shown as “Prism adjustments”, after Examples: what the theme changes from antd’s default or
     // Figma’s export, and why. Everything not listed is antd’s own.
@@ -149,7 +160,7 @@ same entry, with three more fields:
       what: "Solid danger text",
       change: "`dangerColor` is `colorWhite` in both modes…",
       why: "Figma sets it to the on-primary colour…",
-      source: "theme.js:84–86",
+      source: "theme.js:96–98",
     },
   ],
 ```
@@ -158,8 +169,51 @@ Props are `notApplicable` (antd's own, see its docs) unless Prism sets a default
 
 ## Examples
 
-- Real imports (`@/components/...`, `antd`), as someone would copy them. No imports from `src/docs/`.
-- Realistic content from this product (matches, playlists, tags, datasets), not lorem ipsum.
+The model is `entries/dropdown.js`. In this order, and nothing else:
+
+1. **Default**, the hero: `title: "Default"`, file `Default.jsx`, no `shows`. The component alone, with
+   its default props and the least content that makes sense of it: one button that opens it, one field,
+   one card. No scene around it (no list of rows, no toolbar, no page).
+2. **One per variant value, then one per state worth seeing** (Disabled, Invalid, Loading, Empty…). Each
+   shows exactly one, on one instance of the component. Title it by the value in sentence case, short:
+   "With label", "Icons", "Small", "Destructive", "Disabled item". The file is the title in PascalCase
+   (`WithLabel.jsx`).
+   - An axis's default is the hero already; don't repeat it.
+   - A variant that only means something as a set (a radio group's options, a menu's items) shows the set.
+   - One example per size or tone (Small, Large), not one gallery. Only an axis of more than six colours
+     (a palette) may show them in a row, titled by the axis ("Tones").
+   - No "in context" scenes, no examples that combine variants, none only to show a measurement.
+     Page-level components keep `frame`, still one variant per example.
+   - A combination is allowed only when it's a named, real pattern the team asked for (Dropdown's
+     "Checkboxes with icons"); give it its own value in `variants`.
+
+Each example after the hero says what it shows: `shows: { axis, value }` or `shows: { state }`. It must
+equal a `variants[].axis` and one of its `values[].value`, or a `states[].name`, exactly: the Variants
+and States sections link that row to the example, and Copy page names it. One that matches nothing gets
+no link, and a warning in development. A variant you need that isn't in `variants` is added there only if
+the code or its props JSDoc has it, with its source.
+
+**Content** is one shared, generic vocabulary, the same on every page so the docs read as one system.
+Domain content (matches, playlists, tags) only where the component itself is domain-specific (Media
+Card, Collection Card, Tree, Sidebar, App Shell), and then as little as it needs.
+
+- Buttons that open things: "Open". Actions: Edit, Share, Duplicate, Delete. Account: Profile, Billing,
+  Settings, Log out.
+- A person: John McGinn, john@example.com. An email field: "Email", placeholder "name@example.com"; a
+  name field: "Name", placeholder "Enter a name".
+- "Title", "Description"; a confirm: "Delete this file?" / "This can’t be undone."
+- Real-sounding generic words for options (Top, Bottom, Right; Small, Medium, Large); "Option 1, 2, 3"
+  only when nothing fits. No lorem ipsum.
+
+**Code**
+
+- Real imports (`@/components/...`, `antd`, `@ant-design/icons`), as someone would copy them. No imports
+  from `src/docs/`. `"use client"` at the top, as the other examples have it.
+- Short: under about 40 lines. `useState` only when the variant has to respond (a toggle, a choice, a
+  dialog that opens).
 - Every control has an accessible name (a `label`, `aria-label`, or visible text it's tied to).
-- Interactive where the component is: keep state with `useState` so the preview responds.
-- Fit a ~720px wide stage; the stage centres the example.
+- Fits a ~720px stage and a 356px one (a 390 phone) without scrolling sideways:
+  `width: "100%", maxWidth: N`, not fixed widths. The stage centres the example.
+- Captions are one line. The page doesn't show them; Copy page does.
+- Run Prettier (its defaults) on files under `src/docs/` and `src/app/docs/` only; app code keeps its
+  single quotes and is never Prettier'd.

@@ -1,0 +1,17 @@
+{
+  "name": "@mobii/prism",
+  "version": "0.1.0",
+  "description": "Prism, Mobii's design system on antd 6: the theme and tokens, its components, PrismProvider, and a Markdown doc per component.",
+  "homepage": "https://prism-docs.example.com/docs",
+  "license": "UNLICENSED",
+  "keywords": ["design-system", "antd", "react", "prism"],
+  "publishConfig": {
+    "access": "restricted"
+  },
+  "peerDependencies": {
+    "@ant-design/icons": "^6.0.0",
+    "antd": "^6.6.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Button, Dropdown } from 'antd';
+import { Button } from 'antd';
+import { Dropdown } from '../Dropdown';
 import { Chevron } from '../icons/Chevron';
 import { Tooltip } from '../Tooltip';
 import { SHAPE_SIZES } from './AnnotationDrawing';
@@ -42,7 +43,7 @@ export function SizeControl({ value, onChange, text = false }) {
   const what = text ? 'Text size' : 'Size';
   return (
     <Dropdown
-      trigger={['click']}
+      label={what}
       placement="top"
       open={open}
       onOpenChange={setOpen}
