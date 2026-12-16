@@ -22,7 +22,9 @@ bunx {{name}} init
 
 `init` does the setup below for you:
 
-- installs `{{name}}` and the peers that are missing, with your package manager;
+- installs `{{name}}` and the peers that are missing, with your package manager (and, in Next.js, makes
+  sure there's one `@ant-design/cssinjs`: see [Install](#install)). If the install fails it stops there,
+  before changing any file;
 - wraps the app in `PrismProvider` (a new `prism-providers` file beside the layout or `main`, which keeps
   light or dark in a cookie in Next.js, or in localStorage in Vite);
 - imports `styles.css`, and adds the fonts and the page CSS;
@@ -36,10 +38,13 @@ is. It backs up each file it changes to `node_modules/.cache/prism-init/<time>/`
 | Option | |
 | --- | --- |
 | `--dry-run` | Show the changes and make none. |
-| `--cwd <dir>` | The app's folder (default: the current one). |
+| `--cwd <dir>` | The app's folder, with its `package.json` (default: the current folder, or the nearest one above it with a `package.json`). |
 | `--skip-install` | Print the install command instead of running it. |
 | `--yes` | Accepted for scripts. `init` never asks anything. |
 | `--help` | The commands and options. |
+
+It exits 0 when Prism is set up, 1 when something failed (see "Failed" in its output), and 2 when the
+layout or Vite's `main` couldn't be patched safely, so the app isn't wrapped yet (see "To do by hand").
 
 The rest of this README is the same setup, by hand.
 
@@ -64,6 +69,13 @@ npm install @ant-design/nextjs-registry
 Peers: `react` and `react-dom` 19, `antd` ^6.6, `@ant-design/icons` ^6. Nothing else: no build config,
 no `transpilePackages`, no loaders.
 
+**Next.js: one `@ant-design/cssinjs`.** antd 6.7 pins `@ant-design/cssinjs` to `~2.1`, while
+`@ant-design/nextjs-registry` takes `^2.1`, so a fresh install has two copies (2.1 for antd, 2.2 for the
+registry). antd writes the theme's CSS variables through its copy and the registry collects styles from
+its own, so the server's HTML has the components without their colours until React loads. Check with
+`npm ls @ant-design/cssinjs`; if it lists two versions, install antd's range as your own dependency
+(`npm install @ant-design/cssinjs@~2.1.2` with antd 6.7), which leaves one. `init` does this.
+
 ## Set up
 
 ### Next.js (App Router)
@@ -73,12 +85,21 @@ styles there once, with your page CSS (see [Page CSS](#page-css)):
 
 ```jsx
 // app/layout.js
+import { connection } from 'next/server';
 import { AntdRegistry } from '@ant-design/nextjs-registry';
 import { PrismProvider } from '{{name}}';
+import { themes } from '{{name}}/theme';
 import '{{name}}/styles.css';
 import './globals.css';
 
-export default function RootLayout({ children }) {
+// Cache Components (create-next-app's default): AntdRegistry
+// renders per request. Without it, delete this and connection().
+export const instant = false;
+
+const { colorBgContainer, colorText } = themes.light.token;
+
+export default async function RootLayout({ children }) {
+  await connection();
   return (
     <html lang="en">
       <head>
@@ -89,7 +110,7 @@ export default function RootLayout({ children }) {
           href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap"
         />
       </head>
-      <body>
+      <body style={{ backgroundColor: colorBgContainer, color: colorText }}>
         <AntdRegistry>
           <PrismProvider mode="light">{children}</PrismProvider>
         </AntdRegistry>
@@ -102,10 +123,14 @@ export default function RootLayout({ children }) {
 `PrismProvider` is a client component: from a server component pass it only serialisable props. To
 switch between light and dark, see [Light and dark](#light-and-dark).
 
-**Cache Components** (`cacheComponents: true` in `next.config`, on by default in create-next-app 16): the
-layout above fails `next build`, because AntdRegistry calls `Math.random()` and can't be prerendered. Use
-the cookie layout in [Light and dark](#light-and-dark), which renders per request, and add
-`export const instant = false;` to it. `init` does both.
+The style on `<body>` paints the page in the theme's colours in the server's HTML: create-next-app's
+`globals.css` gives `<body>` a background of its own (white, or near-black on a dark OS), and
+`PrismProvider` repaints it only once React has loaded.
+
+**Cache Components** (`cacheComponents: true` in `next.config`, on by default in create-next-app 16):
+AntdRegistry calls `Math.random()`, so it can't be prerendered into a static shell. `await connection()`
+renders the layout per request, and `instant = false` lets the root layout block, which turns off Next's
+static-shell validation for the app. Without Cache Components, delete both: Next rejects `instant` then.
 
 ### Vite (or another client-only setup)
 
@@ -205,7 +230,7 @@ export default async function RootLayout({ children }) {
     // Painted on the server too: PrismProvider paints the page only once React has loaded.
     <html lang="en" style={{ colorScheme: mode, backgroundColor: colorBgContainer, color: colorText }}>
       <head>{/* the font <link> tags, as above */}</head>
-      <body>
+      <body style={{ backgroundColor: colorBgContainer, color: colorText }}>
         <AntdRegistry>
           <Providers initialMode={mode}>{children}</Providers>
         </AntdRegistry>
@@ -216,8 +241,22 @@ export default async function RootLayout({ children }) {
 ```
 
 A theme switch anywhere in the app calls `setMode` from `useMode()`. Reading the cookie makes every
-page render per request (Next.js's dynamic rendering). With Vite there's no server render: keep the mode
-in `localStorage` and read it in `useState`'s initialiser instead.
+page render per request (Next.js's dynamic rendering), so `await connection()` isn't needed here; with
+Cache Components on, keep `export const instant = false;` in this layout too. With Vite there's no
+server render: keep the mode in `localStorage`, read it in `useState`'s initialiser, and paint the page
+from it in `index.html` before the app loads (`init` adds this script, with the theme's colours):
+
+```html
+<script>
+  try {
+    var dark = localStorage.getItem('mode') === 'dark';
+    var root = document.documentElement.style;
+    root.colorScheme = dark ? 'dark' : 'light';
+    root.backgroundColor = dark ? '#161617' : '#ffffff';
+    root.color = dark ? '#eeeeee' : '#151515';
+  } catch (e) {}
+</script>
+```
 
 ### Fonts
 

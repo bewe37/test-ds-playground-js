@@ -14,8 +14,9 @@ export const metadata = {
 
 // Setting Prism up in an app: `@mobii/prism init`, or three steps by hand. The rest (page CSS, light and
 // dark, Empty State's drawings, the ESLint rule, updating) is one line each here, in full in the
-// package's README (package/README.md). The snippets were run in fresh Next.js 16 and Vite apps against
-// the packed tarball; the AGENTS.md block is read from package/, as the package ships it.
+// package's README (package/README.md). The two wrap snippets were built (`next build`, `vite build`)
+// in fresh create-next-app 16.5.1 (Cache Components on) and create-vite apps against the packed tarball;
+// the AGENTS.md block is read from package/, as the package ships it.
 
 const SECTIONS = [
   { id: "cli", label: "Use the CLI" },
@@ -38,11 +39,21 @@ const INSTALL = {
   bun: `bun add @mobii/prism ${PEERS}`,
 };
 
-const LAYOUT = `import { AntdRegistry } from "@ant-design/nextjs-registry";
+const LAYOUT = `import { connection } from "next/server";
+import { AntdRegistry } from "@ant-design/nextjs-registry";
 import { PrismProvider } from "@mobii/prism";
+import { themes } from "@mobii/prism/theme";
 import "@mobii/prism/styles.css";
+import "./globals.css";
 
-export default function RootLayout({ children }) {
+// Cache Components (create-next-app's default): AntdRegistry
+// renders per request. Without it, delete this and connection().
+export const instant = false;
+
+const { colorBgContainer, colorText } = themes.light.token;
+
+export default async function RootLayout({ children }) {
+  await connection();
   return (
     <html lang="en">
       <head>
@@ -51,7 +62,7 @@ export default function RootLayout({ children }) {
           href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap"
         />
       </head>
-      <body>
+      <body style={{ backgroundColor: colorBgContainer, color: colorText }}>
         <AntdRegistry>
           <PrismProvider mode="light">{children}</PrismProvider>
         </AntdRegistry>
@@ -150,6 +161,10 @@ export default async function InstallationPage() {
           <Sub id="install" title="1. Install the package and its peers">
             <CommandTabs label="Install" commands={INSTALL} />
             <Body>Leave out `@ant-design/nextjs-registry` with Vite.</Body>
+            <Body>
+              With Next.js, `npm ls @ant-design/cssinjs` should list one
+              version. Two leave the server’s HTML unstyled: README, “Install”.
+            </Body>
           </Sub>
           <Sub id="wrap" title="2. Wrap your app">
             <CodeTabs

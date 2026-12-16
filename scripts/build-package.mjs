@@ -17,10 +17,10 @@
 // package's name is one line there.
 
 import { registerHooks } from 'node:module';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { chmod, cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import babel from '@babel/core';
 
 const ROOT = process.cwd();
@@ -53,14 +53,23 @@ registerHooks({
     if (specifier.includes('/examples/')) {
       return { url: 'data:text/javascript,export default null', shortCircuit: true };
     }
-    if (specifier.startsWith('.') && !path.extname(specifier)) {
+    // The theme, read for the page colours init paints (below): its stylesheets load as nothing, and
+    // antd's locale by its file name, as a bundler finds it.
+    if (specifier.endsWith('.css')) return { url: 'data:text/javascript,', shortCircuit: true };
+    if (specifier === 'antd/locale/en_US') return nextResolve('antd/locale/en_US.js', context);
+    if (specifier.startsWith('.') && !path.extname(specifier) && context.parentURL?.startsWith(pathToFileURL(SRC).href)) {
       return nextResolve(`${specifier}.js`, context);
     }
     return nextResolve(specifier, context);
   },
   load(url, context, nextLoad) {
+    // The tokens, imported as a bundler imports JSON: its default export.
+    if (url.startsWith(pathToFileURL(path.join(ROOT, 'tokens')).href) && url.endsWith('.json')) {
+      const json = readFileSync(fileURLToPath(url), 'utf8');
+      return { format: 'module', source: `export default ${json};`, shortCircuit: true };
+    }
     // src/ has no package.json of its own, so say what these are rather than have Node guess.
-    if (url.startsWith(pathToFileURL(path.join(SRC, 'docs')).href)) {
+    if (url.startsWith(pathToFileURL(path.join(SRC, 'docs')).href) || url === pathToFileURL(path.join(SRC, 'theme.js')).href) {
       return nextLoad(url, { ...context, format: 'module' });
     }
     return nextLoad(url, context);
@@ -557,6 +566,14 @@ for (const file of ['README.md', 'CHANGELOG.md', 'AGENTS.snippet.md', 'eslint.sn
 // version and docs URL from package.json, and the AGENTS.md block and ESLint rule from the files above.
 await cp(path.join(TEMPLATES, 'bin'), path.join(OUT, 'bin'), { recursive: true });
 await chmod(path.join(OUT, 'bin/prism.mjs'), 0o755);
+
+// The page's background and text in each mode, as the theme sets them (not the raw tokens: dark's
+// container is a step darker than the export's), for the script init adds to a Vite app's index.html.
+const { themes } = await import(pathToFileURL(THEME).href);
+const colors = Object.fromEntries(
+  ['light', 'dark'].map((mode) => [mode, { background: themes[mode].token.colorBgContainer, text: themes[mode].token.colorText }]),
+);
+await write(path.join(OUT, 'bin/lib/colors.json'), `${JSON.stringify(colors, null, 2)}\n`);
 
 if (problems.length) {
   console.error(`Built with problems:\n${problems.map((p) => `  - ${p}`).join('\n')}`);
