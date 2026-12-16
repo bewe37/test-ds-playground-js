@@ -11,7 +11,7 @@ import { fetchPlaylists, ownerOf, playlistColumns, playlistHref, playlists as se
 import { PlaylistsGrid } from './PlaylistsGrid';
 import { matches as allMatches } from './matches';
 
-// The Playlists page's content, for the app and Storybook: search, the view switch (table or
+// The Playlists page's content, for the app: search, the view switch (table or
 // thumbnails) and Create playlist on one line, then the playlists, loading more as they're scrolled.
 // Create playlist asks for a name and the match to clip from, then opens it, empty, in the workspace.
 // The table's Owner header filters to yours or those shared with you; the thumbnails, with no header

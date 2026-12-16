@@ -10,6 +10,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The built @mobii/prism package (npm run build:package).
+    "dist/**",
   ]),
 ]);
 

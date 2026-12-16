@@ -4,8 +4,9 @@
 //
 // What goes in: every component on the docs' Prism list (src/docs/registry.js), PrismProvider, the theme
 // (src/theme.js) and its tokens (tokens/*.json), and everything those import, followed through. Anything
-// that reaches into the app (src/app, src/data, src/docs, src/stories, an `@/` import) or a package that
-// isn't a peer stops the build with the file that does it: fix the import, don't ship around it.
+// that reaches into the app (src/app, src/data, src/docs, the docs' sample images in src/assets/clips, an
+// `@/` import) or a package that isn't a peer stops the build with the file that does it: fix the import,
+// don't ship around it.
 //
 // The code ships readable: .jsx is compiled to .js by Babel's JSX transform alone, which keeps every
 // comment, JSDoc and 'use client'; .js files without JSX are copied as written. Relative imports are
@@ -37,7 +38,7 @@ const PEERS = ['react', 'react-dom', 'antd', '@ant-design/icons'];
 const isPeer = (spec) => PEERS.some((p) => spec === p || spec.startsWith(`${p}/`));
 
 // Folders that are the app's, not Prism's: nothing shipped may come from or import them.
-const PRODUCT = ['app', 'data', 'docs', 'stories'].map((dir) => path.join(SRC, dir) + path.sep);
+const PRODUCT = ['app', 'data', 'docs', 'assets/clips'].map((dir) => path.join(SRC, dir) + path.sep);
 
 const problems = [];
 const rel = (file) => path.relative(ROOT, file);
@@ -383,7 +384,7 @@ const EXAMPLES = path.join(SRC, 'docs/examples');
 const DOCS_ONLY = [
   [/^@\/app\/providers$/, "the docs site's own app state: `useMode()` returns its current colour mode ('light' or 'dark'). In your app, use the mode you pass to `PrismProvider`."],
   [/^@\/data\//, "sample data from the docs site's repo, not in the package: use your own."],
-  [/^@\/stories\/assets\//, "a sample image from the docs site's repo, not in the package: use your own."],
+  [/^@\/assets\/clips\//, "a sample image from the docs site's repo, not in the package: use your own."],
 ];
 
 // The docs cite their evidence by file and line (`Dropdown.jsx:175`, `theme.js:134–135`, `HomePage.jsx:316`).
@@ -459,7 +460,7 @@ for (const { slug, name, entry } of entries) {
       if (!exported.has(n)) problems.push(`docs/${slug}.md imports ${n} from ${NAME}, which doesn't export it`);
     }
   }
-  if (/@\/(?!app\/providers|data\/|stories\/assets\/)/.test(md)) problems.push(`docs/${slug}.md still has an @/ import`);
+  if (/@\/(?!app\/providers|data\/|assets\/clips\/)/.test(md)) problems.push(`docs/${slug}.md still has an @/ import`);
 
   const said = [];
   if (notes.size) {

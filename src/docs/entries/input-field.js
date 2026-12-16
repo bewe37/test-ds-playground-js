@@ -17,7 +17,6 @@ const entry = {
   import: "import { InputField } from '@/components/InputField';",
   source: "src/components/InputField/InputField.jsx",
   runtime: "client",
-  storybook: "prism-data-entry-input-field--default",
 
   examples: [
     {
@@ -587,7 +586,6 @@ const entry = {
   sources: [
     "src/components/InputField/InputField.jsx (header comment, props JSDoc, wiring)",
     "src/components/InputField/InputField.css (label line, ⓘ, focus, spacing, hidden tooltip copy)",
-    "src/stories/InputField.stories.jsx (Default, Optional, With a tooltip, With an error, With a note, Labelled by, In a section card)",
     "node_modules/antd/es/form (FormItemLabel: tooltip tabIndex -1; ErrorList: no live region; ItemHolder: status to the control)",
     "src/components/SectionCard/SectionCard.css (.section-form, .section-form-fields)",
     "src/components/AppShell/PageToolbar.jsx (the toolbar search, named by aria-label)",

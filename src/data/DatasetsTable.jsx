@@ -14,7 +14,7 @@ import { useMediaQuery } from '../components/useMediaQuery';
 import { datasetColumns, datasetHref, datasetTypes, fetchDatasets } from './datasets';
 import { datasetStore, notifyNextPage, useDatasets, useNotice } from './datasetsStore';
 
-// The Datasets page's content (Code-V1 166:19176), for the app and Storybook: search and Add New
+// The Datasets page's content (Code-V1 166:19176), for the app: search and Add New
 // Dataset above the table, which loads more datasets as it's scrolled. A new search starts it over.
 // A row (or its name) opens the dataset's Settings; its More menu opens them too, duplicates it
 // (opening the copy), or deletes it after asking. The Type header filters by type, with checkboxes; on a

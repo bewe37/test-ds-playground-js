@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { ArrowDownOutlined, ArrowUpOutlined } from "@ant-design/icons";
 import { MediaCard } from "@/components/MediaCard";
-import lineout from "@/stories/assets/clips/lineout.jpg";
-import maul from "@/stories/assets/clips/maul.jpg";
-import scrum from "@/stories/assets/clips/scrum.jpg";
+import lineout from "@/assets/clips/lineout.jpg";
+import maul from "@/assets/clips/maul.jpg";
+import scrum from "@/assets/clips/scrum.jpg";
 
 const seed = [
   { id: "a", title: "Lineout steal", thumbnail: lineout.src, duration: "0:14" },

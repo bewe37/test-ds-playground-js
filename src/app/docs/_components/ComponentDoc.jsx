@@ -6,7 +6,6 @@ import { CustomTag } from "./CustomTag";
 import { ExternalLink } from "./ExternalLink";
 import { PageActions } from "./PageActions";
 import { Preview } from "./Preview";
-import { SHOW_STORYBOOK, storyUrl } from "./storybook";
 import { Text } from "./Text";
 import { Toc } from "./Toc";
 import { TokenTable } from "./TokenTable";
@@ -212,14 +211,6 @@ export function ComponentDoc({ entry, examples, markdown }) {
               {entry.antd?.url && (
                 <ExternalLink href={entry.antd.url} className="docs-button">
                   antd docs
-                </ExternalLink>
-              )}
-              {SHOW_STORYBOOK && entry.storybook && (
-                <ExternalLink
-                  href={storyUrl(entry.storybook)}
-                  className="docs-button"
-                >
-                  Storybook
                 </ExternalLink>
               )}
             </div>
@@ -531,8 +522,8 @@ export function ComponentDoc({ entry, examples, markdown }) {
         <details className="docs-about">
           <summary>About this entry</summary>
           <p className="docs-muted">
-            Written from the component’s code, stories and the pages that use
-            it. What it was written from, and what’s still open:
+            Written from the component’s code and the pages that use it. What it
+            was written from, and what’s still open:
           </p>
           {entry.defects?.length > 0 && (
             <Sub title="Defects">

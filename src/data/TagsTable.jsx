@@ -14,7 +14,7 @@ import { useRouter } from 'next/navigation';
 import { notifyNextPage, useNotice } from './datasetsStore';
 import { fetchTagTypes, tagStore, tagTypeHref, tagTypeRows, useTags } from './tags';
 
-// The Tags page's content, for the app and Storybook: search and Create tag type above the tag types,
+// The Tags page's content, for the app: search and Create tag type above the tag types,
 // each with its name, how many tags it has, and its plural. Create tag type asks for its names, then opens
 // its Settings, for the details its tags keep: tag types are managed here (a dataset's Settings links here). A row (or its name) opens the tag type's
 // page, its tags. A row is edited in place from its More menu (its names become fields, with Cancel and

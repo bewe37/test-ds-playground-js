@@ -15,7 +15,6 @@ const entry = {
   import: "import { Steps } from 'antd';",
   source: "antd (themed in src/theme.js)",
   runtime: "client",
-  storybook: "ant-design-navigation-steps--playground",
   antd: { url: "https://ant.design/components/steps" },
   hide: ["usage"],
 
@@ -237,7 +236,6 @@ const entry = {
     "src/theme.js (applyFixes, applyAdjustments)",
     "tokens/light.json, tokens/dark.json (Figma’s Steps values)",
     "node_modules/antd/es/steps/style (which tokens antd 6.6.8 reads)",
-    "src/stories/Steps.stories.jsx (AllVariants: error, small, dot, navigation, inline, outlined, vertical; also percent and titlePlacement, not shown here)",
     "node_modules/antd/es/steps/index.d.ts (antd 6.6.8’s props: type, variant, size, orientation, status). Variants and states are antd’s own: the app has no call site; New dataset shows its step as a title and subtitle instead (NewDatasetWizard.jsx:142–143)",
     "Call sites: none in src/app, src/components or src/data",
     "Measured on this page: computed colours, axe (dark and light)",

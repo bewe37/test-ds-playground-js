@@ -6,8 +6,7 @@ import { PrismProvider } from '../components/PrismProvider';
 import { themes } from '../theme';
 import { sampleNotifications } from './(code)/navigation';
 
-// The app's equivalent of Storybook's preview decorator: our theme for the current colour mode
-// (PrismProvider), which the sidebar's Theme row switches.
+// Our theme for the current colour mode (PrismProvider), which the sidebar's Theme row switches.
 
 const ModeContext = createContext({ mode: 'light', setMode: () => {} });
 
@@ -98,8 +97,8 @@ function ThemeColor({ mode }) {
 
 /**
  * The app's own state, shared by its pages: the colour mode (passed in, from whatever holds it), the
- * sidebar's collapsed state, the notifications and the current dataset. No theme of its own, so
- * Storybook can wrap its Code stories in it under Storybook's theme.
+ * sidebar's collapsed state, the notifications and the current dataset. No theme of its own, so the
+ * docs' previews can wrap their examples in it under the preview's theme.
  * @param {{ mode: 'light' | 'dark', setMode: (mode: 'light' | 'dark') => void, children: import('react').ReactNode }} props
  */
 export function AppState({ mode, setMode, children }) {

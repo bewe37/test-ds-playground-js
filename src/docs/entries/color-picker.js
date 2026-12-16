@@ -11,7 +11,6 @@ const entry = {
     "import { ColorPicker, presetColors } from '@/components/ColorPicker';",
   source: "src/components/ColorPicker/ColorPicker.jsx",
   runtime: "client",
-  storybook: "prism-data-entry-color-picker--playground",
   parts: [
     {
       name: "presetColors",
@@ -58,7 +57,7 @@ const entry = {
         },
         {
           value: "'bottom' and the rest of antd Popover’s",
-          job: "Opens below or to a side, as the story has it. No page uses it.",
+          job: "Opens below or to a side. No page uses it.",
         },
       ],
     },
@@ -189,7 +188,7 @@ const entry = {
         id: "rule/color-picker-opens-away-from-work",
         rule: "When the picker sits at the bottom of what’s being drawn on, leave `placement` as top instead of opening down over it, because the grid would cover the frame.",
         evidence:
-          "AnnotationCard.jsx:298 (the card floats at the bottom of the video), ColorPicker.jsx default `placement = 'top'`. The story uses bottom, at the top of its canvas.",
+          "AnnotationCard.jsx:298 (the card floats at the bottom of the video), ColorPicker.jsx default `placement = 'top'`.",
         dont: '<ColorPicker value={color} onChange={setColor} placement="bottom" />',
         do: "<ColorPicker value={color} onChange={setColor} />",
       },
@@ -269,7 +268,6 @@ const entry = {
   sources: [
     "src/components/ColorPicker/ColorPicker.jsx (props JSDoc, keys, focus, presetColors)",
     "src/components/ColorPicker/ColorPicker.css (sizes, ring, hover, focus)",
-    "src/stories/ColorPicker.stories.jsx (Playground)",
     "src/theme.js:202 (Popover colorBgElevated, light mode)",
     "Call site: AnnotationCard.jsx:298 (the only one)",
   ],

@@ -10,7 +10,6 @@ const entry = {
   import: "import { MediaCard } from '@/components/MediaCard';",
   source: "src/components/MediaCard/MediaCard.jsx",
   runtime: "client",
-  storybook: "prism-data-display-media-card--playground",
 
   examples: [
     {
@@ -337,8 +336,7 @@ const entry = {
       {
         id: "rule/media-card-people-label",
         rule: "When you show `people`, set `peopleLabel` to say what they did instead of leaving the default, because the default only says “With Amy Clarke, John McGinn”, not why they’re there.",
-        evidence:
-          "ClipRow.jsx:113 (“Comments from …”) and the story’s args (MediaCard.stories.jsx:49).",
+        evidence: "ClipRow.jsx:113 (“Comments from …”).",
         dont: "<MediaCard title={item.title} people={item.commenters} />",
         do: "<MediaCard title={item.title} people={item.commenters} peopleLabel={`Comments from ${names}`} />",
       },
@@ -352,7 +350,7 @@ const entry = {
       },
     ],
     content: [
-      "Title: the item’s name as it was given, sentence case, saying what’s in it: “Kick-off receipt”, “Kolisi carry, short-side press”. One with no name yet is “Untitled {kind}” (the story’s “Untitled clip”). One line, cut with an ellipsis.",
+      "Title: the item’s name as it was given, sentence case, saying what’s in it: “Kick-off receipt”, “Kolisi carry, short-side press”. One with no name yet is “Untitled {kind}” (“Untitled clip”). One line, cut with an ellipsis.",
       "Details: up to two lines, where it’s from and then when. In the app: the match, “{Home} vs {Away}”, then the match time and half, “39:47 · 1st half” (ClipRow.jsx:106). Each one line.",
       "Duration: minutes and seconds, “0:22”, as `formatTime` (src/components/time.js:9) writes it.",
       "peopleLabel: what the avatars stand for, then the names: “Comments from Amy Clarke, John McGinn”.",
@@ -601,7 +599,6 @@ const entry = {
     "src/components/MediaCard/MediaCard.css (states, layout, focus)",
     "src/components/Thumbnail (the picture and its duration, shared with Collection Card)",
     "src/components/playlistTokens.js and src/theme.js:296 applyCustomComponents (Playlist tokens)",
-    "src/stories/MediaCard.stories.jsx (Playground, States, In a list)",
     "src/components/PlaylistPanel/PlaylistPanel.css:168–182 (thumbnail and avatars in a narrow panel); PlaylistPanel.jsx:754 (the list), :797 (its empty state)",
     "Call sites: src/components/PlaylistPanel/ClipRow.jsx:100, src/app/(code)/HomePage.jsx:343",
   ],

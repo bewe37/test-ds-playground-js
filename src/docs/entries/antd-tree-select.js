@@ -13,7 +13,6 @@ const entry = {
   import: "import { TreeSelect } from 'antd';",
   source: "antd (themed in src/theme.js)",
   runtime: "client",
-  storybook: "ant-design-data-entry-treeselect--playground",
   antd: { url: "https://ant.design/components/tree-select" },
   hide: ["usage"],
 
@@ -220,7 +219,6 @@ const entry = {
     "src/app/globals.css, src/floating.css",
     "tokens/light.json, tokens/dark.json (Figma’s TreeSelect values)",
     "node_modules/antd/es/tree-select/style",
-    "src/stories/TreeSelect.stories.jsx (AllVariants: multiple, checkable, searchable, error, disabled; also filled and sizes, not shown here)",
     "node_modules/@rc-component/tree-select/es/TreeSelect.d.ts, TreeSelect.js:104 (showSearch’s `treeNodeFilterProp`, `value` by default). Variants and states are antd’s own: the app has no TreeSelect",
     "Call sites: none in src/app, src/components or src/data",
     "Measured on this page: computed colours, axe (dark and light)",

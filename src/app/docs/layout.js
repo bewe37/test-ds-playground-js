@@ -2,7 +2,7 @@ import { DocsShell } from "./_components/DocsShell";
 import "./docs.css";
 
 // Prism's docs: the design system's components, how they're used and how they aren't, beside the app
-// that uses them (and the same theme). Storybook stays the workbench; these are the pages people read.
+// that uses them (and the same theme).
 
 export const metadata = {
   title: { default: "Prism", template: "%s · Prism" },

@@ -13,7 +13,6 @@ const entry = {
   import: "import { Slider } from 'antd';",
   source: "antd (themed in src/theme.js)",
   runtime: "client",
-  storybook: "ant-design-data-entry-slider--playground",
   antd: { url: "https://ant.design/components/slider" },
   hide: ["usage"],
 
@@ -224,8 +223,7 @@ const entry = {
     "src/theme.js (applyFixes, applyFloatingSurfaces, floatingConfigs)",
     "src/floating.css",
     "tokens/light.json, tokens/dark.json (Figma’s Slider values)",
-    "src/stories/Slider.stories.jsx (AllVariants: range, dots, marks, vertical, disabled)",
-    "node_modules/antd/es/slider/index.d.ts (antd 6.6.8’s props: range, dots, marks, orientation, disabled). Variants and states are antd’s own, as the story shows them: the app has no call site",
+    "node_modules/antd/es/slider/index.d.ts (antd 6.6.8’s props: range, dots, marks, orientation, disabled). Variants and states are antd’s own: the app has no call site",
     "node_modules/antd/es/slider/style/index.js (which token paints which part on hover and focus); es/slider/SliderTooltip.js (uses antd’s Tooltip)",
     "Call sites counted across src/app, src/components and src/data: 0",
     "Computed styles on this page in both modes, on hover and focus; axe-core on this page in both modes",

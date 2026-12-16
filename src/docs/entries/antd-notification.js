@@ -12,7 +12,6 @@ const entry = {
   import: "import { notification } from 'antd';",
   source: "antd (themed in src/theme.js)",
   runtime: "client",
-  storybook: "ant-design-feedback-notification--playground",
   antd: { url: "https://ant.design/components/notification" },
   hide: ["usage"],
 
@@ -146,7 +145,6 @@ const entry = {
   sources: [
     "src/theme.js (applyFloatingSurfaces)",
     "tokens/light.json, tokens/dark.json (Figma’s Notification values)",
-    "src/stories/Notification.stories.jsx, src/stories/App.stories.jsx",
     "src/components/Sidebar/Sidebar.jsx:506–526 (the bell’s popover)",
     "Call sites counted across src/app, src/components and src/data: 0 (the Sidebar’s bell list is its own, not this)",
     "antd’s Notification API (https://ant.design/components/notification): `open`, `success`, `info`, `warning`, `error`",

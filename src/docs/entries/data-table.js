@@ -13,7 +13,6 @@ const entry = {
     "import { CellMeta, DataTable, useInfiniteRows } from '@/components/DataTable';",
   source: "src/components/DataTable/DataTable.jsx",
   runtime: "client",
-  storybook: null,
   parts: [
     {
       name: "useInfiniteRows(fetchPage, key)",
@@ -492,7 +491,6 @@ const entry = {
     "src/narrowActions.css (the toolbar’s action on a phone)",
     "src/theme.js:135, :289 (Table tokens)",
     "Call sites: src/data/DatasetsTable.jsx, MatchesTable.jsx, TagsTable.jsx, TagItemsTable.jsx, PlaylistsTable.jsx, CodeSetsTable.jsx, FilesTable.jsx, PlaylistsGrid.jsx; columns in datasets.jsx, matches.jsx, playlists.jsx, codeSets.jsx, files.jsx; HomePage.jsx (Recent matches)",
-    "No story of its own; AppShell.stories.jsx renders it inside the shell.",
   ],
   conflicts: [
     "DataTable.jsx:20 says only the name and the menu stay on narrow screens, but Tags’ Plural name column (TagsTable.jsx:115) has no `responsive`, so it stays too. No rule settles it; not chosen. The rule is written from the comment and the other six tables.",

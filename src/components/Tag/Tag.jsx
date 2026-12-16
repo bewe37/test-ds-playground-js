@@ -9,7 +9,7 @@ import './Tag.css';
 // its black and white).
 const bases = { success: 'colorSuccess', info: 'colorInfoText', warning: 'colorWarning', error: 'colorError' };
 
-// Whether the theme is dark, from its surface: the chip works out its colours the same in Storybook and the app.
+// Whether the theme is dark, from its surface: the chip works out its colours the same in the docs and the app.
 function isDark(hex) {
   const value = hex.replace('#', '');
   if (value.length < 6) return false;

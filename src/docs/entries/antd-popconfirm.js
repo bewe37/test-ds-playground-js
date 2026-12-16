@@ -10,7 +10,6 @@ const entry = {
   import: "import { Popconfirm } from 'antd';",
   source: "antd (themed in src/theme.js)",
   runtime: "client",
-  storybook: "ant-design-feedback-popconfirm--playground",
   antd: { url: "https://ant.design/components/popconfirm" },
   hide: ["usage"],
 
@@ -202,7 +201,6 @@ const entry = {
     "src/floating.css",
     "src/components/PrismProvider/PrismProvider.jsx:110–114 (ConfigProvider gets locale and floatingConfigs)",
     "tokens/light.json, tokens/dark.json (Figma’s Popconfirm and Popover values)",
-    "src/stories/Popconfirm.stories.jsx",
     "node_modules/antd/es/popconfirm/index.js (passes its own arrow to Popover)",
     "Call sites counted across src/app, src/components and src/data: 0",
     "antd’s Popconfirm API (https://ant.design/components/popconfirm): `title`, `description`, `okText`",

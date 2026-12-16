@@ -12,7 +12,6 @@ const entry = {
   import: "import { Badge } from 'antd';",
   source: "antd (themed in src/theme.js)",
   runtime: "client",
-  storybook: "ant-design-data-display-badge--playground",
   antd: { url: "https://ant.design/components/badge" },
   hide: ["usage"],
 
@@ -205,7 +204,6 @@ const entry = {
     "src/theme.js (applyFixes)",
     "tokens/light.json, tokens/dark.json (Figma’s Badge values)",
     "node_modules/antd/es/badge/style (which tokens the count and ribbon read)",
-    "src/stories/Badge.stories.jsx",
     "Call sites counted across src/app, src/components and src/data: 1 (src/data/DatasetsTable.jsx:96, `dot` and `color`)",
     "antd’s Badge API (https://ant.design/components/badge): `count`, `overflowCount`, `showZero`, `dot`, `color`, `Badge.Ribbon`",
   ],

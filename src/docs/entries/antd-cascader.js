@@ -11,7 +11,6 @@ const entry = {
   import: "import { Cascader } from 'antd';",
   source: "antd (themed in src/theme.js)",
   runtime: "client",
-  storybook: "ant-design-data-entry-cascader--playground",
   antd: { url: "https://ant.design/components/cascader" },
   hide: ["usage"],
 
@@ -194,7 +193,6 @@ const entry = {
     "src/app/globals.css, src/floating.css",
     "tokens/light.json, tokens/dark.json (Figma’s Cascader values)",
     "node_modules/antd/es/cascader/style",
-    "src/stories/Cascader.stories.jsx",
     "Call sites: none in src/app, src/components or src/data",
     "antd’s Cascader API (https://ant.design/components/cascader): `multiple`, `Cascader.Panel`, `disabled`",
     "Measured on this page: computed colours, axe (dark and light)",

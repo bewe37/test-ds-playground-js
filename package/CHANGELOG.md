@@ -16,3 +16,5 @@ First release.
   helpers `KeyboardShortcut`, `isApplePlatform` and `formatTime`.
 - Global styles in `styles.css`.
 - A Markdown page per component in `docs/`, an AGENTS.md block and an ESLint rule.
+- `prism init` (`npx {{name}} init`): sets Prism up in a Next.js App Router or Vite + React app.
+- Loose TypeScript declarations: every export is `any` for now, so a strict TypeScript app can import it.

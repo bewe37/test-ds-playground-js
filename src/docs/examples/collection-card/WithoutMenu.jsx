@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { CollectionCard } from "@/components/CollectionCard";
-import scrum from "@/stories/assets/clips/scrum.jpg";
+import scrum from "@/assets/clips/scrum.jpg";
 
 // No `menu`: no More button, just the link. For a block that only opens collections, as Home's recent
 // playlists.

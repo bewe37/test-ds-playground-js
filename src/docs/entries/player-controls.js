@@ -15,7 +15,6 @@ const entry = {
   import: "import { PlayerControls, usePlayer } from '@/components/Player';",
   source: "src/components/Player/PlayerControls.jsx",
   runtime: "client",
-  storybook: "prism-media-player-controls--playground",
 
   examples: [
     {
@@ -542,7 +541,7 @@ const entry = {
         id: "rule/player-controls-one-set-of-shortcuts",
         rule: "When a page has more than one bar, set `shortcuts={false}` on all but the one in use instead of leaving the default, because each bar listens on the whole window and they would all play, seek and clip on the same key.",
         evidence:
-          "The `shortcuts` JSDoc (PlayerControls.jsx:137–139: “turn off with more than one player on a page”); the listener is on `window` (PlayerControls.jsx:621–625). The story’s many-bar gallery turns them off (PlayerControls.stories.jsx, AllVariants).",
+          "The `shortcuts` JSDoc (PlayerControls.jsx:137–139: “turn off with more than one player on a page”); the listener is on `window` (PlayerControls.jsx:621–625).",
         dont: "{bars.map((b) => <PlayerControls key={b.id} {...b.player} />)}",
         do: "{bars.map((b) => <PlayerControls key={b.id} {...b.player} shortcuts={b.id === activeId} />)}",
       },
@@ -709,19 +708,17 @@ const entry = {
     "src/components/Player/usePlayer.js, SaveClipCard.jsx, AnnotationCard.jsx, Annotator.jsx, SizeControl.jsx, HoldControl.jsx, Player.css",
     "src/components/Transport/Transport.jsx; src/components/Timeline/Timeline.jsx (typedefs, the slider :566–589)",
     "src/components/playerTokens.js and src/theme.js:296 applyCustomComponents (Player tokens)",
-    "src/stories/PlayerControls.stories.jsx (Playground, AllVariants), src/stories/MediaTransport.stories.jsx",
     "Call sites: src/app/(code)/playlist/PlaylistWorkspace.jsx:486, src/app/(code)/coding/[matchId]/CodingPage.jsx:960",
     "Measured: Playwright on /docs/player-controls at 1440×900 and 390×844, light and dark; axe-core.",
   ],
   conflicts: [
     "There is no Comment button in the bar: its tools are Annotation (clip mode) and Clip (full match). A note is posted from the annotation card (PlayerControls.jsx:678–700).",
     "`SizeControl` and `HoldControl` aren’t in the bar’s options; they’re in the annotation card’s toolbar (AnnotationCard.jsx:299–301). The options are, in order: Zoom out, Zoom in, Mute, speed, Settings, Stream, Full screen (PlayerControls.jsx:719–793).",
-    "The stories’ comment says I lays a 10-second clip; the code lays 2 seconds (`defaultClip`, PlayerControls.jsx:53). Documented as the code has it.",
   ],
   guessed: [
     "Treating the presence of `onClipCreate`, `onAnnotationCreate`, `streams`, `settingsMenu` and the `usePlayer()` handlers, and the bar’s own width, as variant axes: each changes what the bar shows; the code has no `variant` prop.",
     "The Shortcuts example turns them on only while focus is inside the bar. No call site does this (each page has one bar, with the default); it follows the JSDoc’s advice for several bars on a page, so this page’s examples don’t all take Space and the arrows.",
-    "The examples run on `useFakePlayer`, defined at the foot of Default.jsx so its source is in Default’s Code tab and in Copy page (the docs can’t show a helper file of its own): the time moves on a timer while playing, as there’s no sample video in the repo (the stories and the app stream one from Wikimedia). It returns `usePlayer()`’s shape without `videoRef` and full screen.",
+    "The examples run on `useFakePlayer`, defined at the foot of Default.jsx so its source is in Default’s Code tab and in Copy page (the docs can’t show a helper file of its own): the time moves on a timer while playing, as there’s no sample video in the repo (the app streams one from Wikimedia). It returns `usePlayer()`’s shape without `videoRef` and full screen.",
     "Annotation button uses an empty `<video>` in a 16:9 black box for `videoRef`, so there’s something to draw on.",
   ],
   defects: [

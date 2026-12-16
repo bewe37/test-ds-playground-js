@@ -11,7 +11,6 @@ const entry = {
   import: "import { message } from 'antd';",
   source: "antd (themed in src/theme.js)",
   runtime: "client",
-  storybook: "ant-design-feedback-message--playground",
   antd: { url: "https://ant.design/components/message" },
   hide: ["usage"],
 
@@ -157,7 +156,6 @@ const entry = {
   sources: [
     "src/theme.js (applyFloatingSurfaces)",
     "tokens/light.json, tokens/dark.json (Figma’s Message values)",
-    "src/stories/Message.stories.jsx",
     "src/app/(code)/coding/[matchId]/CodingPage.jsx:385–410 (Undo)",
     "Calls counted across src/app, src/components and src/data",
   ],

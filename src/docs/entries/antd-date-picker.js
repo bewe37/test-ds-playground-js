@@ -10,7 +10,6 @@ const entry = {
   import: "import { DatePicker } from 'antd';",
   source: "antd (themed in src/theme.js)",
   runtime: "client",
-  storybook: "ant-design-data-entry-datepicker--playground",
   antd: { url: "https://ant.design/components/date-picker" },
   hide: ["usage"],
 
@@ -241,7 +240,6 @@ const entry = {
     "src/app/globals.css, src/table.css",
     "tokens/light.json, tokens/dark.json (Figma’s DatePicker values)",
     "node_modules/antd/es/date-picker/style (which tokens antd 6.6.8 reads)",
-    "src/stories/DatePicker.stories.jsx",
     "Call sites: NewMatchWizard.jsx:211, MatchSettings.jsx:155, TagFields.jsx:67, src/data/matches.jsx:186",
     "Measured on this page: computed colours, axe (dark and light)",
   ],

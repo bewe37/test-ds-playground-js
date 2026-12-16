@@ -14,7 +14,6 @@ const entry = {
   import: "import { Tooltip } from '@/components/Tooltip';",
   source: "src/components/Tooltip/Tooltip.jsx",
   runtime: "client",
-  storybook: "prism-data-display-tooltip--playground",
   parts: [
     {
       name: "TooltipLayer",
@@ -397,10 +396,9 @@ const entry = {
     "src/components/Tooltip/TooltipLayer.jsx (placement, sizes, tokens, Esc)",
     "src/components/Tooltip/tooltipStore.js (TOOLTIP_DELAY, TOOLTIP_WARM, press and warm behaviour)",
     "src/components/Tooltip/Tooltip.css (motion, reduced motion, the disabled wrapper)",
-    "src/components/PrismProvider/PrismProvider.jsx:118 and .storybook/preview.jsx:93 (TooltipLayer mounted once)",
+    "src/components/PrismProvider/PrismProvider.jsx:118 (TooltipLayer mounted once)",
     "src/theme.js:73 and :214 (Tooltip colorTextLightSolid, colorBgSpotlight, borderRadius)",
     "Call sites (sampled from 76): NewDatasetWizard.jsx, HomePage.jsx, CodingPage.jsx, Sidebar.jsx, Transport.jsx, PlayerControls.jsx, PlaylistPanel.jsx, SelectionBar.jsx, ClipDetail.jsx, Composer.jsx, VoiceNote.jsx, InputField.jsx, TruncatedText.jsx, Timeline.jsx, HoldControl.jsx, SizeControl.jsx, ColorPicker.jsx, AnnotationCard.jsx, matches.jsx",
-    "Storybook: Prism’s Tooltip story (`prism-data-display-tooltip--playground`). src/stories/Tooltip.stories.jsx (‘Ant Design/Data Display/Tooltip’) is antd’s component.",
   ],
   conflicts: [
     "theme.js:214 sets the Tooltip component’s `borderRadius` to `borderRadiusLG`, but TooltipLayer reads the global `borderRadius` for its corners, so the theme’s tooltip radius doesn’t reach Tooltip. No rule settles which is meant; documented as the code does it.",

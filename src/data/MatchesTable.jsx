@@ -10,7 +10,7 @@ import { DataTable, useInfiniteRows } from '../components/DataTable';
 import { useNotice } from './datasetsStore';
 import { fetchMatches, matchColumns, matchHref, matchSettingsHref, matchStore } from './matches';
 
-// The Matches page's content, for the app and Storybook: search and Create match above a table that
+// The Matches page's content, for the app: search and Create match above a table that
 // loads more as it's scrolled, filtered to a date range from the Date header and sorted by Round. A row opens the match; its More menu opens it, edits it (its Settings), shares (copies
 // a link), duplicates (the copy goes to the top) or deletes it after asking. Kept in this page for now.
 

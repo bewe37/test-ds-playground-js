@@ -11,7 +11,6 @@ const entry = {
   import: "import { Popover } from 'antd';",
   source: "antd (themed in src/theme.js)",
   runtime: "client",
-  storybook: "ant-design-data-display-popover--playground",
   antd: { url: "https://ant.design/components/popover" },
   hide: ["usage"],
 
@@ -223,7 +222,6 @@ const entry = {
     "src/theme.js (applyFixes, applyFloatingSurfaces, floatingConfigs)",
     "src/components/PrismProvider/PrismProvider.jsx:111–114 (ConfigProvider gets floatingConfigs)",
     "tokens/light.json, tokens/dark.json (Figma’s Popover values)",
-    "src/stories/Popover.stories.jsx",
     "Call sites: Sidebar.jsx:507, CodingPage.jsx:954 and 1119, ColorPicker.jsx:130",
     "antd’s Popover API (https://ant.design/components/popover): `trigger`, `title`, `arrow`, `styles`",
   ],

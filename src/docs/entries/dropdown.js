@@ -19,7 +19,6 @@ const entry = {
   import: "import { Dropdown } from '@/components/Dropdown';",
   source: "src/components/Dropdown/Dropdown.jsx",
   runtime: "client",
-  storybook: "prism-navigation-dropdown--playground",
   antd: { url: "https://ant.design/components/dropdown" },
 
   examples: [
@@ -623,7 +622,6 @@ const entry = {
     "src/theme.js (applyFixes, applyFloatingSurfaces, toneDownSelected, floatingConfigs)",
     "src/floating.css, src/app/globals.css",
     "src/components/useMediaQuery.js (the breakpoint)",
-    "src/stories/Dropdown.stories.jsx",
     "Call sites counted across src/app, src/components and src/data",
   ],
   conflicts: [

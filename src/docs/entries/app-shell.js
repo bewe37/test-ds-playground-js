@@ -15,7 +15,6 @@ const entry = {
     "import { AppShell, PageHeader, PageToolbar } from '@/components/AppShell';",
   source: "src/components/AppShell/AppShell.jsx",
   runtime: "client",
-  storybook: "prism-shell-app-shell--playground",
   parts: [
     {
       name: "PageToolbar({ search, actions })",
@@ -544,7 +543,6 @@ const entry = {
     "src/components/AppShell/AppShell.css (narrow layout, skip link, aside)",
     "src/narrowActions.css (actions as icons on a phone)",
     "src/theme.js (Layout bodyBg)",
-    "src/stories/AppShell.stories.jsx (Playground, All variants, With table)",
     "Call sites: AppFrame.jsx, PlaylistWorkspace.jsx, CodingPage.jsx, CodeSetEditor.jsx, DatasetSettings.jsx, MatchSettings.jsx, TagTypePage.jsx, TagPage.jsx, HomePage.jsx, the list pages, and the tables in src/data/",
   ],
   conflicts: [],

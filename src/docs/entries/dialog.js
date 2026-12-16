@@ -14,7 +14,6 @@ const entry = {
   import: "import { useDialog } from '@/components/Dialog';",
   source: "src/components/Dialog/useDialog.jsx",
   runtime: "client",
-  storybook: "ant-design-feedback-modal--confirmation",
   parts: [
     {
       name: "useDialog()",
@@ -455,14 +454,12 @@ const entry = {
     "src/components/Dialog/DialogBody.jsx (scrolling, edge hairlines)",
     "src/components/Dialog/Dialog.css (gaps, scrolling layout, motion)",
     "src/components/ConfirmDialog/index.js (useConfirm, the old name)",
-    "src/stories/Modal.stories.jsx (Confirmation)",
     "src/theme.js:142, :184, :209, :372 (Modal tokens, the “Confirm” default)",
     "node_modules/antd/es/modal/ConfirmDialog.js (autoFocusButton, mask not closable), @rc-component/dialog (role, aria-modal, focus back to the trigger)",
     "src/components/SectionCard/useDraft.js:46 (Discard changes?)",
     "Call sites: CodeSetEditor.jsx, DatasetSettings.jsx, NewDatasetWizard.jsx, MatchSettings.jsx, NewMatchWizard.jsx, TagTypePage.jsx, TagPage.jsx, CodingPage.jsx, TagsTable.jsx, DatasetsTable.jsx, FilesTable.jsx, CodeSetsTable.jsx, TagFields.jsx, MatchesTable.jsx, PlaylistsTable.jsx, TagItemsTable.jsx",
   ],
   conflicts: [
-    "The Modal story calls it “the buttons in a footer band”; useDialog and its CSS put Cancel and the action 16px under the content, with no band. Documented as the code does it.",
     "Some contents end in “This can’t be undone.” and some don’t, for the same kind of delete (CodeSetEditor.jsx:136, CodingPage.jsx:552 don’t). No rule settles it; not chosen.",
   ],
   guessed: [

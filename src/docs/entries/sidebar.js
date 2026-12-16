@@ -16,7 +16,6 @@ const entry = {
     "import { Sidebar, switchDatasetItem, datasetFromKey, DatasetAvatar, sidebarTopLine } from '@/components/Sidebar';",
   source: "src/components/Sidebar/Sidebar.jsx",
   runtime: "client",
-  storybook: "prism-shell-sidebar--playground",
   parts: [
     {
       name: "switchDatasetItem(datasets, current)",
@@ -392,7 +391,7 @@ const entry = {
         id: "rule/sidebar-selected-from-path",
         rule: "When you render the Sidebar on a page, pass `menuProps.selectedKeys` worked out from the path instead of `defaultSelectedKeys`, because each page draws its own sidebar and the selected item has to follow the page, a match’s coding page included.",
         evidence:
-          "AppFrame.jsx:48 (`navigationKey(pathname)`) and PlaylistWorkspace.jsx:338. Only the stories use `defaultSelectedKeys`.",
+          "AppFrame.jsx:48 (`navigationKey(pathname)`) and PlaylistWorkspace.jsx:338. No call site uses `defaultSelectedKeys`.",
         dont: "menuProps={{ defaultSelectedKeys: ['matches'] }}",
         do: "menuProps={{ selectedKeys: [navigationKey(pathname)] }}",
       },
@@ -407,7 +406,7 @@ const entry = {
       {
         id: "rule/sidebar-dataset-switcher",
         rule: "When people can switch dataset, build the submenu with `switchDatasetItem` and read clicks with `datasetFromKey` instead of writing your own, because it draws each dataset’s avatar, ticks the current one and keeps the keys apart from the menu’s other items.",
-        evidence: "useAccount.jsx:34 and :39, sidebarDemo.jsx:103 and :108.",
+        evidence: "useAccount.jsx:34 and :39.",
         dont: "{ key: 'dataset', label: 'Switch dataset', children: datasets.map((d) => ({ key: d.key, label: d.name })) }",
         do: "switchDatasetItem(datasets, dataset.key)",
       },
@@ -431,7 +430,7 @@ const entry = {
         id: "rule/sidebar-notification-strong",
         rule: "When you write a notification’s `message`, put who and what in `<strong>` instead of plain text, because the panel reads the rest as secondary and the strong parts are what people scan for.",
         evidence:
-          "Notifications.jsx:14 (its JSDoc); navigation.jsx:70 and :83; sidebarDemo.jsx:35.",
+          "Notifications.jsx:14 (its JSDoc); navigation.jsx:70 and :83.",
         dont: "message: 'Jordan M. mentioned you on Kolisi carry, short-side press'",
         do: "message: <><strong>Jordan M.</strong> mentioned you on <strong>Kolisi carry, short-side press</strong></>",
       },
@@ -834,7 +833,6 @@ const entry = {
     "src/components/Sidebar/DatasetSwitcher.jsx (switchDatasetItem, datasetFromKey, DatasetAvatar)",
     "src/components/Sidebar/Sidebar.css (motion, edge, focus, panel size)",
     "src/theme.js (Menu itemColor, itemHeight, darkItemBg)",
-    "src/stories/Sidebar.stories.jsx and src/stories/sidebarDemo.jsx (Playground, All variants)",
     "Call sites: AppFrame.jsx, PlaylistWorkspace.jsx, useAccount.jsx, navigation.jsx, CodingPage.jsx, CodeSetEditor.jsx",
   ],
   conflicts: [

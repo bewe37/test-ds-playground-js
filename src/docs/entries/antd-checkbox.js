@@ -12,7 +12,6 @@ const entry = {
   import: "import { Checkbox } from 'antd';",
   source: "antd (themed in src/theme.js)",
   runtime: "client",
-  storybook: "ant-design-data-entry-checkbox--playground",
   antd: { url: "https://ant.design/components/checkbox" },
   hide: ["usage"],
 
@@ -186,7 +185,6 @@ const entry = {
   sources: [
     "src/theme.js (applyFixes, applyAdjustments)",
     "tokens/light.json, tokens/dark.json (Figma’s Checkbox values)",
-    "src/stories/Checkbox.stories.jsx",
     "node_modules/antd/es/checkbox/style/index.js and es/style/index.js (genFocusOutline)",
     "Call sites counted across src/app, src/components and src/data: 5 Checkbox, 1 Checkbox.Group",
     "antd’s Checkbox API (https://ant.design/components/checkbox): `children`, `Checkbox.Group` `options`, `indeterminate`, `disabled`",

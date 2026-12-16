@@ -12,7 +12,6 @@ const entry = {
   import: "import { Transfer } from 'antd';",
   source: "antd (themed in src/theme.js)",
   runtime: "client",
-  storybook: "ant-design-data-entry-transfer--playground",
   antd: { url: "https://ant.design/components/transfer" },
   hide: ["usage"],
 
@@ -181,7 +180,6 @@ const entry = {
     "src/app/globals.css",
     "tokens/light.json, tokens/dark.json (Figma’s Transfer values)",
     "node_modules/antd/es/transfer/style",
-    "src/stories/Transfer.stories.jsx (AllVariants: showSearch, oneWay, error, disabled)",
     "node_modules/antd/es/transfer/index.d.ts (antd 6.6.8’s props). Variants and states are antd’s own: the app has no Transfer",
     "Call sites: none in src/app, src/components or src/data",
     "Measured on this page: computed colours, axe (dark and light)",

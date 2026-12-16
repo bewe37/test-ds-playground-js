@@ -10,7 +10,6 @@ const entry = {
   import: "import { Tour } from 'antd';",
   source: "antd (themed in src/theme.js)",
   runtime: "client",
-  storybook: "ant-design-data-display-tour--playground",
   antd: { url: "https://ant.design/components/tour" },
   hide: ["usage"],
 
@@ -177,7 +176,6 @@ const entry = {
     "src/theme.js (applyFixes, applyFloatingSurfaces)",
     "node_modules/antd/es/tour/style/index.js (the primary Next button: `colorWhite` fill, `colorPrimary` words, `primaryNextBtnHoverBg` on hover)",
     "tokens/light.json, tokens/dark.json (Figma’s Tour values)",
-    "src/stories/Tour.stories.jsx (AllVariants: default, primary)",
     "node_modules/antd/es/tour/interface.d.ts and @rc-component/tour/es/interface.d.ts (antd 6.6.8’s props: type, mask). Variants and states are antd’s own: the app has no Tour",
     "Call sites counted across src/app, src/components and src/data",
   ],

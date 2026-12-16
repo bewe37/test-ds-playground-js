@@ -11,7 +11,6 @@ const entry = {
   import: "import { Switch } from 'antd';",
   source: "antd (themed in src/theme.js)",
   runtime: "client",
-  storybook: "ant-design-data-entry-switch--playground",
   antd: { url: "https://ant.design/components/switch" },
   hide: ["usage"],
 
@@ -172,7 +171,6 @@ const entry = {
     "src/theme.js (applyFixes)",
     "src/app/globals.css",
     "tokens/light.json, tokens/dark.json (Figma’s Switch values)",
-    "src/stories/Switch.stories.jsx (AllVariants: small, loading, disabled)",
     "node_modules/antd/es/switch/style/index.js (handleBg paints the handle in both states; genFocusStyle)",
     "Call sites counted across src/app, src/components and src/data: 4",
     "Computed styles on this page in both modes, focus reached with the keyboard; axe-core on this page in both modes",

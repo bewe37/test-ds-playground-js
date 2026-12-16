@@ -11,7 +11,6 @@ const entry = {
   import: "import { SectionCard, useDraft } from '@/components/SectionCard';",
   source: "src/components/SectionCard/SectionCard.jsx",
   runtime: "client",
-  storybook: "prism-layout-section-card--playground",
   parts: [
     {
       name: "useDraft(saved)",
@@ -93,7 +92,7 @@ const entry = {
         },
         {
           value: "true",
-          job: "Folded behind its head, closed unless `defaultOpen`: settings most people never need. Only in the story so far; no page uses it.",
+          job: "Folded behind its head, closed unless `defaultOpen`: settings most people never need. No page uses it yet.",
         },
       ],
     },
@@ -248,7 +247,7 @@ const entry = {
         id: "rule/section-card-fields",
         rule: 'When the body holds form controls, wrap each in an [Input Field](/docs/input-field) with `htmlFor` set to the control’s id (what it’s for in `tooltip`, a note in `extra`, an error in `help` with `validateStatus="error"`), instead of a hand-made label, because Input Field names the control by its label and ties the tooltip, note and error to it (`aria-describedby`, `aria-invalid`), which antd’s `Form.Item` only does inside an antd `Form`.',
         evidence:
-          "The story’s cards (SectionCard.stories.jsx:93, :101) and the settings pages’ fields: MatchSettings.jsx:138, CodeSetEditor.jsx:316, BasicsStep.jsx:25 (in Dataset settings’ Basic information card, DatasetSettings.jsx:206). The exception: TagFields.jsx:91, in the tag page’s Properties card, hand-makes its labels, and its name error (TagFields.jsx:104) isn’t tied to the input.",
+          "The settings pages’ fields: MatchSettings.jsx:138, CodeSetEditor.jsx:316, BasicsStep.jsx:25 (in Dataset settings’ Basic information card, DatasetSettings.jsx:206). The exception: TagFields.jsx:91, in the tag page’s Properties card, hand-makes its labels, and its name error (TagFields.jsx:104) isn’t tied to the input.",
         dont: "<p>Name</p><Input value={name} />",
         do: '<InputField label="Name" htmlFor={id} validateStatus={named ? undefined : "error"} help={!named && "Give it a name."}><Input id={id} value={name} /></InputField>',
       },
@@ -379,7 +378,6 @@ const entry = {
     "src/components/SectionCard/SectionCard.css (layout, motion, focus)",
     "src/components/SectionCard/sectionCardTokens.js (headerBg, itemHeaderBg)",
     "src/components/SectionCard/useDraft.js (useDraft, useUnsavedChanges)",
-    "src/stories/SectionCard.stories.jsx (Playground, All variants, Tokens)",
     "src/narrowActions.css (the head action on a phone)",
     "src/components/InputField/InputField.jsx (the fields a card holds)",
     "src/data/TagFields.jsx (the exception to the fields rule)",

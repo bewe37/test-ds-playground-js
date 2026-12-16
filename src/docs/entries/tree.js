@@ -12,7 +12,6 @@ const entry = {
   import: "import { Tree } from '@/components/Tree';",
   source: "src/components/Tree/Tree.jsx",
   runtime: "client",
-  storybook: null,
 
   examples: [
     {
@@ -293,7 +292,6 @@ const entry = {
     "Call site: src/app/(code)/datasets/new/MatchPropertiesStep.jsx:141 (in the new-dataset flow, NewDatasetWizard.jsx:153, and on a dataset’s Settings, DatasetSettings.jsx:175)",
     "src/app/(code)/datasets/new/MoreActions.jsx (deleteItem), wizardData.js (ruleSummary), wizard.css (.wizard-structure)",
     "src/data/datasetsSeed.js (the sample match tags)",
-    "No story.",
   ],
   conflicts: [],
   guessed: [

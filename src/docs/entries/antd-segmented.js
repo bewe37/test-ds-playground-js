@@ -12,7 +12,6 @@ const entry = {
   import: "import { Segmented } from 'antd';",
   source: "antd (themed in src/theme.js and src/segmented.css)",
   runtime: "client",
-  storybook: "ant-design-data-display-segmented--playground",
   antd: { url: "https://ant.design/components/segmented" },
   hide: ["usage"],
 
@@ -257,7 +256,6 @@ const entry = {
     "src/theme.js (applyAdjustments, toneDownSelected)",
     "src/segmented.css, src/app/globals.css",
     "tokens/light.json, tokens/dark.json (Figma’s Segmented values)",
-    "src/stories/Segmented.stories.jsx",
     "Call sites counted across src/app, src/components and src/data",
   ],
   conflicts: [

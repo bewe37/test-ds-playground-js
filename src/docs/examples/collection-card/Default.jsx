@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { CollectionCard } from "@/components/CollectionCard";
 import { playlistMenuItems } from "@/data/playlists";
-import scrum from "@/stories/assets/clips/scrum.jpg";
+import scrum from "@/assets/clips/scrum.jpg";
 
 // One playlist: its first clip's picture with the count over it, its name, who owns it and when it last
 // changed, and More at the end of the name's row. The whole card is the link.

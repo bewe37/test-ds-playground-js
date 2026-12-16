@@ -16,7 +16,6 @@ const entry = {
   import: "import { Timeline } from '@/components/Timeline';",
   source: "src/components/Timeline/Timeline.jsx",
   runtime: "client",
-  storybook: "prism-media-timeline--full-match",
 
   examples: [
     {
@@ -876,7 +875,6 @@ const entry = {
     "src/components/playerTokens.js (Player tokens, playerVars) and src/theme.js:307–326 applyCustomComponents (Player)",
     "src/components/Player/PlayerControls.jsx:797–847 (the call site) and :249–255, :315, :391–417, :645–647 (the window, seeking, the new clip, marking)",
     "src/components/Player/Player.css:22–31 (the bar it sits on)",
-    "src/stories/MediaTimeline.stories.jsx (Full match, Clip, New clip)",
     "Measured with Playwright and axe-core on /docs/timeline, 1440×900 and 390×844, light and dark",
   ],
   conflicts: [
@@ -887,7 +885,7 @@ const entry = {
     "Default passes `onClipSelect` (pressing a clip goes to its start): without it every clip is lit as playing, which is clip mode’s look, not the full match’s. The full match always sets it (PlayerControls.jsx:824).",
     "Clip mode is one variant value (`origin`: a clip’s start), though it sets four props together: it’s the one combination the call site uses (PlayerControls.jsx:802–841), and the JSDoc names it (Timeline.jsx:180, 195).",
     "Treating `onClipSelect`, `annotations`, `marks`, `overview`, `origin` and `minTick` as variant axes; the component has no `variant` prop.",
-    "The examples sit on the docs stage (Layout’s `bodyBg`), not the player bar’s `barBg` as the story’s `Bar` does: compared in screenshots, light is #fafafa against the bar’s white and dark #101012 against #0c0c0e, and the track, clips and playhead read the same, so no wrapper.",
+    "The examples sit on the docs stage (Layout’s `bodyBg`), not the player bar’s `barBg`: compared in screenshots, light is #fafafa against the bar’s white and dark #101012 against #0c0c0e, and the track, clips and playhead read the same, so no wrapper.",
     "Every example keeps the same state as Default, inline (the playhead’s time and the window), so each copies and runs on its own; Making a clip and Marking start the window further on, so what they show is in view.",
     "40 seconds across, so clips are wide enough to read at 1440; the app’s zoom levels come from PlayerControls.",
   ],

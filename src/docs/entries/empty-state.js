@@ -9,7 +9,6 @@ const entry = {
   import: "import { EmptyState } from '@/components/EmptyState';",
   source: "src/components/EmptyState/EmptyState.jsx",
   runtime: "client",
-  storybook: null,
   parts: [
     {
       name: "HairlineFigure({ name, width, value, plate })",
@@ -319,11 +318,10 @@ const entry = {
     "public/hairline/drawer.js, keypad.js, slots.js (what each figure is the empty state of; what it does under the pointer)",
     "public/hairline/kernel.js (prefers-reduced-motion)",
     "Call sites: src/data/DatasetsTable.jsx:127, src/app/(code)/code-sets/[id]/CodeSetEditor.jsx:254, src/components/PlaylistPanel/PlaylistPanel.jsx:797 (the playlist panel has no docs page of its own)",
-    "No story: src/stories/Empty.stories.jsx is antd’s Empty, not this.",
   ],
   conflicts: [],
   guessed: [
-    "States “Pointer over the figure” and “Loading the figure”: from the figure files’ comments and HairlineFigure.jsx’s load and catch, not seen in a story.",
+    "States “Pointer over the figure” and “Loading the figure”: from the figure files’ comments and HairlineFigure.jsx’s load and catch, not seen on a page.",
     "“When not to use” for antd Result and antd Empty: judgement, not a written rule; no call site uses either for this.",
   ],
   defects: [

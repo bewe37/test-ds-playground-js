@@ -5,12 +5,12 @@ import Link from 'next/link';
 import { CellMeta } from '../components/DataTable';
 import { Tooltip } from '../components/Tooltip';
 import { TruncatedText } from '../components/TruncatedText';
-import breakdown from '../stories/assets/clips/breakdown.jpg';
-import lineout from '../stories/assets/clips/lineout.jpg';
-import maul from '../stories/assets/clips/maul.jpg';
-import referee from '../stories/assets/clips/referee.jpg';
-import scrum from '../stories/assets/clips/scrum.jpg';
-import stadium from '../stories/assets/clips/stadium.jpg';
+import breakdown from '../assets/clips/breakdown.jpg';
+import lineout from '../assets/clips/lineout.jpg';
+import maul from '../assets/clips/maul.jpg';
+import referee from '../assets/clips/referee.jpg';
+import scrum from '../assets/clips/scrum.jpg';
+import stadium from '../assets/clips/stadium.jpg';
 
 // The Playlists page's data, for its two views: a table built like the Datasets one (Code-V1
 // 166:19176), a bordered table that loads more as it's scrolled with a More menu at each row's end, and

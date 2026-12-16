@@ -10,7 +10,6 @@ const entry = {
   import: "import { Splitter } from 'antd';",
   source: "antd (themed in src/theme.js)",
   runtime: "client",
-  storybook: "ant-design-layout-splitter--playground",
   antd: { url: "https://ant.design/components/splitter" },
   hide: ["usage"],
 
@@ -173,7 +172,6 @@ const entry = {
     "src/theme.js (applyFixes, toneDownSelected)",
     "tokens/light.json, tokens/dark.json (Figma’s Splitter values)",
     "node_modules/antd/es/splitter/style/index.js (which token each bar state reads)",
-    "src/stories/Splitter.stories.jsx (AllVariants: vertical, collapsible)",
     "node_modules/antd/es/splitter/interface.d.ts (antd 6.6.8’s props: orientation, Panel collapsible). Variants and states are antd’s own: the app has no call site",
     "Call sites counted across src/app, src/components and src/data (none)",
   ],

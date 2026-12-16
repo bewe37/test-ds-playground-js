@@ -22,7 +22,7 @@ export default function RootLayout({ children }) {
     // Dark from the first paint, before PrismProvider (providers.jsx) takes over on the client: no white flash.
     <html lang="en" style={{ colorScheme: 'dark', backgroundColor: themes.dark.token.colorBgContainer }}>
       <head>
-        {/* Fonts named in tokens/*.json (fontFamily, fontFamilyCode), as Storybook's preview-head.html loads them. */}
+        {/* Fonts named in tokens/*.json (fontFamily, fontFamilyCode). */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link

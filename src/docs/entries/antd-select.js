@@ -16,7 +16,6 @@ const entry = {
   import: "import { Select } from 'antd';",
   source: "antd (themed in src/theme.js)",
   runtime: "client",
-  storybook: "ant-design-data-entry-select--playground",
   antd: { url: "https://ant.design/components/select" },
   hide: ["usage"],
 
@@ -343,7 +342,6 @@ const entry = {
     "src/theme.js (applyFixes, applyFloatingSurfaces, applyAdjustments, toneDownSelected)",
     "src/floating.css, src/app/globals.css",
     "tokens/light.json, tokens/dark.json (Figma’s Select values)",
-    "src/stories/Select.stories.jsx",
     "node_modules/antd/es/select/style (dropdown.js, select-input.js, token.js: which token paints what)",
     "Call sites counted across src/app, src/components and src/data: 30",
     "Computed styles on this page in both modes, with the list open; axe-core on this page in both modes",

@@ -14,7 +14,7 @@ import { dayFormat, downloadable, fetchFiles, fileColumns, fileHref, fileStore, 
 import { playlistHref } from './playlists';
 import './files.css';
 
-// The Files page's content, for the app and Storybook: the search, then every export, loading more as
+// The Files page's content, for the app: the search, then every export, loading more as
 // it's scrolled. A row opens under itself to list its files, each to download on its own, with Download
 // all and how long they're kept. Its More menu downloads them, copies a link to the row, opens the
 // playlist, retries failed files, cancels an export still being made, or deletes it after asking.

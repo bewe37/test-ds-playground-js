@@ -12,7 +12,6 @@ const entry = {
   import: "import { AutoComplete } from 'antd';",
   source: "antd (themed in src/theme.js)",
   runtime: "client",
-  storybook: "ant-design-data-entry-autocomplete--playground",
   antd: { url: "https://ant.design/components/auto-complete" },
   hide: ["usage"],
 
@@ -171,7 +170,6 @@ const entry = {
     "src/theme.js (applyFixes, applyFloatingSurfaces, toneDownSelected)",
     "src/floating.css, src/app/globals.css",
     "tokens/light.json, tokens/dark.json (Figma’s AutoComplete and Select values)",
-    "src/stories/AutoComplete.stories.jsx",
     "node_modules/antd/es/auto-complete/AutoComplete.js (renders Select with prefixCls `select`); antd’s theme interface has no AutoComplete entry",
     "Call sites counted across src/app, src/components and src/data: 0",
     "antd’s AutoComplete API (https://ant.design/components/auto-complete): `size`, `disabled`, `status`",

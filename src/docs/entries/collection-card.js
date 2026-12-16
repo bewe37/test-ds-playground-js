@@ -10,7 +10,6 @@ const entry = {
   import: "import { CollectionCard } from '@/components/CollectionCard';",
   source: "src/components/CollectionCard/CollectionCard.jsx",
   runtime: "client",
-  storybook: "prism-data-display-collection-card--playground",
 
   examples: [
     {
@@ -473,7 +472,6 @@ const entry = {
     "src/components/CollectionCard/CollectionCard.css (states, layout, focus, touch)",
     "src/components/Thumbnail (the picture, its count and the empty box, shared with Media Card)",
     "src/components/playlistTokens.js and src/theme.js applyCustomComponents (Playlist tokens)",
-    "src/stories/CollectionCard.stories.jsx (Playground, States)",
     "src/data/playlists.jsx (playlistMeta, playlistMenuItems, byMonth, the fixtures)",
     "Call sites: src/data/PlaylistsGrid.jsx:50, src/app/(code)/HomePage.jsx:322; src/app/(code)/home.css:202–205, :287–289 (Home’s grid)",
     "Measured in the running app: /playlists, Thumbnails view (each card’s count and link text)",

@@ -7,7 +7,7 @@ import {
   ExpandAltOutlined,
 } from "@ant-design/icons";
 import { MediaCard } from "@/components/MediaCard";
-import lineout from "@/stories/assets/clips/lineout.jpg";
+import lineout from "@/assets/clips/lineout.jpg";
 
 const menu = {
   items: [

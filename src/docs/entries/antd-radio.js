@@ -10,7 +10,6 @@ const entry = {
   import: "import { Radio } from 'antd';",
   source: "antd (themed in src/theme.js)",
   runtime: "client",
-  storybook: "ant-design-data-entry-radio--playground",
   antd: { url: "https://ant.design/components/radio" },
   hide: ["usage"],
 
@@ -167,7 +166,6 @@ const entry = {
   sources: [
     "src/theme.js (applyFixes, applyAdjustments)",
     "tokens/light.json, tokens/dark.json (Figma’s Radio values)",
-    "src/stories/Radio.stories.jsx",
     "node_modules/antd/es/radio/style/index.js (`radioColor` paints the dot; genFocusOutline)",
     "Call sites counted across src/app, src/components and src/data: 0",
     "antd’s Radio API (https://ant.design/components/radio): `Radio.Group` `options`, `optionType`, `vertical`, `disabled`",

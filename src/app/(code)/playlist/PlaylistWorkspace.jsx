@@ -9,12 +9,12 @@ import { useComponentTokens } from '../../../components/useComponentTokens';
 import { PlaylistPanel } from '../../../components/PlaylistPanel';
 import { avatarColor, countLabel, formatTime, initials, toSeconds } from '../../../components/PlaylistPanel/labels';
 import { Sidebar, sidebarTopLine } from '../../../components/Sidebar';
-import breakdown from '../../../stories/assets/clips/breakdown.jpg';
-import lineout from '../../../stories/assets/clips/lineout.jpg';
-import maul from '../../../stories/assets/clips/maul.jpg';
-import referee from '../../../stories/assets/clips/referee.jpg';
-import scrum from '../../../stories/assets/clips/scrum.jpg';
-import stadium from '../../../stories/assets/clips/stadium.jpg';
+import breakdown from '../../../assets/clips/breakdown.jpg';
+import lineout from '../../../assets/clips/lineout.jpg';
+import maul from '../../../assets/clips/maul.jpg';
+import referee from '../../../assets/clips/referee.jpg';
+import scrum from '../../../assets/clips/scrum.jpg';
+import stadium from '../../../assets/clips/stadium.jpg';
 import { bottomNavigation, navigation } from '../navigation';
 import { useAccount } from '../useAccount';
 import { useCarriedCollapsed, useMode, useNotifications, useSidebarCollapsed } from '../../providers';
@@ -381,7 +381,7 @@ export function PlaylistWorkspace({ layout = 'default', fresh = false, name, mat
             <PlaylistPanel
               title={title}
               clips={panelClips}
-              // The header's actions, as the panel has them in Storybook.
+              // The header's actions.
               onBack={() => router.push('/playlists')}
               onTitleChange={setTitle}
               onRenameClip={(clip) => setRenaming({ id: clip.id, value: clip.title })}

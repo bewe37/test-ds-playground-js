@@ -16,7 +16,6 @@ const entry = {
   import: "import { Tag } from '@/components/Tag';",
   source: "src/components/Tag/Tag.jsx",
   runtime: "client",
-  storybook: "prism-data-display-tag--playground",
 
   examples: [
     {
@@ -120,7 +119,7 @@ const entry = {
         },
         {
           value: "warning",
-          job: "Needs attention. Only in the story so far; no page uses it.",
+          job: "Needs attention. No page uses it yet.",
         },
       ],
     },
@@ -130,7 +129,7 @@ const entry = {
         { value: "not set", job: "Just the words. Every call site." },
         {
           value: "set",
-          job: "An icon before the words, in their colour (the story’s `LoadingOutlined` on Exporting). No page uses it yet.",
+          job: "An icon before the words, in their colour (say `LoadingOutlined` on Exporting). No page uses it yet.",
         },
       ],
     },
@@ -147,7 +146,7 @@ const entry = {
     },
     {
       name: "Closable",
-      does: "With antd’s `closable`, an × after the words removes it (`onClose`). It passes through to antd’s Tag; no page or story uses it.",
+      does: "With antd’s `closable`, an × after the words removes it (`onClose`). It passes through to antd’s Tag; no page uses it.",
     },
   ],
 
@@ -239,7 +238,7 @@ const entry = {
         id: "rule/tag-words-carry-state",
         rule: "When you show a state, write it in the tag’s words instead of relying on its tone or an icon, because the colour only backs the words up and isn’t seen by everyone.",
         evidence:
-          "PrismTag.stories.jsx:5–6 (“the words say the state, the colour only backs them up”). Every call site passes words: files.jsx:312, HomePage.jsx:168, HomePage.jsx:244. WCAG 1.4.1 (Use of colour).",
+          "Every call site passes words: files.jsx:312, HomePage.jsx:168, HomePage.jsx:244. WCAG 1.4.1 (Use of colour).",
         dont: '<Tag tone="success" icon={<CheckOutlined />} />',
         do: '<Tag tone="success">Ready</Tag>',
       },
@@ -271,7 +270,7 @@ const entry = {
         id: "rule/tag-progress-in-words",
         rule: "When a state has a count or progress, put it in the words after a middle dot instead of beside the tag in another element, because the tag’s tabular figures keep it one width as the number changes.",
         evidence:
-          "files.jsx:257 (“Exporting · {n}%”); Tag.css:11–12 (tabular figures keep “the pill one width”); the story’s “Exporting · 45%” (PrismTag.stories.jsx:23).",
+          "files.jsx:257 (“Exporting · {n}%”); Tag.css:11–12 (tabular figures keep “the pill one width”).",
         dont: '<><Tag tone="info">Exporting</Tag> <span>{progress}%</span></>',
         do: '<Tag tone="info">{`Exporting · ${progress}%`}</Tag>',
       },
@@ -381,7 +380,6 @@ const entry = {
   sources: [
     "src/components/Tag/Tag.jsx (variants, tones, colour mixing, props JSDoc)",
     "src/components/Tag/Tag.css (pill, weight, tabular figures, outlined tone)",
-    "src/stories/PrismTag.stories.jsx (Playground, All tones, With icon, Outlined)",
     "src/data/codingProgress.js (codingStatus), src/data/files.jsx (tones, statusText)",
     "Filled call sites: HomePage.jsx:168, HomePage.jsx:244, files.jsx:312",
     "Outlined call sites: matches.jsx:155, datasets.jsx:60, CodeSetEditor.jsx:405, TagTypesStep.jsx:107, MatchPropertiesStep.jsx:280; wizard.css:194 (.wizard-chips)",

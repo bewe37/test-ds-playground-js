@@ -7,29 +7,43 @@ more), and `PrismProvider` to put them in an app. Docs site: {{docsUrl}}
 The code ships as plain, readable ES modules with its comments and JSDoc, and with a Markdown page per
 component in `docs/`, so you (and your coding agent) can read it in `node_modules/{{name}}/`.
 
+## Quick start: init
+
+In a Next.js (App Router) or Vite + React app, with access to the registry set up (see [Install](#install)),
+run this in the app's folder:
+
+```sh
+npx {{name}} init
+# or
+pnpm dlx {{name}} init
+yarn dlx {{name}} init
+bunx {{name}} init
+```
+
+`init` does the setup below for you:
+
+- installs `{{name}}` and the peers that are missing, with your package manager;
+- wraps the app in `PrismProvider` (a new `prism-providers` file beside the layout or `main`, which keeps
+  light or dark in a cookie in Next.js, or in localStorage in Vite);
+- imports `styles.css`, and adds the fonts and the page CSS;
+- copies Empty State's drawings to `public/hairline/`;
+- adds the AGENTS.md block and the ESLint rule.
+
+It only patches files shaped like create-next-app's or create-vite's. For anything else it changes
+nothing and prints what to add, and where. Run it again at any time: what's already set up stays as it
+is. It backs up each file it changes to `node_modules/.cache/prism-init/<time>/`.
+
+| Option | |
+| --- | --- |
+| `--dry-run` | Show the changes and make none. |
+| `--cwd <dir>` | The app's folder (default: the current one). |
+| `--skip-install` | Print the install command instead of running it. |
+| `--yes` | Accepted for scripts. `init` never asks anything. |
+| `--help` | The commands and options. |
+
+The rest of this README is the same setup, by hand.
+
 ## Install
-
-### From a local build
-
-Until it's published, build the tarball in the Prism repo and install it from there:
-
-```sh
-# In the Prism repo
-npm run build:package
-cd dist/prism
-npm pack
-```
-
-```sh
-# In your app
-npm install /path/to/prism/dist/prism/mobii-prism-0.1.0.tgz antd @ant-design/icons react react-dom
-# Next.js only: antd's style registry, for server rendering
-npm install @ant-design/nextjs-registry
-```
-
-After a new build, run the same `npm install` again.
-
-### From the registry
 
 It's a private package. Point the `@mobii` scope at the registry it's published to, with a token that can
 read it, in your project's `.npmrc` (commit this; keep the token in an environment variable, not the file):
@@ -87,6 +101,11 @@ export default function RootLayout({ children }) {
 
 `PrismProvider` is a client component: from a server component pass it only serialisable props. To
 switch between light and dark, see [Light and dark](#light-and-dark).
+
+**Cache Components** (`cacheComponents: true` in `next.config`, on by default in create-next-app 16): the
+layout above fails `next build`, because AntdRegistry calls `Math.random()` and can't be prerendered. Use
+the cookie layout in [Light and dark](#light-and-dark), which renders per request, and add
+`export const instant = false;` to it. `init` does both.
 
 ### Vite (or another client-only setup)
 
@@ -308,3 +327,23 @@ updates:
 ```
 
 After an update, look through the app in light and dark.
+
+## Developing Prism
+
+To try a change before it's published, build the package in the Prism repo and pack it:
+
+```sh
+npm run build:package
+cd dist/prism
+npm pack
+```
+
+Then run `init` from the tarball, in the app:
+
+```sh
+npx --package=/path/to/prism/dist/prism/mobii-prism-{{version}}.tgz prism init
+```
+
+Run this way, `init` installs Prism from that file, and the peers from the registry. If Prism is already
+installed, install the new tarball over it after each build:
+`npm install /path/to/prism/dist/prism/mobii-prism-{{version}}.tgz`.

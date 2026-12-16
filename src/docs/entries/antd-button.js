@@ -21,7 +21,6 @@ const entry = {
   import: "import { Button } from 'antd';",
   source: "antd (themed in src/theme.js)",
   runtime: "client",
-  storybook: "ant-design-general-button--playground",
   antd: { url: "https://ant.design/components/button" },
   hide: ["usage"],
 
@@ -348,7 +347,6 @@ const entry = {
   sources: [
     "src/theme.js (applyFixes, applyAdjustments)",
     "tokens/light.json, tokens/dark.json (Figma’s Button values)",
-    "src/stories/Button.stories.jsx",
     "Call sites counted across src/app, src/components and src/data with a JSX parser (antd imports only), December 2026",
     "antd’s Button API (https://ant.design/components/button): `type`, `variant`, `color`, `danger`, `icon`, `shape`, `size`, `block`",
   ],

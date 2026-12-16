@@ -67,8 +67,8 @@ function Stub({ name, slug }) {
         <header className="docs-header">
           <h1 className="docs-h1">{name}</h1>
           <p className="docs-lede">
-            This entry is being written from the component’s code, its stories
-            and the pages that use it.
+            This entry is being written from the component’s code and the pages
+            that use it.
           </p>
           <p>
             <Link href="/docs" className="docs-link">

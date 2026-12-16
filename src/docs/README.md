@@ -20,8 +20,8 @@ sections, always in this order. A section with nothing sourced still appears, as
 
 ## The one rule
 
-**Every fact comes from a source**: the component's code, its props JSDoc, its styles, its stories, or
-a real call site in `src/app/`. Never invent a variant, prop, state, token or use. When you had to make
+**Every fact comes from a source**: the component's code, its props JSDoc, its styles, or a real
+call site in `src/app/`. Never invent a variant, prop, state, token or use. When you had to make
 a judgement call, say so in `guessed`. When two sources disagree, write it in `conflicts`. Record what
 you read in `sources`. Do not edit the component to make the docs tidier: a behaviour that looks like a
 bug is documented as it is, with a `defects` line.
@@ -40,7 +40,6 @@ const entry = {
   import: "import { SectionCard } from '@/components/SectionCard';",
   source: "src/components/SectionCard/SectionCard.jsx",
   runtime: "client", // 'client' when the file says 'use client'
-  storybook: "prism-layout-section-card--playground", // story id, or null when it has no story
   parts: [{ name, job }], // optional: a part also used on its own (a hook, a sub-component); shown under Props
 
   examples: [
@@ -150,7 +149,7 @@ under **Ant Design** in the sidebar, at `/docs/antd-<name>` (model: `entries/ant
 same entry, with three more fields:
 
 ```js
-  antd: { url: "https://ant.design/components/button" }, // shown as “antd docs” beside Storybook
+  antd: { url: "https://ant.design/components/button" }, // shown as an “antd docs” button in the page header
   hide: ["usage"], // hides Usage (when to use, when not to, rules, content, limits) on the page and in Copy page
   // "variants" hides the written Variants too, for a page whose Variants example shows them
   adjustments: [

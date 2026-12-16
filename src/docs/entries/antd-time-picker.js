@@ -14,7 +14,6 @@ const entry = {
   import: "import { TimePicker } from 'antd';",
   source: "antd (themed in src/theme.js)",
   runtime: "client",
-  storybook: "ant-design-data-entry-timepicker--playground",
   antd: { url: "https://ant.design/components/time-picker" },
   hide: ["usage"],
 
@@ -246,7 +245,6 @@ const entry = {
     "src/app/globals.css",
     "tokens/light.json, tokens/dark.json (Figma’s TimePicker and DatePicker values)",
     "node_modules/antd/es/time-picker, node_modules/antd/es/date-picker/style (styles registered as DatePicker)",
-    "src/stories/TimePicker.stories.jsx (AllVariants: HH:mm, 12-hour, 15-minute steps, RangePicker, error, disabled; also variant and size, not shown here)",
     "node_modules/antd/es/time-picker/index.d.ts (antd 6.6.8’s props). Variants and states are antd’s own: the app has no TimePicker",
     "Call sites: none in src/app, src/components or src/data",
     "Measured on this page: computed colours, axe (dark and light)",
