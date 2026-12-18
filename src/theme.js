@@ -288,6 +288,11 @@ function applyAdjustments(token, components, mode) {
     const line = '#ebebeb';
     components.Table = { ...components.Table, headerBg: token.colorFillTertiary, borderColor: line, headerSplitColor: line };
   }
+
+  // Dark's expanded row: antd's 4% fill over the table read lighter than the card inside it (the export's
+  // files, #161617), so the card sank. The page's colour (#101012) instead, a step under the table and the
+  // card, so the card stands off it as tables stand off the page.
+  if (mode === 'dark') components.Table = { ...components.Table, rowExpandedBg: token.colorBgLayout };
 }
 
 // Prism's own components (Figma's Components/Playlist group) aren't in the export yet. Like antd's,
